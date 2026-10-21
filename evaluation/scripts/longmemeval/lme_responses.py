@@ -25,6 +25,7 @@ def lme_response(llm_client, context, question, question_date):
         model=os.getenv("CHAT_MODEL"),
         messages=[
             {"role": "system", "content": prompt},
+            {"role": "user", "content": question},
         ],
         temperature=0,
     )

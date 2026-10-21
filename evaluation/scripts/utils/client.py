@@ -171,22 +171,22 @@ class MemosApiClient:
             added_memories += json.loads(response.text)["data"]
         return added_memories
 
-    def search(self, query, user_id, top_k):
+    def search(self, query, user_id, top_k, reference_time=None):
         """Search memories."""
         url = f"{self.memos_url}/product/search"
-        payload = json.dumps(
-            {
-                "query": query,
-                "user_id": user_id,
-                "mem_cube_id": user_id,
-                "conversation_id": "",
-                "top_k": top_k,
-                "mode": os.getenv("SEARCH_MODE", "fast"),
-                "include_preference": True,
-                "pref_top_k": 6,
-            },
-            ensure_ascii=False,
-        )
+        body = {
+            "query": query,
+            "user_id": user_id,
+            "mem_cube_id": user_id,
+            "conversation_id": "",
+            "top_k": top_k,
+            "mode": os.getenv("SEARCH_MODE", "fast"),
+            "include_preference": True,
+            "pref_top_k": 6,
+        }
+        if reference_time:
+            body["reference_time"] = reference_time
+        payload = json.dumps(body, ensure_ascii=False)
         response = requests.request("POST", url, data=payload, headers=self.headers)
         assert response.status_code == 200, response.text
         assert json.loads(response.text)["message"] == "Search completed successfully", (
@@ -225,8 +225,9 @@ class MemosApiOnlineClient:
                     else:
                         raise e
 
-    def search(self, query, user_id, top_k):
-        """Search memories."""
+    def search(self, query, user_id, top_k, reference_time=None):
+        """Search memories. Cloud search ignores question date."""
+        del reference_time
         url = f"{self.memos_url}/search/memory"
         payload = json.dumps(
             {

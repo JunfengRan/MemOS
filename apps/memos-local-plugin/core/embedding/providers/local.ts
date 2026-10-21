@@ -10,6 +10,10 @@
  * don't normalize again on top of that.
  */
 
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import path from "node:path";
+
 import type {
   EmbedRole,
   EmbeddingProvider,
@@ -59,6 +63,20 @@ function awaitWithAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T
   });
 }
 
+/**
+ * Directory that already contains `Xenova/all-MiniLM-L6-v2` (Memmy's
+ * download). Transformers.js checks `env.localModelPath/<modelId>/...`
+ * before hitting the network.
+ */
+export function resolveLocalEmbeddingRoot(): string | null {
+  const configured = process.env.MEMOS_LOCAL_EMBEDDING_DIR?.trim();
+  const candidate =
+    configured && configured.length > 0
+      ? configured
+      : path.join(homedir(), ".memmy", "memory-service", "embedding-models");
+  return existsSync(candidate) ? candidate : null;
+}
+
 async function ensureExtractor(model: string, log: ProviderCallCtx["log"]): Promise<Extractor> {
   if (extractorPromise && currentModel === model) return extractorPromise;
   if (extractorPromise && currentModel && currentModel !== model) {
@@ -71,6 +89,12 @@ async function ensureExtractor(model: string, log: ProviderCallCtx["log"]): Prom
     // Dynamic import keeps the heavy dep out of the hot path for tests that
     // don't need it.
     const mod = await import("@huggingface/transformers");
+    const localRoot = resolveLocalEmbeddingRoot();
+    const env = (mod as { env?: { localModelPath?: string } }).env;
+    if (env && localRoot) {
+      env.localModelPath = localRoot;
+      log.info("local_model_root", { path: localRoot });
+    }
     const pipeline = (mod as unknown as { pipeline: PipelineFn }).pipeline;
     const ext = (await pipeline("feature-extraction", model, {
       dtype: "q8",

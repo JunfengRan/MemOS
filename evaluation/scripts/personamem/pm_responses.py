@@ -58,6 +58,7 @@ def pm_response(llm_client, context, question, options):
         model=os.getenv("CHAT_MODEL"),
         messages=[
             {"role": "system", "content": prompt},
+            {"role": "user", "content": question},
         ],
         temperature=0,
     )

@@ -43,6 +43,7 @@ async def locomo_response(frame, llm_client, context: str, question: str) -> str
         model=os.getenv("CHAT_MODEL"),
         messages=[
             {"role": "system", "content": prompt},
+            {"role": "user", "content": question},
         ],
         temperature=0,
     )
@@ -89,7 +90,7 @@ async def main(frame, version="default"):
     with open(search_path) as file:
         locomo_search_results = json.load(file)
 
-    num_users = 10
+    num_users = len(locomo_df)
 
     all_responses = {}
     for group_idx in range(num_users):

@@ -168,7 +168,7 @@ def process_user(conv_idx, frame, locomo_df, version, success_records, f):
 def main(frame, version="default", num_workers=4):
     load_dotenv()
     locomo_df = pd.read_json("data/locomo/locomo10.json")
-    num_users = 10
+    num_users = len(locomo_df)
     start_time = time.time()
     total_time = 0
     print(

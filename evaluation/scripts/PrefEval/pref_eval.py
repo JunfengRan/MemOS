@@ -26,7 +26,7 @@ async def call_gpt4o_mini_async(client: OpenAI, prompt: str) -> str:
     try:
         response = await asyncio.to_thread(
             client.chat.completions.create,
-            model="gpt-4o-mini",
+            model=os.getenv("EVAL_MODEL", "gpt-4o-mini"),
             messages=messages,
             temperature=0,
             max_tokens=500,
