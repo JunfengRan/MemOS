@@ -243,3 +243,7 @@ test_file_pipeline.py
 # spec
 .ai-tasks/
 openspecs/
+
+# Local-only tooling. App packages already ignore their own node_modules.
+mise.toml
+node_modules/
