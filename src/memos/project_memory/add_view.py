@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
+from .add_index import topic_item_content
 from .add_store import json_value
 from .store import cosine, lexical_sim
 from .types import (
@@ -27,6 +28,10 @@ if TYPE_CHECKING:
 
     from .add_legacy import LegacyArchive
     from .add_store import PostgresAddStore
+
+
+_RRF_K = 60
+_ITEM_FIELDS = (("decision", "decisions"), ("experience", "experiences"), ("timeline", "timeline"))
 
 
 @dataclass
@@ -418,21 +423,80 @@ class RelationalProjectView:
     def recall_topics(
         self, space_id: str, text: str, top_k: int, domains: list[str] | None = None
     ) -> list[tuple[float, Topic]]:
+        """Rank Topics by fusing overview and entry evidence from lexical and vector channels.
+
+        A Topic is relevant when its overview or any of its entries matches. Ranking each channel
+        separately and fusing ranks keeps weak multilingual embeddings from drowning out literal
+        matches, and keeps one broad overview from hiding a precise entry.
+        """
         rows = self.store.read_topics(space_id, domains or None)
+        if not rows:
+            return []
         embedding = None
-        if self.embedder and rows:
+        if self.embedder:
             with contextlib.suppress(Exception):
                 embedding = self.embedder([text])[0]
-        ranked = []
-        for row in rows:
-            topic = _topic(row)
-            score = lexical_sim(text, topic.index_text)
+        item_cosine = self._item_cosines(space_id, embedding, {row["id"] for row in rows})
+        topics = [_topic(row) for row in rows]
+        channels: list[dict[str, float]] = [{}, {}, {}, {}]
+        for row, topic in zip(rows, topics, strict=True):
+            overview_lexical = lexical_sim(text, topic.index_text)
+            overview_cosine = 0.0
             if embedding and row["embedding"]:
                 vector = [float(part) for part in row["embedding"].strip("[]").split(",")]
                 if len(vector) == len(embedding):
-                    score = max(score, cosine(vector, embedding))
-            ranked.append((score, topic))
+                    overview_cosine = cosine(vector, embedding)
+            entry_lexical = max(
+                (
+                    lexical_sim(text, topic_item_content(kind, item))
+                    for kind, field_name in _ITEM_FIELDS
+                    for item in row.get(field_name) or []
+                    if not item.get("archived")
+                ),
+                default=0.0,
+            )
+            for channel, score in zip(
+                channels,
+                (overview_lexical, overview_cosine, entry_lexical, item_cosine.get(topic.id, 0.0)),
+                strict=True,
+            ):
+                channel[topic.id] = score
+        fused: dict[str, float] = {topic.id: 0.0 for topic in topics}
+        for channel in channels:
+            ordered = sorted(
+                (tid for tid, score in channel.items() if score > 0),
+                key=lambda tid, channel=channel: (-channel[tid], tid),
+            )
+            for rank, tid in enumerate(ordered, start=1):
+                fused[tid] += 1.0 / (_RRF_K + rank)
+        ceiling = len(channels) / (_RRF_K + 1)
+        ranked = [(fused[topic.id] / ceiling, topic) for topic in topics]
         return sorted(ranked, key=lambda entry: (-entry[0], entry[1].id))[:top_k]
+
+    def _item_cosines(
+        self, space_id: str, embedding: list[float] | None, topic_ids: set[str]
+    ) -> dict[str, float]:
+        """Best stored entry vector similarity per Topic from the retrieval projection."""
+        if not embedding or not topic_ids or len(embedding) != self.store.dim:
+            return {}
+        vector = "[" + ",".join(map(str, embedding)) + "]"
+        try:
+            with self.store.transaction(readonly=True) as cursor:
+                cursor.execute(
+                    """SELECT topic_id, MAX(1 - (embedding <=> %s::vector)) AS similarity
+                         FROM topic_items
+                        WHERE space_id = %s AND embedding IS NOT NULL
+                        GROUP BY topic_id""",
+                    (vector, space_id),
+                )
+                rows = cursor.fetchall()
+        except Exception:
+            return {}
+        return {
+            row["topic_id"]: float(row["similarity"])
+            for row in rows
+            if row["topic_id"] in topic_ids and row["similarity"] is not None
+        }
 
     def list_messages(self, space_id: str, conversation_id: str) -> list[Msg]:
         with self.store.transaction(readonly=True) as cursor:

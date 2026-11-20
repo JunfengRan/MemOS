@@ -59,3 +59,31 @@ def test_clear_fences_open_episodes(add_store):
     assert episode["closed_at"] == episode["cleared_at"]
     assert episode["outcome"] == "failed"
     assert episode["error"]["reason"] == "SPACE_CLEARED"
+
+
+def _topic_row(cursor, domain_id, tid, name, decisions):
+    import json
+
+    cursor.execute(
+        """INSERT INTO topics (id, space_id, domain_id, topic_name, topic_summary, topic_description,
+                               create_time, update_time, decisions)
+           VALUES (%s, 'space', %s, %s, '', '', now(), now(), %s::jsonb)""",
+        (tid, domain_id, name, json.dumps(decisions)),
+    )
+
+
+def test_recall_ranks_by_entry_evidence_when_embeddings_are_uninformative(add_store):
+    view = RelationalProjectView(add_store, embedder=lambda texts: [[1.0, 0.0, 0.0]] * len(texts))
+    view.put_space(Space(space_id="space", space_name="A", domains=[Domain("fleet")]))
+    with add_store.transaction() as cursor:
+        cursor.execute("SELECT id FROM domains WHERE space_id = 'space'")
+        domain_id = cursor.fetchone()["id"]
+        _topic_row(
+            cursor, domain_id, "belt", "安全带要求", [{"id": "d1", "content": "开车前系好安全带"}]
+        )
+        _topic_row(
+            cursor, domain_id, "morning", "班次规则", [{"id": "d2", "content": "早班 6 点发车"}]
+        )
+    ranked = view.recall_topics("space", "早班的车是几点发出去的？", 5)
+    assert next(topic.id for _, topic in ranked) == "morning"
+    assert all(0.0 <= score <= 1.0 for score, _ in ranked)
