@@ -48,6 +48,22 @@ def score(ranked: list[list[str]], gold: list[set[str]]) -> dict[str, Any]:
     }
 
 
+def random_recall(topic_count: int, gold_sizes: list[int]) -> dict[str, float]:
+    """Expected Recall@k of a uniformly random ranking, as a floor for the real one."""
+    from math import comb
+
+    return {
+        f"recall@{k}": round(
+            statistics.fmean(
+                1 - comb(topic_count - g, k) / comb(topic_count, k) if g else 0.0
+                for g in gold_sizes
+            ),
+            4,
+        )
+        for k in KS
+    }
+
+
 def evaluate_run(
     run: Path, manifest: dict[str, Any], queries: list[dict[str, Any]], dsn: str, embed: Any
 ) -> dict[str, Any]:
@@ -55,7 +71,8 @@ def evaluate_run(
     from memos.project_memory.add_store import PostgresAddStore
 
     schema = json.loads((run / "replay.json").read_text())["schema"]
-    gold = gold_topics(json.loads((run / "flushed.json").read_text()), manifest)
+    flushed = json.loads((run / "flushed.json").read_text())
+    gold = gold_topics(flushed, manifest)
     store = PostgresAddStore(
         {
             "dsn": dsn,
@@ -86,6 +103,8 @@ def evaluate_run(
         "all": score([r["ranked"] for r in rows], [set(r["gold"]) for r in rows]),
         "assigned_only": score([r["ranked"] for r in assigned], [set(r["gold"]) for r in assigned]),
         "unassigned_queries": len(rows) - len(assigned),
+        "topics": len(flushed["topics"]),
+        "random": random_recall(len(flushed["topics"]), [len(r["gold"]) for r in rows]),
         "mean_seconds": round(statistics.fmean(r["seconds"] for r in rows), 4),
         "rows": rows,
     }
@@ -94,8 +113,8 @@ def evaluate_run(
 def markdown(results: list[dict[str, Any]]) -> str:
     lines = [
         "| run | queries | Recall@1 | Recall@3 | Recall@10 | MRR | queries without gold Topic "
-        "| Recall@1/3/10 on assigned works | search ms |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Recall@1/3/10 on assigned works | Topics | random Recall@1/3/10 | search ms |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for item in results:
         a, b = item["all"], item["assigned_only"]
@@ -103,6 +122,7 @@ def markdown(results: list[dict[str, Any]]) -> str:
             f"| {item['run']} | {a['queries']} | {a['recall@1'] * 100:.1f} | {a['recall@3'] * 100:.1f} "
             f"| {a['recall@10'] * 100:.1f} | {a['mrr']:.3f} | {item['unassigned_queries']} "
             f"| {b['recall@1'] * 100:.1f} / {b['recall@3'] * 100:.1f} / {b['recall@10'] * 100:.1f} "
+            f"| {item['topics']} | {' / '.join(f'{v * 100:.1f}' for v in item['random'].values())} "
             f"| {item['mean_seconds'] * 1000:.0f} |"
         )
     if len(results) > 1:
@@ -112,7 +132,7 @@ def markdown(results: list[dict[str, Any]]) -> str:
         }
         lines.append(
             f"| mean | | {mean['recall@1'] * 100:.1f} | {mean['recall@3'] * 100:.1f} "
-            f"| {mean['recall@10'] * 100:.1f} | {mean['mrr']:.3f} | | | |"
+            f"| {mean['recall@10'] * 100:.1f} | {mean['mrr']:.3f} | | | | | |"
         )
     return "\n".join(lines) + "\n"
 

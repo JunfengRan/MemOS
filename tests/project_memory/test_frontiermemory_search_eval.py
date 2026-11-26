@@ -1,6 +1,6 @@
 import pytest
 
-from evaluation.frontiermemory_topic.search_eval import gold_topics, score
+from evaluation.frontiermemory_topic.search_eval import gold_topics, random_recall, score
 from evaluation.frontiermemory_topic.search_queries import parse_queries, work_excerpts
 
 
@@ -55,3 +55,9 @@ def test_work_excerpts_never_include_labels():
     text = work_excerpts(turns)
     assert text == "[user] Add sharding.\n\n[assistant] Done."
     assert "secret-label" not in text
+
+
+def test_random_recall_is_the_chance_floor():
+    floor = random_recall(10, [1, 0])
+    assert floor["recall@1"] == 0.05
+    assert floor["recall@10"] == 0.5
