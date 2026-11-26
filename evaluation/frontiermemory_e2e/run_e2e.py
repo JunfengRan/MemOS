@@ -69,6 +69,14 @@ def summarize_trial(result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def agent_timeout_multiplier(task_dir: Path, cap_sec: float) -> float:
+    """Harbor multiplier that turns the task's own agent timeout into the common cap."""
+    import tomllib
+
+    config = tomllib.loads((task_dir / "task.toml").read_text())
+    return cap_sec / float(config["agent"]["timeout_sec"])
+
+
 def pick_profile(profiles: list[Path]) -> dict[str, str]:
     """The first profile whose gateway answers a one-token probe."""
     import httpx
@@ -194,6 +202,8 @@ class Runner:
                 f"api_base={profile['OPENAI_API_BASE']}",
                 "--ak",
                 "record_terminal_session=false",
+                "--agent-timeout-multiplier",
+                f"{agent_timeout_multiplier(self.args.tasks / task, self.args.agent_timeout_sec):.6f}",
                 "-e",
                 "docker",
                 "-o",
@@ -299,6 +309,12 @@ def main() -> int:
     parser.add_argument("--redis", default="redis://127.0.0.1:56490")
     parser.add_argument("--redis-first-db", type=int, default=30)
     parser.add_argument("--add-concurrency", type=int, default=24)
+    parser.add_argument(
+        "--agent-timeout-sec",
+        type=float,
+        default=900,
+        help="Same agent time cap for every task and both conditions (keeps a run near 20 min)",
+    )
     parser.add_argument(
         "--docker-host", default=f"unix://{Path.home()}/.colima/frontier-e2e/docker.sock"
     )
