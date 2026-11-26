@@ -67,6 +67,9 @@ def load_runs(results: Path) -> list[dict[str, Any]]:
                     "task": folder.name,
                     "condition": condition,
                     "passed": trial.get("reward") == 1,
+                    "partial": (trial.get("verifier") or {}).get("partial"),
+                    "functional": (trial.get("verifier") or {}).get("functional"),
+                    "preference": (trial.get("verifier") or {}).get("preference"),
                     "reward": trial.get("reward"),
                     "error": trial.get("exception") if trial.get("reward") is None else None,
                     "attempts": trial.get("attempts", 1),
@@ -114,6 +117,9 @@ def load_runs(results: Path) -> list[dict[str, Any]]:
 
 
 NUMERIC = (
+    "partial",
+    "functional",
+    "preference",
     "answer_seconds",
     "agent_seconds",
     "search_seconds",
@@ -199,10 +205,11 @@ def _fmt(value: Any, digits: int = 0, scale: float = 1.0) -> str:
 def markdown(summary: dict[str, Any]) -> str:
     conditions = summary["conditions"]
     lines = [
-        "| Condition | Pass rate (mean ± SD over repeats) | Passes | Answer time per trial (s) "
+        "| Condition | Pass rate (mean ± SD over repeats) | Passes | Verifier partial score "
+        "| Answer time per trial (s) "
         "| Answer tokens in / cached / out (k) | Answer $ per trial | Add time per task (s, wall / model) "
         "| Add tokens in / cached / out (k) | Add $ per task |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for condition, item in conditions.items():
         sd = item["pass_rate_sd"]
@@ -211,6 +218,7 @@ def markdown(summary: dict[str, Any]) -> str:
             f"{f' ± {sd * 100:.1f}' if sd is not None else ''} "
             f"({' / '.join(f'{v * 100:.0f}' for v in item['pass_rate_by_repeat'])}) "
             f"| {item['passes']}/{item['trials']} "
+            f"| {_fmt(item['mean_partial'], 3)} "
             f"| {_fmt(item['mean_answer_seconds'])} "
             f"| {_fmt(item['mean_answer_input_tokens'], 0, 1e3)} / "
             f"{_fmt(item['mean_answer_cached_tokens'], 0, 1e3)} / "
@@ -224,14 +232,18 @@ def markdown(summary: dict[str, Any]) -> str:
         )
     lines += [
         "",
-        "| Task | No memory passes | Memory passes | Answer s (no mem → mem) "
+        "| Task | Passes (no mem / mem) | Partial (no mem → mem) | Functional (no mem → mem) "
+        "| Preference (no mem → mem) | Answer s (no mem → mem) "
         "| Answer tokens in k (no mem → mem) | Add s (wall) | Add tokens in k | Topics | Memory chars |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for task, item in summary["tasks"].items():
         no, me = item["nomem"], item["mem"]
         lines.append(
-            f"| {task} | {no['passes']}/{no['trials']} | {me['passes']}/{me['trials']} "
+            f"| {task} | {no['passes']}/{no['trials']} / {me['passes']}/{me['trials']} "
+            f"| {_fmt(no['mean_partial'], 2)} → {_fmt(me['mean_partial'], 2)} "
+            f"| {_fmt(no['mean_functional'], 2)} → {_fmt(me['mean_functional'], 2)} "
+            f"| {_fmt(no['mean_preference'], 2)} → {_fmt(me['mean_preference'], 2)} "
             f"| {_fmt(no['mean_answer_seconds'])} → {_fmt(me['mean_answer_seconds'])} "
             f"| {_fmt(no['mean_answer_input_tokens'], 0, 1e3)} → {_fmt(me['mean_answer_input_tokens'], 0, 1e3)} "
             f"| {_fmt(me['mean_add_wall_seconds'])} | {_fmt(me['mean_add_input_tokens'], 0, 1e3)} "

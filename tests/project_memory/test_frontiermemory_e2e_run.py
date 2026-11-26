@@ -78,6 +78,42 @@ def test_report_counts_passes_and_keeps_add_and_answer_apart(tmp_path):
     assert "| MemOS project memory | 50.0% ± 70.7 (100 / 0) | 1/2 |" in markdown(summary)
 
 
+def test_verifier_detail_reads_each_task_family(tmp_path):
+    from evaluation.frontiermemory_e2e.run_e2e import verifier_detail
+
+    split = tmp_path / "split"
+    split.mkdir()
+    (split / "functional-reward.txt").write_text("1\n")
+    (split / "user-preference-ctrf.json").write_text(
+        json.dumps({"results": {"summary": {"passed": 0, "tests": 1}}})
+    )
+    assert verifier_detail(split) == {"functional": 1.0, "preference": 0.0, "partial": 0.5}
+
+    scored = tmp_path / "scored"
+    scored.mkdir()
+    (scored / "functional-reward.txt").write_text("0")
+    (scored / "user-preference.json").write_text(
+        json.dumps({"preference_score": {"earned": 1, "possible": 2}})
+    )
+    assert verifier_detail(scored)["partial"] == 0.25
+
+    partial = tmp_path / "partial"
+    partial.mkdir()
+    (partial / "reward.json").write_text(json.dumps({"reward": 0, "partial": 0.09}))
+    (partial / "ctrf.json").write_text(
+        json.dumps({"results": {"summary": {"passed": 7, "tests": 77}}})
+    )
+    detail = verifier_detail(partial)
+    assert (detail["partial"], detail["tests_passed"], detail["tests_total"]) == (0.09, 7, 77)
+
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "ctrf.json").write_text(
+        json.dumps({"results": {"summary": {"passed": 13, "tests": 14}}})
+    )
+    assert verifier_detail(tests)["partial"] == 13 / 14
+
+
 def test_with_memory_puts_memory_before_the_task():
     pytest.importorskip("harbor")
     from evaluation.frontiermemory_e2e.agent import with_memory

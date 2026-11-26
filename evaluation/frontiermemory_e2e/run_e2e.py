@@ -45,7 +45,47 @@ def _seconds(span: dict[str, Any] | None) -> float | None:
     return round((end - start).total_seconds(), 3)
 
 
-def summarize_trial(result: dict[str, Any]) -> dict[str, Any]:
+def _number(path: Path) -> float | None:
+    try:
+        return float(path.read_text().strip())
+    except (OSError, ValueError):
+        return None
+
+
+def verifier_detail(verifier: Path) -> dict[str, Any]:
+    """Sub-scores a task's verifier leaves behind, for progress short of a strict pass.
+
+    DeepSWE release-tier and CookieStore tasks split the reward into a functional part
+    and a memory-dependent user-preference part; the other DeepSWE tasks report a
+    partial f2p/p2p score; SkillsBench reports per-test results. `partial` is the
+    verifier's own partial score when it has one, else the share of its parts passed.
+    """
+    detail: dict[str, Any] = {"functional": _number(verifier / "functional-reward.txt")}
+    preference = None
+    if (path := verifier / "user-preference-ctrf.json").exists():
+        summary = json.loads(path.read_text())["results"]["summary"]
+        preference = summary["passed"] / summary["tests"] if summary["tests"] else None
+    elif (path := verifier / "user-preference.json").exists():
+        score = json.loads(path.read_text()).get("preference_score") or {}
+        preference = score["earned"] / score["possible"] if score.get("possible") else None
+    detail["preference"] = preference
+    if (path := verifier / "ctrf.json").exists():
+        summary = json.loads(path.read_text())["results"]["summary"]
+        detail["tests_passed"], detail["tests_total"] = summary["passed"], summary["tests"]
+    reward = json.loads(path.read_text()) if (path := verifier / "reward.json").exists() else {}
+    parts = [v for v in (detail["functional"], preference) if v is not None]
+    if "partial" in reward:
+        detail["partial"] = reward["partial"]
+    elif parts:
+        detail["partial"] = sum(parts) / len(parts)
+    elif detail.get("tests_total"):
+        detail["partial"] = detail["tests_passed"] / detail["tests_total"]
+    else:
+        detail["partial"] = None
+    return detail
+
+
+def summarize_trial(result: dict[str, Any], trial_dir: Path | None = None) -> dict[str, Any]:
     """The fields the report uses from one Harbor trial `result.json`."""
     agent = result.get("agent_result") or {}
     exception = result.get("exception_info") or {}
@@ -66,6 +106,7 @@ def summarize_trial(result: dict[str, Any]) -> dict[str, Any]:
         "memory": (agent.get("metadata") or {}).get("memos_memory"),
         "exception": exception.get("exception_type"),
         "exception_message": (exception.get("exception_message") or "")[:500],
+        "verifier": verifier_detail(trial_dir / "verifier") if trial_dir else None,
     }
 
 
@@ -225,7 +266,7 @@ class Runner:
             await _run(cmd, folder / f"{condition}.log", env, WORK)
             results = sorted((jobs / job).glob("*__*/result.json"))
             summary = (
-                summarize_trial(json.loads(results[0].read_text()))
+                summarize_trial(json.loads(results[0].read_text()), results[0].parent)
                 if results
                 else {"exception": "NoTrialResult"}
             )
@@ -276,6 +317,16 @@ class Runner:
 
 async def _main(args: argparse.Namespace) -> None:
     runner = Runner(args)
+    if args.phase == "resummarize":
+        for path in sorted(runner.results.glob("runs/r*/*/*mem.json")):
+            summary = json.loads(path.read_text())
+            if not summary.get("job"):
+                continue
+            results = sorted((args.jobs.resolve() / summary["job"]).glob("*__*/result.json"))
+            if results:
+                fresh = summarize_trial(json.loads(results[0].read_text()), results[0].parent)
+                path.write_text(json.dumps(summary | fresh, indent=2) + "\n")
+        return
     if args.phase == "add":
         slots = asyncio.Semaphore(args.add_concurrency)
         pairs = [(r, t) for r in args.repeats for t in args.task]
@@ -291,8 +342,8 @@ async def _main(args: argparse.Namespace) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["add", "answer"])
-    parser.add_argument("--task", action="append", required=True)
+    parser.add_argument("phase", choices=["add", "answer", "resummarize"])
+    parser.add_argument("--task", action="append", default=[])
     parser.add_argument("--repeats", type=int, nargs="+", default=[1, 2, 3])
     parser.add_argument(
         "--results", type=Path, default=ROOT / "evaluation/frontiermemory_e2e/results"
