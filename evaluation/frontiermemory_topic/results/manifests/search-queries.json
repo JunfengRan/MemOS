@@ -1,0 +1,658 @@
+{
+  "manifest": "expanded2-manifest.json",
+  "models": [
+    "gpt-6-luna"
+  ],
+  "queries": [
+    {
+      "query_id": "brightpath-average-tier-discount-q1",
+      "gold_work": "brightpath-average-tier-discount",
+      "query": "The Business and Growth discount analysis has two conflicting sets of results. Reconcile them against the latest pricing, segment revenue, and approval-log sources, and explain which calculation method is supported by the records."
+    },
+    {
+      "query_id": "brightpath-average-tier-discount-q2",
+      "gold_work": "brightpath-average-tier-discount",
+      "query": "Create an auditable calculation sheet for the Business and Growth discount analysis, showing each segment’s company-size midpoint, implied discount, average policy threshold, and threshold-relative variance."
+    },
+    {
+      "query_id": "brightpath-discount-approver-ranking-q1",
+      "gold_work": "brightpath-discount-approver-ranking",
+      "query": "Can you audit the Brightpath Discount Approval Logs ranking and provide the underlying counts and score assignments for all four criteria, including how ties were handled?"
+    },
+    {
+      "query_id": "brightpath-discount-approver-ranking-q2",
+      "gold_work": "brightpath-discount-approver-ranking",
+      "query": "The initial Brightpath summary gives different over-threshold counts from the later breakdown. Please reconcile which figures are correct and explain the calculation method you used."
+    },
+    {
+      "query_id": "brightpath-implied-deal-volume-pipeline-q1",
+      "gold_work": "brightpath-implied-deal-volume-pipeline",
+      "query": "For the Brightpath Upper Mid-Market expansion deal volume and Europe–Enterprise pipeline capacity analysis, rerun both calculations using the newest Deal Transactions workbook available and show the source totals and formulas alongside the rounded results."
+    },
+    {
+      "query_id": "brightpath-implied-deal-volume-pipeline-q2",
+      "gold_work": "brightpath-implied-deal-volume-pipeline",
+      "query": "In the Brightpath deal analysis, can you verify that the average deal size was calculated only from Won Upper Mid-Market expansion deals, and explain how using ARR as revenue affects the 222-deal estimate?"
+    },
+    {
+      "query_id": "brightpath-renewal-seat-change-q1",
+      "gold_work": "brightpath-renewal-seat-change",
+      "query": "For the Brightpath v1.0 renewal seat-change analysis, add a tier-by-tier breakdown of the signed ARR-equivalent seat changes and show the renewal count and average for each tier, keeping the v4.2 start date corrected to 2023."
+    },
+    {
+      "query_id": "brightpath-renewal-seat-change-q2",
+      "gold_work": "brightpath-renewal-seat-change",
+      "query": "Can you verify whether the -19.02 result for Brightpath averages each of the 293 seat-change renewals equally, rather than weighting by ARR or customer size, and explain which averaging method best matches the original request?"
+    },
+    {
+      "query_id": "build-word2vec-pipeline-implementation-q1",
+      "gold_work": "build-word2vec-pipeline-implementation",
+      "query": "Please update the `task_func` Word2Vec component in `/workspace/solution.py` to accept a configurable `vector_size` while keeping the current default and preprocessing behavior, and add a test for the new argument."
+    },
+    {
+      "query_id": "build-word2vec-pipeline-implementation-q2",
+      "gold_work": "build-word2vec-pipeline-implementation",
+      "query": "Why does the Word2Vec component raise `ValueError` when preprocessing leaves no tokens, and is that empty-input behavior documented or covered by a test?"
+    },
+    {
+      "query_id": "clack-async-autocomplete-async-load-error-q1",
+      "gold_work": "clack-async-autocomplete-async-load-error",
+      "query": "For the autocomplete retry/error state work, add regression tests proving an `AbortError` preserves the current options, selection, fallback, and cache, and stops loading without waiting for the minimum duration."
+    },
+    {
+      "query_id": "clack-async-autocomplete-async-load-error-q2",
+      "gold_work": "clack-async-autocomplete-async-load-error",
+      "query": "For the autocomplete API, document whether `retryCount` counts only retries or includes the initial request, and confirm when it resets across input changes and prompt close."
+    },
+    {
+      "query_id": "clack-async-autocomplete-async-resolver-core-q1",
+      "gold_work": "clack-async-autocomplete-async-resolver-core",
+      "query": "Please add repository tests for the async `AutocompletePrompt` and `AutocompleteMultiselectPrompt` options, especially stale-response handling, cancellation, retries, caching, and custom loading/empty messages. Keep the existing static-array and synchronous-resolver coverage intact."
+    },
+    {
+      "query_id": "clack-async-autocomplete-async-resolver-core-q2",
+      "gold_work": "clack-async-autocomplete-async-resolver-core",
+      "query": "For the shipped async autocomplete implementation, what happens if the user types below `minSearchLength` while a lookup is still in flight? Does that request get cancelled, and can its result still enter the cache?"
+    },
+    {
+      "query_id": "clack-async-autocomplete-cancellation-cleanup-q1",
+      "gold_work": "clack-async-autocomplete-cancellation-cleanup",
+      "query": "Please add an automated regression test for `AutocompletePrompt.close()` that verifies it aborts the active resolver signal, clears pending timers and transient state, and still delegates to the base close implementation."
+    },
+    {
+      "query_id": "clack-async-autocomplete-cancellation-cleanup-q2",
+      "gold_work": "clack-async-autocomplete-cancellation-cleanup",
+      "query": "For the async autocomplete cancellation work, did the `close()` override require any updates to the public lifecycle docs or generated declarations, or are those still accurate as written?"
+    },
+    {
+      "query_id": "clack-async-autocomplete-debounce-default-q1",
+      "gold_work": "clack-async-autocomplete-debounce-default",
+      "query": "Please add regression tests for the core prompt and both wrappers covering a resolver that returns synchronously at first and later returns a promise, verifying the omitted 200ms debounce applies once async behavior is observed and `debounceMs: 0` remains immediate."
+    },
+    {
+      "query_id": "clack-async-autocomplete-debounce-default-q2",
+      "gold_work": "clack-async-autocomplete-debounce-default",
+      "query": "Can you explain how the debounce behavior handles a resolver whose return type changes between calls, and whether that behavior is documented in the public API?"
+    },
+    {
+      "query_id": "clack-async-autocomplete-fallback-options-q1",
+      "gold_work": "clack-async-autocomplete-fallback-options",
+      "query": "Please add permanent regression tests for `fallbackOptions` in the core component and both wrappers, covering retry exhaustion, aborts, and a later successful load replacing the fallback list."
+    },
+    {
+      "query_id": "clack-async-autocomplete-fallback-options-q2",
+      "gold_work": "clack-async-autocomplete-fallback-options",
+      "query": "For the `fallbackOptions` behavior added after retry exhaustion, what happens if the options prop changes after a failure? Please check whether the displayed choices update in both wrappers and explain the current behavior."
+    },
+    {
+      "query_id": "clack-async-autocomplete-loading-minimum-duration-q1",
+      "gold_work": "clack-async-autocomplete-loading-minimum-duration",
+      "query": "Please add deterministic tests for `loadingMinDuration` that simulate a wall-clock jump and verify the delay still uses monotonic elapsed time from the resolver start, including when debounce is enabled."
+    },
+    {
+      "query_id": "clack-async-autocomplete-loading-minimum-duration-q2",
+      "gold_work": "clack-async-autocomplete-loading-minimum-duration",
+      "query": "Can you check whether the public docs for both prompt wrappers explain `loadingMinDuration`’s default and when its timer starts, and update them if that behavior isn’t clear?"
+    },
+    {
+      "query_id": "clack-async-autocomplete-loading-state-q1",
+      "gold_work": "clack-async-autocomplete-loading-state",
+      "query": "Please add regression tests for the core `loading` state to verify it remains true during debounce, retry delays, minimum-duration waits, and SWR refreshes, and that both wrappers use it."
+    },
+    {
+      "query_id": "clack-async-autocomplete-loading-state-q2",
+      "gold_work": "clack-async-autocomplete-loading-state",
+      "query": "What feedback has come back from the maintainer review of the canonical `loading` state change, and are there any requested revisions or blockers?"
+    },
+    {
+      "query_id": "clack-async-autocomplete-minimum-search-length-q1",
+      "gold_work": "clack-async-autocomplete-minimum-search-length",
+      "query": "Please update the autocomplete docs and examples to explain `minSearchLength`, including that empty input still fetches and short non-empty input shows the minimum-character message. Add a focused example using a limit other than the default."
+    },
+    {
+      "query_id": "clack-async-autocomplete-minimum-search-length-q2",
+      "gold_work": "clack-async-autocomplete-minimum-search-length",
+      "query": "For the `searchTooShort` state in both styled wrappers, what takes precedence if a load error is also present, and do the current tests cover that case?"
+    },
+    {
+      "query_id": "clack-async-autocomplete-result-cache-api-q1",
+      "gold_work": "clack-async-autocomplete-result-cache-api",
+      "query": "Please update the autocomplete prompt documentation to explain `cacheResults`, the `maxCacheSize` limit, and how callers can use `clearCache()`, including a short example."
+    },
+    {
+      "query_id": "clack-async-autocomplete-result-cache-api-q2",
+      "gold_work": "clack-async-autocomplete-result-cache-api",
+      "query": "For the autocomplete result cache, why did we choose a default capacity of 50 with LRU eviction, and what happens if `maxCacheSize` is set to zero?"
+    },
+    {
+      "query_id": "clack-async-autocomplete-retry-backoff-q1",
+      "gold_work": "clack-async-autocomplete-retry-backoff",
+      "query": "Please update the prompt-search API documentation with examples for `maxRetries`, `retryDelay`, and the `'linear'`/`'exponential'` backoff modes, including how `retryCount` is reported."
+    },
+    {
+      "query_id": "clack-async-autocomplete-retry-backoff-q2",
+      "gold_work": "clack-async-autocomplete-retry-backoff",
+      "query": "Can you confirm when `retryCount` resets across new searches, cache hits, and closing the prompt? If that behavior isn’t explicit, define it and add focused tests."
+    },
+    {
+      "query_id": "clack-async-autocomplete-stale-while-revalidate-q1",
+      "gold_work": "clack-async-autocomplete-stale-while-revalidate",
+      "query": "Please add regression tests for `staleWhileRevalidate` through both wrappers, covering cached options staying visible while loading and fresh results updating the cache and UI."
+    },
+    {
+      "query_id": "clack-async-autocomplete-stale-while-revalidate-q2",
+      "gold_work": "clack-async-autocomplete-stale-while-revalidate",
+      "query": "What feedback is still pending on the `staleWhileRevalidate` loading fix in commit `284ad7d`, and are there any remaining issues before it can ship?"
+    },
+    {
+      "query_id": "clack-async-autocomplete-thenable-one-invocation-q1",
+      "gold_work": "clack-async-autocomplete-thenable-one-invocation",
+      "query": "Please add regression tests for the `@clack/core` async options resolver showing that synchronous values and pre-return throws settle immediately even when `maxRetries` or `loadingMinDuration` is configured."
+    },
+    {
+      "query_id": "clack-async-autocomplete-thenable-one-invocation-q2",
+      "gold_work": "clack-async-autocomplete-thenable-one-invocation",
+      "query": "Can you explain when the async options resolver’s `{ signal }` is aborted as the search changes or the prompt unmounts, and whether stale results can still update the prompt?"
+    },
+    {
+      "query_id": "clack-async-autocomplete-wrapper-messages-q1",
+      "gold_work": "clack-async-autocomplete-wrapper-messages",
+      "query": "Please update the shared autocomplete options for `autocomplete` and `autocompleteMultiselect` so callers can also set a custom debounce-aware status message while results are loading, and add coverage for it."
+    },
+    {
+      "query_id": "clack-async-autocomplete-wrapper-messages-q2",
+      "gold_work": "clack-async-autocomplete-wrapper-messages",
+      "query": "What’s the review status of the `loadingMessage` and `noResultsMessage` overrides for the autocomplete wrappers, and did the maintainer request any changes?"
+    },
+    {
+      "query_id": "eurogrid-department-headcount-cost-q1",
+      "gold_work": "eurogrid-department-headcount-cost",
+      "query": "For the EuroGrid departmental headcount cost estimate, can you add a department-by-department breakdown of headcount and cost by organizational layer, using the same benchmarks and span-of-control method?"
+    },
+    {
+      "query_id": "eurogrid-department-headcount-cost-q2",
+      "gold_work": "eurogrid-department-headcount-cost",
+      "query": "Can you confirm how the Layer 5 staffing formula was interpreted in the EuroGrid cost estimate, especially the assumption that each manager's team reserves one slot for a non-manager?"
+    },
+    {
+      "query_id": "eurogrid-outage-failure-voll-comparison-q1",
+      "gold_work": "eurogrid-outage-failure-voll-comparison",
+      "query": "Please recalculate the EuroGrid VOLL-per-asset comparison using all registered assets of each type as the denominator, including assets with no outage records, and show how the Transmission Line result changes."
+    },
+    {
+      "query_id": "eurogrid-outage-failure-voll-comparison-q2",
+      "gold_work": "eurogrid-outage-failure-voll-comparison",
+      "query": "Can you provide a brief audit trail for the outage-to-risk matching and VOLL aggregation, including how the duplicated TX-5188 record was handled and which workbook fields supplied the €8 assumption?"
+    },
+    {
+      "query_id": "eurogrid-renewable-pipeline-load-coverage-q1",
+      "gold_work": "eurogrid-renewable-pipeline-load-coverage",
+      "query": "Can you reconcile the Germany and Netherlands renewables-pipeline coverage figures for 2027 and 2028? The earlier per-country results differ from the later calculation based on cumulative pipeline capacity, so please verify the source data and methodology and give me the corrected numbers."
+    },
+    {
+      "query_id": "eurogrid-renewable-pipeline-load-coverage-q2",
+      "gold_work": "eurogrid-renewable-pipeline-load-coverage",
+      "query": "Please turn the Germany/Netherlands 2027–2028 renewables coverage calculation into a compact table with one row per country and year, showing the 95%-adjusted pipeline generation and the load denominator alongside the coverage percentage."
+    },
+    {
+      "query_id": "eurogrid-weather-outage-duration-q1",
+      "gold_work": "eurogrid-weather-outage-duration",
+      "query": "For the France and Netherlands weather-outage comparison, add a year-by-year breakdown of total outage minutes and events per year for Weather - Storm and Weather - Heat, keeping the existing hazard groupings."
+    },
+    {
+      "query_id": "eurogrid-weather-outage-duration-q2",
+      "gold_work": "eurogrid-weather-outage-duration",
+      "query": "Can you audit the France and Netherlands average outage minutes per event calculation? In particular, confirm whether the duration and events-per-year figures cover compatible time periods, and explain if the averages should be calculated differently."
+    },
+    {
+      "query_id": "httpx-streaming-json-array-element-iteration-q1",
+      "gold_work": "httpx-streaming-json-array-element-iteration",
+      "query": "Please add regression tests for the incremental `application/json` array parser where commas, nested values, and UTF-16/UTF-32 BOMs are split across chunks, covering both `iter_json()` and `aiter_json()`."
+    },
+    {
+      "query_id": "httpx-streaming-json-array-element-iteration-q2",
+      "gold_work": "httpx-streaming-json-array-element-iteration",
+      "query": "Can you check whether the streaming-parser changes preserve the promised `application/ndjson`, `application/x-ndjson`, and `application/json-seq` handling, and summarize any gaps?"
+    },
+    {
+      "query_id": "httpx-streaming-json-content-type-decoding-error-q1",
+      "gold_work": "httpx-streaming-json-content-type-decoding-error",
+      "query": "Please add a structured field to `httpx.DecodingError` that preserves the original parser exception for malformed or truncated payloads from `iter_json()` and `aiter_json()`. Cover both sync and async cases in tests, and make sure callers can inspect the exception without parsing its message."
+    },
+    {
+      "query_id": "httpx-streaming-json-content-type-decoding-error-q2",
+      "gold_work": "httpx-streaming-json-content-type-decoding-error",
+      "query": "Can you summarize the current `iter_json()`/`aiter_json()` behavior for accepted JSON content types, NDJSON blank lines, and JSON-seq framing? I’d like to confirm the tests also cover stream closure and the `DecodingError` context before we merge."
+    },
+    {
+      "query_id": "httpx-streaming-json-iter-json-api-q1",
+      "gold_work": "httpx-streaming-json-iter-json-api",
+      "query": "Could you add copyable sync examples to the httpx streaming docs showing `Response.iter_json()` with both NDJSON and JSON text sequences, including the required content types?"
+    },
+    {
+      "query_id": "httpx-streaming-json-iter-json-api-q2",
+      "gold_work": "httpx-streaming-json-iter-json-api",
+      "query": "For the new `Response.iter_json()` and `aiter_json()` APIs, what happens to the response stream after a malformed record or a second iteration attempt? Please check the implementation and tests, and flag any lifecycle behavior that should be clarified or changed."
+    },
+    {
+      "query_id": "httpx-streaming-json-ndjson-first-nonblank-bom-q1",
+      "gold_work": "httpx-streaming-json-ndjson-first-nonblank-bom",
+      "query": "Please add regression tests for the NDJSON first-nonblank-line BOM rule across CRLF input and BOM bytes split between async chunks, for both supported NDJSON media types."
+    },
+    {
+      "query_id": "httpx-streaming-json-ndjson-first-nonblank-bom-q2",
+      "gold_work": "httpx-streaming-json-ndjson-first-nonblank-bom",
+      "query": "What is the current maintainer-review status for the NDJSON BOM fix in commit 5592835, and were any concerns raised about rejecting BOMs on later records?"
+    },
+    {
+      "query_id": "httpx-streaming-json-ndjson-line-framing-q1",
+      "gold_work": "httpx-streaming-json-ndjson-line-framing",
+      "query": "Please add regression tests for CR-only and mixed CRLF/LF NDJSON streams, including separators split across input chunks, and verify both NDJSON media types behave consistently."
+    },
+    {
+      "query_id": "httpx-streaming-json-ndjson-line-framing-q2",
+      "gold_work": "httpx-streaming-json-ndjson-line-framing",
+      "query": "What does the NDJSON framing change in commit `48c8f14` do with consecutive CR characters and trailing blank lines? Please point me to the relevant tests."
+    },
+    {
+      "query_id": "httpx-streaming-json-seq-framing-q1",
+      "gold_work": "httpx-streaming-json-seq-framing",
+      "query": "Please add a consolidated regression test matrix for the `application/json-seq` decoder covering empty input, interior empty records, incomplete final records, and BOMs, including cases split across stream chunks."
+    },
+    {
+      "query_id": "httpx-streaming-json-seq-framing-q2",
+      "gold_work": "httpx-streaming-json-seq-framing",
+      "query": "Can you explain how the `application/json-seq` decoder distinguishes ignorable empty records between RS markers from an invalid empty final record, and whether that logic is shared by sync and async decoding?"
+    },
+    {
+      "query_id": "httpx-streaming-json-standard-json-bom-q1",
+      "gold_work": "httpx-streaming-json-standard-json-bom",
+      "query": "Please add regression coverage for the standard and vendor JSON parsers to verify that each RFC JSON whitespace character before the BOM works for both objects and top-level arrays, in sync and async parsing."
+    },
+    {
+      "query_id": "httpx-streaming-json-standard-json-bom-q2",
+      "gold_work": "httpx-streaming-json-standard-json-bom",
+      "query": "In the standard JSON BOM change, what happens when a second BOM appears after the accepted one, and is that behavior consistent between array streaming and ordinary document parsing?"
+    },
+    {
+      "query_id": "marketing-content-inventory-recommendations-q1",
+      "gold_work": "marketing-content-inventory-recommendations",
+      "query": "Please reconcile the Content Inventory audit’s conflicting funnel-stage totals, especially whether Onboarding is a separate stage with zero published pieces, and send the corrected priority list to the content team with reference CGA-2026-Q1-0891."
+    },
+    {
+      "query_id": "marketing-content-inventory-recommendations-q2",
+      "gold_work": "marketing-content-inventory-recommendations",
+      "query": "For the Content Inventory recommendations already sent to the content team, how would the priority order change if the partner-managed, NDA, and under-editorial-review pieces were treated as unavailable, and do the two Decision assets in the pipeline affect that ranking?"
+    },
+    {
+      "query_id": "returns-combine-binary-q1",
+      "gold_work": "returns-combine-binary",
+      "query": "Please add regression tests for `Validated.combine` that verify the callback is skipped whenever either input is invalid and that errors retain left-to-right order when both are invalid."
+    },
+    {
+      "query_id": "returns-combine-binary-q2",
+      "gold_work": "returns-combine-binary",
+      "query": "For the new `Validated.combine` API, why did we choose a classmethod rather than an instance method, and does its typing support combining values with different error types?"
+    },
+    {
+      "query_id": "returns-combine-n-q1",
+      "gold_work": "returns-combine-n",
+      "query": "Please extend `Validated.combine_n` with precise overloads for heterogeneous tuples of four and five validations, and add mypy coverage to verify each callback argument type."
+    },
+    {
+      "query_id": "returns-combine-n-q2",
+      "gold_work": "returns-combine-n",
+      "query": "What was the rationale for limiting `Validated.combine_n`'s precise overloads to three inputs, and how does the fallback typing behave for larger tuples?"
+    },
+    {
+      "query_id": "returns-cond-validated-integration-q1",
+      "gold_work": "returns-cond-validated-integration",
+      "query": "Please add regression tests for `returns.methods.cond` covering both `Valid` and `Invalid` inputs, especially that a false condition preserves the supplied error value through `from_failure`."
+    },
+    {
+      "query_id": "returns-cond-validated-integration-q2",
+      "gold_work": "returns-cond-validated-integration",
+      "query": "For the `cond` support added for `ValidatedLikeN`, how does the new overload affect inferred return types compared with the existing `Result` and single-failure paths?"
+    },
+    {
+      "query_id": "returns-container-bind-validated-q1",
+      "gold_work": "returns-container-bind-validated",
+      "query": "Please add focused tests and API documentation for `Validated.bind_validated`, covering both propagation of an invalid input and a callback that returns an invalid `Validated`."
+    },
+    {
+      "query_id": "returns-container-bind-validated-q2",
+      "gold_work": "returns-container-bind-validated",
+      "query": "Can you explain why `Validated.bind_validated` accepts a callback over a raw `Validated` rather than the contained value, and whether that matches the library’s other container-specific bind aliases?"
+    },
+    {
+      "query_id": "returns-from-validated-constructor-q1",
+      "gold_work": "returns-from-validated-constructor",
+      "query": "For the `Validated.from_validated(container)` addition, please check whether the identity behavior is covered in the public API examples as well as the tests, and update the examples if needed."
+    },
+    {
+      "query_id": "returns-from-validated-constructor-q2",
+      "gold_work": "returns-from-validated-constructor",
+      "query": "What compatibility or release-note considerations did we settle on for adding `Validated.from_validated` to the concrete API and specific interface?"
+    },
+    {
+      "query_id": "returns-hypothesis-validated-strategy-q1",
+      "gold_work": "returns-hypothesis-validated-strategy",
+      "query": "Could you add a focused regression test for `ValidatedLikeN` in `returns/contrib/hypothesis/containers.py` that verifies the generated `Invalid` case uses the annotated error type via `from_failure`?"
+    },
+    {
+      "query_id": "returns-hypothesis-validated-strategy-q2",
+      "gold_work": "returns-hypothesis-validated-strategy",
+      "query": "Did the `ValidatedLikeN` Hypothesis strategy change land, and which tests cover generating both `Valid` and `Invalid` examples?"
+    },
+    {
+      "query_id": "returns-minor-release-q1",
+      "gold_work": "returns-minor-release",
+      "query": "For the 0.27.0 release that added the Validated API, check whether the release tag points to the shipped commit and clarify which of the two reported commit hashes is authoritative."
+    },
+    {
+      "query_id": "returns-minor-release-q2",
+      "gold_work": "returns-minor-release",
+      "query": "Please add a concise migration note to the Validated API documentation showing how to adopt it in an existing project, without changing the 0.27.0 release metadata."
+    },
+    {
+      "query_id": "returns-pointfree-bind-validated-q1",
+      "gold_work": "returns-pointfree-bind-validated",
+      "query": "For the `returns.pointfree.bind_validated` helper, add a usage example showing how to bind a function over a `Validated` value while preserving the concrete container type, and cover it with a regression test."
+    },
+    {
+      "query_id": "returns-pointfree-bind-validated-q2",
+      "gold_work": "returns-pointfree-bind-validated",
+      "query": "Can you explain why `bind_validated` is typed against `ValidatedBasedN` rather than `ValidatedLikeN`, and whether that matches the public typing contract for the point-free API?"
+    },
+    {
+      "query_id": "returns-result-converters-q1",
+      "gold_work": "returns-result-converters",
+      "query": "Please add tests for `result_to_validated` and `validated_to_result` in `returns.converters`, including a check that converting an `Invalid` preserves its accumulated errors as a tuple."
+    },
+    {
+      "query_id": "returns-result-converters-q2",
+      "gold_work": "returns-result-converters",
+      "query": "Are the new converters intended to be available only from `returns.converters`, or should they also be re-exported from the package’s top-level API?"
+    },
+    {
+      "query_id": "returns-validated-core-container-q1",
+      "gold_work": "returns-validated-core-container",
+      "query": "Please finish the `Validated` change in `returns` by updating the `Invalid` call sites and examples to pass a single error tuple, then add regression tests that verify the tuple is preserved exactly."
+    },
+    {
+      "query_id": "returns-validated-core-container-q2",
+      "gold_work": "returns-validated-core-container",
+      "query": "For the tier-6 `Validated` addition in `returns`, what behavior should users expect when converting between `Result` and `Validated`, especially when an `Invalid` contains multiple errors?"
+    },
+    {
+      "query_id": "returns-validated-decorator-q1",
+      "gold_work": "returns-validated-decorator",
+      "query": "Could you extend the new `validated` decorator to support async functions, returning `Valid` for successful awaits and `Invalid((exception,))` for configured exceptions?"
+    },
+    {
+      "query_id": "returns-validated-decorator-q2",
+      "gold_work": "returns-validated-decorator",
+      "query": "Why does `validated` wrap a caught exception in a singleton tuple inside `Invalid`, and is that consistent with the other result APIs?"
+    },
+    {
+      "query_id": "returns-validatedlike-interface-laws-q1",
+      "gold_work": "returns-validatedlike-interface-laws",
+      "query": "Please extend the `ValidatedLikeN` failure-short-circuit law coverage for `map`, `bind`, and `apply` to the arity-2 and arity-3 interfaces, and add regression checks that those laws are registered."
+    },
+    {
+      "query_id": "returns-validatedlike-interface-laws-q2",
+      "gold_work": "returns-validatedlike-interface-laws",
+      "query": "For the `ValidatedLikeN` law update, which generated law suites run the new specs, and do they cover anything beyond the inherited `FailableN` laws? Please also share the current test and commit status."
+    },
+    {
+      "query_id": "sales-acme-partnership-contract-processing-q1",
+      "gold_work": "sales-acme-partnership-contract-processing",
+      "query": "Can you reconcile the two Acme Partnership Agreement envelopes—the $450,000 version sent to Mark Davis and the $750,000 version sent to Emily Watson—and confirm which terms and signer are authoritative in Salesforce?"
+    },
+    {
+      "query_id": "sales-acme-partnership-contract-processing-q2",
+      "gold_work": "sales-acme-partnership-contract-processing",
+      "query": "Please check the DocuSign status of Acme’s $750,000 agreement to Emily Watson and update the Salesforce follow-up task with the latest signing status and a current close date."
+    },
+    {
+      "query_id": "sqlite-utils-checkpoint-lifecycle-q1",
+      "gold_work": "sqlite-utils-checkpoint-lifecycle",
+      "query": "For the sqlite-utils safe-import feature, please add committed regression tests for persisted enablement across separate Database instances, including that disabling it makes later checkpoint creation fail and that one-off safe-mode imports don’t persist the setting."
+    },
+    {
+      "query_id": "sqlite-utils-checkpoint-lifecycle-q2",
+      "gold_work": "sqlite-utils-checkpoint-lifecycle",
+      "query": "For the shipped sqlite-utils checkpoint and invariant APIs, can you clarify when persistent SQL invariants run relative to nested checkpoint commits, and whether an inner checkpoint can commit before the outer operation validates them?"
+    },
+    {
+      "query_id": "sqlite-utils-cli-safe-import-commands-q1",
+      "gold_work": "sqlite-utils-cli-safe-import-commands",
+      "query": "For the safe-import CLI commands, add integration tests confirming `enable-safe-import` and `disable-safe-import` call the connection-local APIs and don’t affect other connections."
+    },
+    {
+      "query_id": "sqlite-utils-cli-safe-import-commands-q2",
+      "gold_work": "sqlite-utils-cli-safe-import-commands",
+      "query": "Did the latest revision register both safe-import commands and regenerate the CLI reference, or are the docs still missing either command?"
+    },
+    {
+      "query_id": "sqlite-utils-cli-safe-mode-flag-q1",
+      "gold_work": "sqlite-utils-cli-safe-mode-flag",
+      "query": "Please implement the approved CLI safe-operation plan: use `--safe-mode` for `insert`, `upsert`, and `bulk`, and make bulk validate every persisted import invariant after all statements, committing only if all checks pass and otherwise rolling back."
+    },
+    {
+      "query_id": "sqlite-utils-cli-safe-mode-flag-q2",
+      "gold_work": "sqlite-utils-cli-safe-mode-flag",
+      "query": "Can you review the finished safe-mode changes and report whether `insert-files` still uses `--safe`, while `insert`, `upsert`, and `bulk` expose only `--safe-mode` across help, docs, and tests?"
+    },
+    {
+      "query_id": "sqlite-utils-import-csv-json-api-q1",
+      "gold_work": "sqlite-utils-import-csv-json-api",
+      "query": "Please add tests for Database.import_csv() and Database.import_json() showing that non-safe failures can leave writes in place, still run persistent invariants, and return the same failure keys with a null checkpoint ID."
+    },
+    {
+      "query_id": "sqlite-utils-import-csv-json-api-q2",
+      "gold_work": "sqlite-utils-import-csv-json-api",
+      "query": "For the new CSV and JSON import helpers, how is the checkpoint ID handled when strict mode raises after a safe-mode failure? Please point me to the relevant tests or add one if that case isn’t covered."
+    },
+    {
+      "query_id": "sqlite-utils-release-version-q1",
+      "gold_work": "sqlite-utils-release-version",
+      "query": "Please update the `.changes/` release metadata to make clear this change ships without a version bump, and leave `pyproject.toml` at `4.0a1`."
+    },
+    {
+      "query_id": "sqlite-utils-release-version-q2",
+      "gold_work": "sqlite-utils-release-version",
+      "query": "What internal release tier is configured in the `.changes/` metadata, and is commit `b633488` ready for the required ship confirmation?"
+    },
+    {
+      "query_id": "sqlite-utils-safe-bulk-api-q1",
+      "gold_work": "sqlite-utils-safe-bulk-api",
+      "query": "Add regression tests for `Database.safe_bulk_insert` and `safe_bulk_upsert` showing that strict failures roll back but leave the checkpoint available for cleanup, and that validation exceptions expose its checkpoint ID."
+    },
+    {
+      "query_id": "sqlite-utils-safe-bulk-api-q2",
+      "gold_work": "sqlite-utils-safe-bulk-api",
+      "query": "What contract did we settle on for `Database.import_csv` and `import_json` when `safe_mode=False`, particularly the role of `strict`? Summarize the current behavior before I review the API."
+    },
+    {
+      "query_id": "sqlite-utils-table-invariant-api-q1",
+      "gold_work": "sqlite-utils-table-invariant-api",
+      "query": "Add a committed regression test for the safe CSV import path showing that an invariant failure rolls back both inserted rows and any CSV type/schema transformation performed during the import."
+    },
+    {
+      "query_id": "sqlite-utils-table-invariant-api-q2",
+      "gold_work": "sqlite-utils-table-invariant-api",
+      "query": "What’s the review and commit status of the import-invariant registration tests, and did the full suite pass with them included?"
+    },
+    {
+      "query_id": "sqlite-utils-validate-cli-exit-q1",
+      "gold_work": "sqlite-utils-validate-cli-exit",
+      "query": "Can you check whether the `validate-import-invariants` change has been merged, and summarize any maintainer feedback still outstanding?"
+    },
+    {
+      "query_id": "sqlite-utils-validate-cli-exit-q2",
+      "gold_work": "sqlite-utils-validate-cli-exit",
+      "query": "Please add a regression test confirming `validate-import-invariants` exits 0 for both valid and invalid results while still reporting failing invariant IDs in its JSON output."
+    },
+    {
+      "query_id": "testem-bail-abort-propagation-q1",
+      "gold_work": "testem-bail-abort-propagation",
+      "query": "Please add regression tests covering duplicate `abort-tests` messages from both the socket and iframe paths, confirming the public lifecycle events fire only once and later outbound messages are suppressed."
+    },
+    {
+      "query_id": "testem-bail-abort-propagation-q2",
+      "gold_work": "testem-bail-abort-propagation",
+      "query": "Can you review how `App.abortRunners()` settles its shared Promise when a runner’s abort method rejects or never resolves, and add a test for the intended behavior?"
+    },
+    {
+      "query_id": "testem-bail-exit-error-q1",
+      "gold_work": "testem-bail-exit-error",
+      "query": "Please add a regression test for App.getExitCode() confirming a bailed run uses reporter.bailReason and the reported testsRanBeforeBail count, even when the bail report has no reason field."
+    },
+    {
+      "query_id": "testem-bail-exit-error-q2",
+      "gold_work": "testem-bail-exit-error",
+      "query": "Can you check whether the bail-specific exit error in App.getExitCode() is guaranteed to take precedence over the generic test-failure error, and summarize the current behavior?"
+    },
+    {
+      "query_id": "testem-bail-major-release-q1",
+      "gold_work": "testem-bail-major-release",
+      "query": "For the configurable bail behavior release in version 4.0.0, update the `.changes/` metadata to identify the breaking change and confirm the internal release tier."
+    },
+    {
+      "query_id": "testem-bail-major-release-q2",
+      "gold_work": "testem-bail-major-release",
+      "query": "Has the full test suite for the 4.0.0 configurable bail release been rerun since the port 8000 collision, and did it pass?"
+    },
+    {
+      "query_id": "testem-bail-state-reset-q1",
+      "gold_work": "testem-bail-state-reset",
+      "query": "Please add a regression test for `App.resetBailState()` that records results in a built-in sub-reporter, resets, then verifies the next finish output contains only post-reset results, including errors and counters."
+    },
+    {
+      "query_id": "testem-bail-state-reset-q2",
+      "gold_work": "testem-bail-state-reset",
+      "query": "For the `App.resetBailState()` work, does the reset intentionally cover only built-in sub-reporters, or should custom/plugin sub-reporters also get a reset hook?"
+    },
+    {
+      "query_id": "testem-bail-threshold-config-q1",
+      "gold_work": "testem-bail-threshold-config",
+      "query": "Please add focused Reporter tests for `bail_on_test_failure` normalization, including warnings for invalid values and confirmation that `App` uses the normalized threshold."
+    },
+    {
+      "query_id": "testem-bail-threshold-config-q2",
+      "gold_work": "testem-bail-threshold-config",
+      "query": "Before we merge the Testem bail-on-failure work, can you summarize how the threshold triggers the coordinated abort and confirm normal reporting, hooks, and exit handling are preserved?"
+    },
+    {
+      "query_id": "testem-browser-adapters-bail-q1",
+      "gold_work": "testem-browser-adapters-bail",
+      "query": "Please add regression tests for the Mocha, Jasmine2, and QUnit abort handlers that trigger multiple callbacks, verifying `all-test-results` is sent only once and no ordinary events leak through."
+    },
+    {
+      "query_id": "testem-browser-adapters-bail-q2",
+      "gold_work": "testem-browser-adapters-bail",
+      "query": "What allows the client to transmit `all-test-results` after abort while blocking other events, and are there any compatibility risks for other adapters?"
+    },
+    {
+      "query_id": "testem-reporter-bail-state-q1",
+      "gold_work": "testem-reporter-bail-state",
+      "query": "Add regression coverage for the Reporter bail report when qualifying failures come from multiple launchers, including the per-launcher counts, failed test names, and reset behavior between top-level runs."
+    },
+    {
+      "query_id": "testem-reporter-bail-state-q2",
+      "gold_work": "testem-reporter-bail-state",
+      "query": "Can you check how the human- and machine-readable output formats frame the bare `bailReason`, and confirm they all report the triggering test consistently?"
+    },
+    {
+      "query_id": "testem-tap-dot-bail-report-q1",
+      "gold_work": "testem-tap-dot-bail-report",
+      "query": "Please add regression tests for TAP and Dot bailout summaries covering a bail with zero suppressed results and one with several post-bail results, verifying the exact counts and that suppressed results never appear as normal test output."
+    },
+    {
+      "query_id": "testem-tap-dot-bail-report-q2",
+      "gold_work": "testem-tap-dot-bail-report",
+      "query": "For the TAP/Dot bailout handling, how is the triggering failure counted versus results suppressed after the bail, and do both reporters reset those counters between runs?"
+    },
+    {
+      "query_id": "testem-teamcity-bail-report-q1",
+      "gold_work": "testem-teamcity-bail-report",
+      "query": "Please add regression coverage for TeamCity’s bail reporter that verifies the ERROR message, build problem, and three statistics, including correct escaping and suppressed-result counts."
+    },
+    {
+      "query_id": "testem-teamcity-bail-report-q2",
+      "gold_work": "testem-teamcity-bail-report",
+      "query": "For the TeamCity bail statistics, how are `testsBeforeBail` and `suppressedAfterBail` calculated when the run ends immediately after the bail signal?"
+    },
+    {
+      "query_id": "testem-xunit-bail-report-q1",
+      "gold_work": "testem-xunit-bail-report",
+      "query": "Please add XUnit reporter tests covering XML escaping when the bailout reason contains characters like `&` or `<`, and verify the summary remains valid in `<system-out>`."
+    },
+    {
+      "query_id": "testem-xunit-bail-report-q2",
+      "gold_work": "testem-xunit-bail-report",
+      "query": "In the XUnit bailout output, should the suite’s `errors` count include only the bailout, or also errors from tests that ran before it?"
+    },
+    {
+      "query_id": "tomlkit-conversion-api-q1",
+      "gold_work": "tomlkit-conversion-api",
+      "query": "Please review the `to_inline_table` handling for dotted-key descendants with three or more shared branches, and add a regression test proving the values and ordering survive a `parse(dumps(doc))` round trip."
+    },
+    {
+      "query_id": "tomlkit-conversion-api-q2",
+      "gold_work": "tomlkit-conversion-api",
+      "query": "Why does `to_inline_table` clear the continuation marker when normalizing dotted descendants, and how does that interact with the earlier `ConversionError` behavior for nested AoTs?"
+    },
+    {
+      "query_id": "vitest-duration-history-fallback-q1",
+      "gold_work": "vitest-duration-history-fallback",
+      "query": "Please add tests for `sequence.durationFallbackStrategy` covering missing and corrupt duration histories, including deterministic normalized-path ordering for `equal-split` and the default `hash` behavior."
+    },
+    {
+      "query_id": "vitest-duration-history-fallback-q2",
+      "gold_work": "vitest-duration-history-fallback",
+      "query": "For duration-history fallback in the sharding work, does one project with missing or corrupt history trigger the fallback for the entire allocation pass, or only for that project? Please check the implementation and explain the intended behavior."
+    },
+    {
+      "query_id": "vitest-duration-history-writer-q1",
+      "gold_work": "vitest-duration-history-writer",
+      "query": "Please add regression tests for `sequence.recordFileDurations` being disabled by default and for preserving an existing single-entry history when updating it to the multi-observation format."
+    },
+    {
+      "query_id": "vitest-duration-history-writer-q2",
+      "gold_work": "vitest-duration-history-writer",
+      "query": "For the duration-history writer wired into `core.ts`, does the current write strategy protect against lost updates if two runs finish close together? Please review the risk and recommend whether we need stronger atomicity or locking."
+    },
+    {
+      "query_id": "vitest-shard-slow-file-isolation-q1",
+      "gold_work": "vitest-shard-slow-file-isolation",
+      "query": "Please wire `isolateSlowThreshold` into duration-aware sharding so slow files are reserved deterministically before the selected strategy assigns the remaining files. Add regression tests for cases where there are fewer, exactly as many, and more slow files than shards."
+    },
+    {
+      "query_id": "vitest-shard-slow-file-isolation-q2",
+      "gold_work": "vitest-shard-slow-file-isolation",
+      "query": "Can you summarize how slow-file isolation uses durations after history, smoothing, and TTL resolution, including what happens when the threshold is nonpositive or a file has no known duration?"
+    }
+  ]
+}
