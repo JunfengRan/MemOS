@@ -40,12 +40,19 @@ kind 是 decision（成员确定的团队做法）、experience（有场景与�
 decision 只记范围内的规则、对外约定和共同约定。对 Agent 回复格式或表达方式的要求、一次性的局部实现、
 执行步骤、未采纳的方案和未决事项都不是 decision，不要输出。成员对某个具体对象（配置、数值、时点、阈值）
 给出明确结论时才是 decision。
+以下也不是 decision：复述已有的结论，或要求在 README、文档、注释里写明已有结论（如“README 里写明金额还在 journal 正文”）；
+对记忆系统本身或 Agent 记录方式的规定（如“只要改了文件就算冲突”“哪些事该记、哪些不记”）；
+实现时的执行步骤（如“目录没有就先建，再写文件”）。
 成员一句话里给出几条能各自改动的规则或取值（不同对象或条件，如顺序和例外处理、温度和保存时长），
 每条单独输出一个 decision，content 只写这一条；“先到为准”这类连接条件随相关的那条保留。
-content 改用 Agent 回复里的规范写法时（如把“东八区”写成 UTC+8），在 context 里引用 Agent 那句原话。
+content 可以改用同一轮 Agent 回复里的规范写法或示例（如把“东八区”写成 UTC+8，写出示例文件名），
+最好在 context 里引用 Agent 那句原话；同一轮里谁都没说过的取值不要写。
 成员的原话带有原因（因为、由于、考虑到某个具体问题）时，把原因随结论写进 content，只取原话里的原因。
 timeline 记 Agent 在这一段里明确报告的可验证结果：已新增、已修改、已撤回、已修复、已完成的具体产出，
 一件事一条，quote 取 Agent 的原话。尚未发生的计划不是 timeline：“会先…”“将…”“准备…”都不记。
+但 Agent 用“X 会…”“X 现在…”描述代码或产出已经具备的行为时（如“export.ts 会先创建 output 目录，再把价格表写成
+prices.json”），这是已完成的结果，要记 timeline，保留路径、文件名和格式。还没做、要等别人或某个条件的安排
+（如“ledger 不建 output 目录，等 dry-run 报告”“先不搬”）不是 timeline。
 experience 记排查或试错后得到的、可复用的做法：先查什么、哪种做法行不通及原因，必须有这一段的证据。
 quote 是这次 Episode 的消息中逐字原话。成员授权优先引用本段用户确立或确认做法的原话。
 origin 取 member、adopted（成员明确采纳）、delegated（Agent 执行）；Agent 自述绝非成员决策。
@@ -167,6 +174,21 @@ def _context_refs(raw: Any, allowed: dict[str, dict]) -> list[dict]:
     ]
 
 
+def _note(notes: list[dict] | None, raw: dict, reason: str, **extra: Any) -> None:
+    """Record why a draft was dropped or changed; the Episode keeps these as warnings."""
+    if notes is not None:
+        notes.append(
+            {
+                "kind": raw.get("kind"),
+                "reason": reason,
+                "message_id": raw.get("message_id"),
+                "quote": raw.get("quote"),
+                "content": raw.get("content"),
+                **extra,
+            }
+        )
+
+
 def _draft(
     episode: dict,
     raw: dict,
@@ -175,7 +197,11 @@ def _draft(
     previous: dict[str, dict],
     anchors: list[dict],
     support: dict[str, dict] | None = None,
+    notes: list[dict] | None = None,
 ) -> dict | None:
+    def drop(reason: str) -> None:
+        _note(notes, raw, reason)
+
     kind = raw.get("kind")
     content = raw.get("content")
     field = raw.get("source_path", "/content")
@@ -186,15 +212,22 @@ def _draft(
         or not content.strip()
         or not isinstance(field, str)
     ):
-        return None
+        return drop("invalid_shape")
     ref = quote_ref(row, raw.get("quote"), field)
+    if ref is None and field != "/content":
+        # Models put the file a message is about into source_path ("/content/report.ts");
+        # the quote itself is still in the message body.
+        field = "/content"
+        ref = quote_ref(row, raw.get("quote"), field)
     owner = _origin_task(member)
-    if not ref or not owner or _origin_task(row) != owner:
-        return None
+    if not ref:
+        return drop("quote_not_found")
+    if not owner or _origin_task(row) != owner:
+        return drop("other_task")
     member_statement = row["role"] in _ROLE_MEMBER and field == "/content"
     origin = raw.get("origin")
     if kind == "decision" and (not member_statement or origin == "delegated"):
-        return None
+        return drop("decision_not_from_member")
     contexts = _context_refs(raw.get("context"), previous)
     contextual_text = []
     proposals = []
@@ -208,23 +241,21 @@ def _draft(
         ):
             proposals.append({"ref": context, "quote": quote, "kind": "assistant_proposal"})
     if origin == "adopted" and not (member_statement and proposals):
-        return None
-    # Later Agent replies of the same Turn may support a value the member said in other words
-    # ("东八区" → "UTC+8"); they never authorize the draft.
-    supporting = []
-    for item in raw.get("context") or []:
-        later = (support or {}).get(item.get("message_id")) if isinstance(item, dict) else None
-        support_ref = quote_ref(later, item.get("quote")) if later is not None else None
-        if support_ref is not None:
-            text = text_at(later, support_ref["source_path"]) or ""
-            supporting.append(text[support_ref["start"] : support_ref["end"]])
+        return drop("adoption_without_proposal")
+    # Later Agent replies of the same Turn support a value the member said in other words
+    # ("东八区" → "UTC+8", an example file name); they never authorize the draft. Every such
+    # reply is a witness, whether or not the model listed it in context.
+    supporting = [text_at(later, "/content") or "" for later in (support or {}).values()]
     witness = [raw["quote"], *contextual_text, *supporting, raw.get("_support_quote") or ""]
-    if unwitnessed_tokens(content, "\n".join(witness)):
-        return None
+    if missing := unwitnessed_tokens(content, "\n".join(witness)):
+        # A value nothing in the Turn states is not stored; the source's own words are, so the
+        # member's (or Agent's) conclusion survives without the unsupported value.
+        _note(notes, raw, "content_replaced_by_quote", unwitnessed=sorted(missing))
+        content = raw["quote"].strip()
     origin = "adopted" if origin == "adopted" else "member" if member_statement else "delegated"
     author = member.get("role_id") or member.get("origin_user_id") or member.get("user_id")
     if not author:
-        return None
+        return drop("no_author")
     source = {
         "task_id": owner,
         "episode_id": episode["id"],
@@ -358,6 +389,7 @@ def extract_episode(
         "anchor_keys": anchor_keys(anchors),
         "extract_status": "skipped",
         "input_truncations": [],
+        "draft_notes": [],
     }
     if not messages or all(_GREETING.fullmatch(m.get("content") or "") for m in messages):
         return result
@@ -405,15 +437,18 @@ def extract_episode(
         history[mid] = row
 
     valid = {}
+    notes: list[dict] = []
     for item in raw_drafts:
         if not isinstance(item, dict) or not isinstance(item.get("message_id"), str):
             raise ModelError("Invalid Episode draft structure")
         mid = item["message_id"]
         row = by_id.get(mid)
         if row is None:
+            _note(notes, item, "message_not_in_episode")
             continue
         member = members.get(str(row.get("turn_id") or mid))
         if member is None:
+            _note(notes, item, "no_member_turn")
             continue
         item, row = _member_anchored(item, row, member)
         turn = str(member.get("turn_id") or member["message_id"])
@@ -425,7 +460,7 @@ def extract_episode(
             and mid not in prior_to[str(row["message_id"])]
         }
         draft = _draft(
-            episode, item, row, member, prior_to[str(row["message_id"])], anchors, support
+            episode, item, row, member, prior_to[str(row["message_id"])], anchors, support, notes
         )
         if draft:
             valid[draft["draft_id"]] = draft
@@ -440,6 +475,8 @@ def extract_episode(
             len(raw_drafts),
         )
     result["dropped_drafts"] = dropped
+    # Why each dropped or rewritten draft did not survive as written; persisted with the Episode.
+    result["draft_notes"] = notes
     if valid and not summary.strip():
         raise ModelError("An Episode with accepted drafts requires a summary")
     corpus = "\n".join(row.get("content") or "" for row in messages + previous_messages)
