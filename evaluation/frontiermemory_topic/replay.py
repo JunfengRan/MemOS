@@ -260,6 +260,76 @@ def export_state(store: PostgresAddStore, turns: list[dict[str, Any]]) -> dict[s
     }
 
 
+def load_embedder(path: Path) -> Any:
+    """Load the local 384-dimensional MiniLM the replays embed Topics with."""
+    from sentence_transformers import SentenceTransformer
+
+    model = SentenceTransformer(str(path.resolve()), device="cpu", local_files_only=True)
+
+    def embed(texts: list[str]) -> list[list[float]]:
+        return model.encode(texts, normalize_embeddings=True, show_progress_bar=False).tolist()
+
+    dimension = model.get_sentence_embedding_dimension()
+    if dimension != 384 or len(embed(["embedding preflight"])[0]) != dimension:
+        raise RuntimeError("Expected local 384-dimensional MiniLM")
+    return embed
+
+
+def open_store(dsn: str, schema: str, space: str = SPACE) -> PostgresAddStore:
+    """Create an isolated schema holding one Space and its engineering Domain."""
+    store = PostgresAddStore(
+        {
+            "dsn": dsn,
+            "schema_name": schema,
+            "embedding_dimension": 384,
+            "text_search_parser": "simple",
+        }
+    )
+    with store.transaction() as cursor:
+        cursor.execute(
+            "INSERT INTO spaces (id, space_name, project_id) VALUES (%s, %s, %s)",
+            (space, "FrontierMemory pilot", schema),
+        )
+        cursor.execute(
+            "INSERT INTO domains (id, space_id, domain) VALUES (%s, %s, %s)",
+            (DOMAIN, space, DOMAIN),
+        )
+    return store
+
+
+def build_runtime(
+    store: PostgresAddStore,
+    llm: Any,
+    redis: Any,
+    queue: deque[ScheduleMessageItem],
+    clock: ReplayClock,
+    embed: Any,
+    formation_count: int = RuntimeSettings.formation_count,
+) -> EpisodeAddRuntime:
+    """The product Add runtime with every model call tagged by its stage for the ledger."""
+    from .budget import budget_scope
+
+    class RecordedHub(ModelHub):
+        def write(self, scope, prompt, inputs=None, placeholders=None):
+            with budget_scope(scope):
+                return super().write(scope, prompt, inputs, placeholders)
+
+        def judge(self, scope, state, questions):
+            with budget_scope(scope):
+                return super().judge(scope, state, questions)
+
+    return EpisodeAddRuntime(
+        store,
+        RecordedHub(llm=llm, judge_backend="llm"),
+        queue.extend,
+        redis,
+        RuntimeSettings(formation_count=formation_count),
+        clock=clock,
+        embedder=embed,
+        embedding_model_id=EMBEDDING_MODEL,
+    )
+
+
 def _write_json(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -277,7 +347,6 @@ def _is_loopback(host: str) -> bool:
 def main() -> int:
     from psycopg2.extensions import parse_dsn
     from redis import Redis
-    from sentence_transformers import SentenceTransformer
 
     from .budget import budget_scope, build_budgeted_llm
 
@@ -317,27 +386,11 @@ def main() -> int:
         parser.error("Expected a nonempty ordered manifest with unique Turn IDs")
 
     started = time.monotonic()
-    model = SentenceTransformer(
-        str(args.embedding_path.resolve()), device="cpu", local_files_only=True
-    )
-
-    def embed(texts: list[str]) -> list[list[float]]:
-        return model.encode(texts, normalize_embeddings=True, show_progress_bar=False).tolist()
-
-    dimension = model.get_sentence_embedding_dimension()
-    if dimension != 384 or len(embed(["embedding preflight"])[0]) != dimension:
-        raise RuntimeError("Expected local 384-dimensional MiniLM")
+    embed = load_embedder(args.embedding_path)
     redis = Redis.from_url(redis_url)
     redis.ping()
     schema = f"frontier_eval_{uuid4().hex[:12]}"
-    store = PostgresAddStore(
-        {
-            "dsn": dsn,
-            "schema_name": schema,
-            "embedding_dimension": dimension,
-            "text_search_parser": "simple",
-        }
-    )
+    store = open_store(dsn, schema)
 
     complete = False
     ledger = None
@@ -345,27 +398,8 @@ def main() -> int:
     live_state = None
     flushes: list[dict[str, Any]] = []
     try:
-        with store.transaction() as cursor:
-            cursor.execute(
-                "INSERT INTO spaces (id, space_name, project_id) VALUES (%s, %s, %s)",
-                (SPACE, "FrontierMemory pilot", schema),
-            )
-            cursor.execute(
-                "INSERT INTO domains (id, space_id, domain) VALUES (%s, %s, %s)",
-                (DOMAIN, SPACE, DOMAIN),
-            )
         llm = build_budgeted_llm(args.profile, args.ledger, cap_usd=args.budget_usd)
         ledger = llm.ledger
-
-        class RecordedHub(ModelHub):
-            def write(self, scope, prompt, inputs=None, placeholders=None):
-                with budget_scope(scope):
-                    return super().write(scope, prompt, inputs, placeholders)
-
-            def judge(self, scope, state, questions):
-                with budget_scope(scope):
-                    return super().judge(scope, state, questions)
-
         logging.getLogger("memos.llms.openai").setLevel(logging.CRITICAL)
         if args.probe:
             try:
@@ -382,16 +416,8 @@ def main() -> int:
         ledger.ensure_open()
         clock = ReplayClock(datetime.now(timezone.utc))
         queue: deque[ScheduleMessageItem] = deque()
-        settings = RuntimeSettings(formation_count=args.formation_count)
-        runtime = EpisodeAddRuntime(
-            store,
-            RecordedHub(llm=llm, judge_backend="llm"),
-            queue.extend,
-            redis,
-            settings,
-            clock=clock,
-            embedder=embed,
-            embedding_model_id=EMBEDDING_MODEL,
+        runtime = build_runtime(
+            store, llm, redis, queue, clock, embed, formation_count=args.formation_count
         )
         for wave, group in groupby(zip(waves, requests, strict=False), key=lambda entry: entry[0]):
             for _, request in group:
