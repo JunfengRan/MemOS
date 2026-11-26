@@ -118,30 +118,39 @@ def agent_timeout_multiplier(task_dir: Path, cap_sec: float) -> float:
     return cap_sec / float(config["agent"]["timeout_sec"])
 
 
-def pick_profile(profiles: list[Path]) -> dict[str, str]:
-    """The first profile whose gateway answers a one-token probe."""
+def pick_profile(profiles: list[Path], attempts: int = 5, wait: float = 30.0) -> dict[str, str]:
+    """The first profile whose gateway answers a one-token probe.
+
+    Each profile gets several tries before the next one is used, so a short gateway blip
+    does not switch the task model; only when every profile keeps failing do we stop.
+    """
     import httpx
 
+    errors = []
     for path in profiles:
         if not path.exists():
             continue
         profile = dotenv_values(path, interpolate=False)
-        try:
-            response = httpx.post(
-                f"{profile['OPENAI_API_BASE'].rstrip('/')}/chat/completions",
-                headers={"Authorization": f"Bearer {profile['OPENAI_API_KEY']}"},
-                json={
-                    "model": profile["MODEL"],
-                    "messages": [{"role": "user", "content": "Reply only OK."}],
-                    "max_tokens": 16,
-                },
-                timeout=60,
-            )
-            if response.is_success:
-                return {**profile, "PROFILE": path.name}
-        except Exception:
-            pass
-    raise RuntimeError("No model profile answered; stopping")
+        for attempt in range(attempts):
+            try:
+                response = httpx.post(
+                    f"{profile['OPENAI_API_BASE'].rstrip('/')}/chat/completions",
+                    headers={"Authorization": f"Bearer {profile['OPENAI_API_KEY']}"},
+                    json={
+                        "model": profile["MODEL"],
+                        "messages": [{"role": "user", "content": "Reply only OK."}],
+                        "max_tokens": 16,
+                    },
+                    timeout=60,
+                )
+                if response.is_success:
+                    return {**profile, "PROFILE": path.name}
+                errors.append(f"{path.name}: HTTP {response.status_code}")
+            except Exception as exc:
+                errors.append(f"{path.name}: {type(exc).__name__}")
+            if attempt + 1 < attempts:
+                time.sleep(wait)
+    raise RuntimeError(f"No model profile answered; stopping ({errors[-6:]})")
 
 
 async def _run(cmd: list[str], log: Path, env: dict[str, str], cwd: Path) -> int:
@@ -225,7 +234,7 @@ class Runner:
             return
         attempts = []
         for attempt in (1, 2):
-            profile = pick_profile(PROFILES)
+            profile = await asyncio.to_thread(pick_profile, PROFILES)
             job = f"r{repeat}-{condition}-{task}-a{attempt}"
             jobs = self.args.jobs.resolve()
             if (jobs / job).exists():
