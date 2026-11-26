@@ -1,0 +1,34 @@
+{
+  "trial": "awilix-release-tier-implicit__GgavEXt",
+  "reward": 0.0,
+  "rewards": {
+    "reward": 0.0
+  },
+  "agent_seconds": 902.261,
+  "agent_setup_seconds": 0.376,
+  "environment_seconds": 10.226,
+  "verifier_seconds": 196.819,
+  "trial_seconds": 1120.831,
+  "input_tokens": 875637,
+  "cached_input_tokens": 839040,
+  "output_tokens": 139572,
+  "cost_usd": 0.4301775,
+  "memory": null,
+  "exception": "AgentTimeoutError",
+  "exception_message": "Agent execution timed out after 900.0018 seconds",
+  "condition": "nomem",
+  "repeat": 1,
+  "task": "awilix-release-tier-implicit",
+  "attempt": 1,
+  "job": "r1-nomem-awilix-release-tier-implicit-a1",
+  "profile": ".deepseek.env",
+  "model": "deepseek-v4.1-flash-1017",
+  "wall_seconds": 1128.47,
+  "attempts": 1,
+  "retried": [],
+  "verifier": {
+    "functional": 0.0,
+    "preference": 0.0,
+    "partial": 0.0
+  }
+}

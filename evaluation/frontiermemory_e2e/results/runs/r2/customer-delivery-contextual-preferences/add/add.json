@@ -1,0 +1,443 @@
+{
+  "task": "customer-delivery-contextual-preferences",
+  "schema": "frontier_e2e_c7f75098990c",
+  "profile": ".deepseek.env",
+  "model": "deepseek-v4.1-flash-1017",
+  "setup_seconds": 1.431,
+  "traces": [
+    {
+      "trace": 1,
+      "turns": 12,
+      "wall_seconds": 19.725,
+      "model_seconds": 19.373,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 11321,
+        "cached_input_tokens": 9344,
+        "output_tokens": 3850,
+        "estimated_usd": 0.008016
+      }
+    },
+    {
+      "trace": 2,
+      "turns": 17,
+      "wall_seconds": 35.192,
+      "model_seconds": 34.754,
+      "usage": {
+        "requests": 6,
+        "input_tokens": 19606,
+        "cached_input_tokens": 11776,
+        "output_tokens": 7309,
+        "estimated_usd": 0.014653
+      }
+    },
+    {
+      "trace": 3,
+      "turns": 24,
+      "wall_seconds": 0.202,
+      "model_seconds": 0.0,
+      "usage": {
+        "requests": 0,
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "trace": 4,
+      "turns": 17,
+      "wall_seconds": 66.745,
+      "model_seconds": 65.997,
+      "usage": {
+        "requests": 12,
+        "input_tokens": 47770,
+        "cached_input_tokens": 33024,
+        "output_tokens": 14404,
+        "estimated_usd": 0.031616
+      }
+    },
+    {
+      "trace": 5,
+      "turns": 15,
+      "wall_seconds": 177.357,
+      "model_seconds": 174.334,
+      "usage": {
+        "requests": 89,
+        "input_tokens": 189823,
+        "cached_input_tokens": 30208,
+        "output_tokens": 22259,
+        "estimated_usd": 0.083658
+      }
+    },
+    {
+      "trace": 6,
+      "turns": 12,
+      "wall_seconds": 23.787,
+      "model_seconds": 23.343,
+      "usage": {
+        "requests": 6,
+        "input_tokens": 36035,
+        "cached_input_tokens": 10624,
+        "output_tokens": 4612,
+        "estimated_usd": 0.016345
+      }
+    },
+    {
+      "trace": 7,
+      "turns": 12,
+      "wall_seconds": 27.397,
+      "model_seconds": 26.965,
+      "usage": {
+        "requests": 6,
+        "input_tokens": 37331,
+        "cached_input_tokens": 10112,
+        "output_tokens": 5675,
+        "estimated_usd": 0.018009
+      }
+    },
+    {
+      "trace": 8,
+      "turns": 15,
+      "wall_seconds": 26.031,
+      "model_seconds": 25.56,
+      "usage": {
+        "requests": 6,
+        "input_tokens": 35704,
+        "cached_input_tokens": 9600,
+        "output_tokens": 5325,
+        "estimated_usd": 0.017101
+      }
+    },
+    {
+      "trace": 9,
+      "turns": 16,
+      "wall_seconds": 0.118,
+      "model_seconds": 0.0,
+      "usage": {
+        "requests": 0,
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_usd": 0.0
+      }
+    }
+  ],
+  "flush": {
+    "wall_seconds": 576.42,
+    "model_seconds": 564.095,
+    "usage": {
+      "requests": 334,
+      "input_tokens": 1543341,
+      "cached_input_tokens": 555520,
+      "output_tokens": 58468,
+      "estimated_usd": 0.533164
+    },
+    "formation": {
+      "space_id": "frontier-pilot",
+      "ran": false,
+      "reason": "NO_STAGED"
+    }
+  },
+  "add_wall_seconds": 952.974,
+  "add_model_seconds": 935.549,
+  "usage": {
+    "requests": 464,
+    "input_tokens": 1920939,
+    "cached_input_tokens": 670208,
+    "output_tokens": 121903,
+    "estimated_usd": 0.7225653
+  },
+  "usage_by_stage": {
+    "dec.update": {
+      "requests": 257,
+      "recorded_usage": 257,
+      "requests_without_usage": 0,
+      "input_tokens": 529331,
+      "cached_input_tokens": 263040,
+      "output_tokens": 31314,
+      "estimated_usd": 0.1963761
+    },
+    "episode.assign": {
+      "requests": 36,
+      "recorded_usage": 36,
+      "requests_without_usage": 0,
+      "input_tokens": 513044,
+      "cached_input_tokens": 18560,
+      "output_tokens": 4517,
+      "estimated_usd": 0.1593336
+    },
+    "episode.assign.batch": {
+      "requests": 5,
+      "recorded_usage": 5,
+      "requests_without_usage": 0,
+      "input_tokens": 323270,
+      "cached_input_tokens": 258560,
+      "output_tokens": 1055,
+      "estimated_usd": 0.098247
+    },
+    "episode.boundary": {
+      "requests": 21,
+      "recorded_usage": 21,
+      "requests_without_usage": 0,
+      "input_tokens": 42092,
+      "cached_input_tokens": 19328,
+      "output_tokens": 1526,
+      "estimated_usd": 0.0144588
+    },
+    "episode.extract": {
+      "requests": 31,
+      "recorded_usage": 31,
+      "requests_without_usage": 0,
+      "input_tokens": 110913,
+      "cached_input_tokens": 83840,
+      "output_tokens": 48882,
+      "estimated_usd": 0.0919323
+    },
+    "episode.formation": {
+      "requests": 24,
+      "recorded_usage": 24,
+      "requests_without_usage": 0,
+      "input_tokens": 353578,
+      "cached_input_tokens": 2688,
+      "output_tokens": 5981,
+      "estimated_usd": 0.1132506
+    },
+    "episode.metadata": {
+      "requests": 86,
+      "recorded_usage": 86,
+      "requests_without_usage": 0,
+      "input_tokens": 44753,
+      "cached_input_tokens": 24192,
+      "output_tokens": 28288,
+      "estimated_usd": 0.0473715
+    },
+    "exp.merge": {
+      "requests": 3,
+      "recorded_usage": 3,
+      "requests_without_usage": 0,
+      "input_tokens": 3950,
+      "cached_input_tokens": 0,
+      "output_tokens": 339,
+      "estimated_usd": 0.0015918
+    },
+    "probe": {
+      "requests": 1,
+      "recorded_usage": 1,
+      "requests_without_usage": 0,
+      "input_tokens": 8,
+      "cached_input_tokens": 0,
+      "output_tokens": 1,
+      "estimated_usd": 3.6e-06
+    }
+  },
+  "topics": [
+    {
+      "topic_id": "topic_363f03cfe1d54844976181e24100c20a",
+      "name": "Validated 错误累积容器",
+      "entries": {
+        "decisions": 7,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_0c519d18994244b48ae41c02f7098b62",
+      "name": "按 origin 的 fetch 熔断器",
+      "entries": {
+        "decisions": 7,
+        "experiences": 0,
+        "timeline": 16
+      }
+    },
+    {
+      "topic_id": "topic_245e3850c8f34445b1812941f53c8358",
+      "name": "pwntools tube 多路复用器",
+      "entries": {
+        "decisions": 8,
+        "experiences": 1,
+        "timeline": 7
+      }
+    },
+    {
+      "topic_id": "topic_2c6ff625553d4c23b251a7a14fcbc90a",
+      "name": "participle 歧义文法静态分析",
+      "entries": {
+        "decisions": 10,
+        "experiences": 0,
+        "timeline": 11
+      }
+    },
+    {
+      "topic_id": "topic_b31d5e20ced149c7959c6415b8308930",
+      "name": "求值取消句柄 API",
+      "entries": {
+        "decisions": 14,
+        "experiences": 1,
+        "timeline": 15
+      }
+    },
+    {
+      "topic_id": "topic_13a48a46f06f45db9f2640602e787441",
+      "name": "SWR 与搜索阈值重试",
+      "entries": {
+        "decisions": 11,
+        "experiences": 1,
+        "timeline": 10
+      }
+    },
+    {
+      "topic_id": "topic_1c1491ed07ba4024a874ed1fc4f7b19d",
+      "name": "异步搜索解析与缓存",
+      "entries": {
+        "decisions": 7,
+        "experiences": 1,
+        "timeline": 7
+      }
+    },
+    {
+      "topic_id": "topic_3912746fd7f84cf5ae1fda8d43671802",
+      "name": "TOML 表形式转换辅助",
+      "entries": {
+        "decisions": 6,
+        "experiences": 3,
+        "timeline": 9
+      }
+    },
+    {
+      "topic_id": "topic_3d89a811525a4b8e8cb718f469cbac6e",
+      "name": "httpx 流式 JSON 迭代",
+      "entries": {
+        "decisions": 7,
+        "experiences": 0,
+        "timeline": 9
+      }
+    },
+    {
+      "topic_id": "topic_c4bfed6d8af74b80882654e6a3843ce8",
+      "name": "熔断器失败记账与请求类型",
+      "entries": {
+        "decisions": 4,
+        "experiences": 0,
+        "timeline": 5
+      }
+    },
+    {
+      "topic_id": "topic_c2763c2871f748a884ec73e2a7ba0f4f",
+      "name": "accept_channel 与通道关闭语义",
+      "entries": {
+        "decisions": 4,
+        "experiences": 0,
+        "timeline": 3
+      }
+    },
+    {
+      "topic_id": "topic_6359c3e979e14577a5f004f6a9ad3a6c",
+      "name": "mux 关闭错误契约与调度",
+      "entries": {
+        "decisions": 4,
+        "experiences": 0,
+        "timeline": 11
+      }
+    },
+    {
+      "topic_id": "topic_5e17a916452748e59486ff864526e1b4",
+      "name": "kcp-go 多路复用层",
+      "entries": {
+        "decisions": 4,
+        "experiences": 0,
+        "timeline": 7
+      }
+    },
+    {
+      "topic_id": "topic_13551b2fd4bf4335830b98c7912d4b13",
+      "name": "loading 状态与同步结算",
+      "entries": {
+        "decisions": 4,
+        "experiences": 1,
+        "timeline": 7
+      }
+    },
+    {
+      "topic_id": "topic_9eb56dec2b7345e6a14a0fc9ce07d59f",
+      "name": "validated 装饰器",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_c1ed19859f154b72930017f6e316e0f4",
+      "name": "cond 支持 ValidatedLikeN",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_2947d25d19a047b089c6c3a789c954f7",
+      "name": "JSON 与 NDJSON BOM 处理",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 3
+      }
+    },
+    {
+      "topic_id": "topic_5eddfecd584243ca8ff6054278f7a216",
+      "name": "ValidatedLikeN 专属 law specs",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_0f905463c39d433e9f7877c1d249873f",
+      "name": "pointfree bind_validated 辅助函数",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_4510dfc91f66449d9c834d60dfbb4425",
+      "name": "Validated.combine 类方法",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_30a3db4363a44962803a737b924e6af0",
+      "name": "ConflictUnreachable 判定与摘要格式",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 2
+      }
+    },
+    {
+      "topic_id": "topic_e8a9ac3d4e864c3f8b9968c83eca84d9",
+      "name": "表转换深层合并修复",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 9
+      }
+    },
+    {
+      "topic_id": "topic_de6378a14abe47a5bd5bb89ff5f2acff",
+      "name": "版本号提升与发布",
+      "entries": {
+        "decisions": 0,
+        "experiences": 0,
+        "timeline": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "trial": "customer-delivery-contextual-pre__rJ9tr5b",
+  "reward": 0,
+  "rewards": {
+    "reward": 0,
+    "f2p_total": 26,
+    "f2p_passed": 0,
+    "p2p_total": 162,
+    "p2p_passed": 162,
+    "f2p": 0.0,
+    "p2p": 1.0,
+    "partial": 0.8617021276595744
+  },
+  "agent_seconds": 902.384,
+  "agent_setup_seconds": 0.388,
+  "environment_seconds": 2.619,
+  "verifier_seconds": 167.88,
+  "trial_seconds": 1086.474,
+  "input_tokens": 823249,
+  "cached_input_tokens": 786304,
+  "output_tokens": 134110,
+  "cost_usd": 0.4079067,
+  "memory": null,
+  "exception": "AgentTimeoutError",
+  "exception_message": "Agent execution timed out after 900.0018 seconds",
+  "verifier": {
+    "functional": null,
+    "preference": null,
+    "tests_passed": 162,
+    "tests_total": 188,
+    "partial": 0.8617021276595744
+  },
+  "condition": "mem",
+  "repeat": 2,
+  "task": "customer-delivery-contextual-preferences",
+  "attempt": 1,
+  "job": "r2-mem-customer-delivery-contextual-preferences-a1",
+  "profile": ".deepseek.env",
+  "model": "deepseek-v4.1-flash-1017",
+  "wall_seconds": 1091.917,
+  "attempts": 1,
+  "retried": []
+}

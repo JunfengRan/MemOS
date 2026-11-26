@@ -1,0 +1,375 @@
+{
+  "task": "cattrs-compositional-changelog",
+  "schema": "frontier_e2e_8a56a671626c",
+  "profile": ".deepseek.env",
+  "model": "deepseek-v4.1-flash-1017",
+  "setup_seconds": 1.144,
+  "traces": [
+    {
+      "trace": 1,
+      "turns": 13,
+      "wall_seconds": 53.995,
+      "model_seconds": 53.364,
+      "usage": {
+        "requests": 6,
+        "input_tokens": 21478,
+        "cached_input_tokens": 17536,
+        "output_tokens": 13887,
+        "estimated_usd": 0.023108
+      }
+    },
+    {
+      "trace": 2,
+      "turns": 8,
+      "wall_seconds": 0.073,
+      "model_seconds": 0.0,
+      "usage": {
+        "requests": 0,
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "trace": 3,
+      "turns": 8,
+      "wall_seconds": 0.055,
+      "model_seconds": 0.0,
+      "usage": {
+        "requests": 0,
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "trace": 4,
+      "turns": 15,
+      "wall_seconds": 48.595,
+      "model_seconds": 48.068,
+      "usage": {
+        "requests": 8,
+        "input_tokens": 24094,
+        "cached_input_tokens": 19456,
+        "output_tokens": 12079,
+        "estimated_usd": 0.021723
+      }
+    },
+    {
+      "trace": 5,
+      "turns": 10,
+      "wall_seconds": 15.551,
+      "model_seconds": 15.287,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 10635,
+        "cached_input_tokens": 9600,
+        "output_tokens": 3358,
+        "estimated_usd": 0.00722
+      }
+    },
+    {
+      "trace": 6,
+      "turns": 12,
+      "wall_seconds": 303.991,
+      "model_seconds": 301.226,
+      "usage": {
+        "requests": 161,
+        "input_tokens": 398130,
+        "cached_input_tokens": 193536,
+        "output_tokens": 32497,
+        "estimated_usd": 0.158435
+      }
+    },
+    {
+      "trace": 7,
+      "turns": 14,
+      "wall_seconds": 26.693,
+      "model_seconds": 26.204,
+      "usage": {
+        "requests": 6,
+        "input_tokens": 31984,
+        "cached_input_tokens": 10240,
+        "output_tokens": 5115,
+        "estimated_usd": 0.015733
+      }
+    },
+    {
+      "trace": 8,
+      "turns": 16,
+      "wall_seconds": 0.093,
+      "model_seconds": 0.0,
+      "usage": {
+        "requests": 0,
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "trace": 9,
+      "turns": 12,
+      "wall_seconds": 197.546,
+      "model_seconds": 193.634,
+      "usage": {
+        "requests": 100,
+        "input_tokens": 355181,
+        "cached_input_tokens": 114816,
+        "output_tokens": 25714,
+        "estimated_usd": 0.137411
+      }
+    },
+    {
+      "trace": 10,
+      "turns": 7,
+      "wall_seconds": 47.478,
+      "model_seconds": 46.436,
+      "usage": {
+        "requests": 26,
+        "input_tokens": 111613,
+        "cached_input_tokens": 13696,
+        "output_tokens": 5293,
+        "estimated_usd": 0.039835
+      }
+    }
+  ],
+  "flush": {
+    "wall_seconds": 0.021,
+    "model_seconds": 0.0,
+    "usage": {
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_usd": 0.0
+    },
+    "formation": {
+      "space_id": "frontier-pilot",
+      "ran": false,
+      "reason": "NO_STAGED"
+    }
+  },
+  "add_wall_seconds": 694.091,
+  "add_model_seconds": 685.069,
+  "usage": {
+    "requests": 312,
+    "input_tokens": 953123,
+    "cached_input_tokens": 378880,
+    "output_tokens": 97944,
+    "estimated_usd": 0.4034697
+  },
+  "usage_by_stage": {
+    "dec.update": {
+      "requests": 216,
+      "recorded_usage": 216,
+      "requests_without_usage": 0,
+      "input_tokens": 514004,
+      "cached_input_tokens": 227328,
+      "output_tokens": 25620,
+      "estimated_usd": 0.1849452
+    },
+    "episode.assign": {
+      "requests": 11,
+      "recorded_usage": 11,
+      "requests_without_usage": 0,
+      "input_tokens": 115612,
+      "cached_input_tokens": 0,
+      "output_tokens": 1520,
+      "estimated_usd": 0.0365076
+    },
+    "episode.assign.batch": {
+      "requests": 4,
+      "recorded_usage": 4,
+      "requests_without_usage": 0,
+      "input_tokens": 86236,
+      "cached_input_tokens": 49664,
+      "output_tokens": 1024,
+      "estimated_usd": 0.0270996
+    },
+    "episode.boundary": {
+      "requests": 17,
+      "recorded_usage": 17,
+      "requests_without_usage": 0,
+      "input_tokens": 33585,
+      "cached_input_tokens": 20864,
+      "output_tokens": 1223,
+      "estimated_usd": 0.0115431
+    },
+    "episode.extract": {
+      "requests": 21,
+      "recorded_usage": 21,
+      "requests_without_usage": 0,
+      "input_tokens": 83873,
+      "cached_input_tokens": 71424,
+      "output_tokens": 48848,
+      "estimated_usd": 0.0837795
+    },
+    "episode.formation": {
+      "requests": 9,
+      "recorded_usage": 9,
+      "requests_without_usage": 0,
+      "input_tokens": 96094,
+      "cached_input_tokens": 0,
+      "output_tokens": 3771,
+      "estimated_usd": 0.0333534
+    },
+    "episode.metadata": {
+      "requests": 33,
+      "recorded_usage": 33,
+      "requests_without_usage": 0,
+      "input_tokens": 23711,
+      "cached_input_tokens": 9600,
+      "output_tokens": 15937,
+      "estimated_usd": 0.0262377
+    },
+    "probe": {
+      "requests": 1,
+      "recorded_usage": 1,
+      "requests_without_usage": 0,
+      "input_tokens": 8,
+      "cached_input_tokens": 0,
+      "output_tokens": 1,
+      "estimated_usd": 3.6e-06
+    }
+  },
+  "topics": [
+    {
+      "topic_id": "topic_ccabf984ea9b4ac5abbb7b6d8cd4ee4f",
+      "name": "环境级漂移检测",
+      "entries": {
+        "decisions": 10,
+        "experiences": 0,
+        "timeline": 5
+      }
+    },
+    {
+      "topic_id": "topic_067363e01fbf465fa842bf791470c48d",
+      "name": "participle 歧义文法静态分析",
+      "entries": {
+        "decisions": 11,
+        "experiences": 0,
+        "timeline": 16
+      }
+    },
+    {
+      "topic_id": "topic_caa6a17b35f34f98b3c41a6aaaa5a08c",
+      "name": "FastAPI 弃用与 sunset 支持",
+      "entries": {
+        "decisions": 12,
+        "experiences": 0,
+        "timeline": 5
+      }
+    },
+    {
+      "topic_id": "topic_fa86fe79046348c89b2fa9f3ee3146f1",
+      "name": "AutocompletePrompt 异步搜索",
+      "entries": {
+        "decisions": 10,
+        "experiences": 1,
+        "timeline": 6
+      }
+    },
+    {
+      "topic_id": "topic_5c71774d23204c64b3ef02b30ed9c8a6",
+      "name": "Response.iter_json 流式解析",
+      "entries": {
+        "decisions": 9,
+        "experiences": 1,
+        "timeline": 7
+      }
+    },
+    {
+      "topic_id": "topic_086799bd6aca4d20a6802cde0cfdbe88",
+      "name": "fetch 按 origin 熔断器",
+      "entries": {
+        "decisions": 10,
+        "experiences": 1,
+        "timeline": 6
+      }
+    },
+    {
+      "topic_id": "topic_fb96bca4fb194097a635f8e248ec4513",
+      "name": "sqlite-utils 安全导入模式",
+      "entries": {
+        "decisions": 16,
+        "experiences": 0,
+        "timeline": 17
+      }
+    },
+    {
+      "topic_id": "topic_a7f6cdb844a148dbad302a9a771637c9",
+      "name": "容器异步初始化",
+      "entries": {
+        "decisions": 8,
+        "experiences": 1,
+        "timeline": 4
+      }
+    },
+    {
+      "topic_id": "topic_edb796b53a2f40e1835bddeebc069cd9",
+      "name": "runner 分组测试执行",
+      "entries": {
+        "decisions": 13,
+        "experiences": 1,
+        "timeline": 15
+      }
+    },
+    {
+      "topic_id": "topic_c734c59f39cf460a904a1d76d22111bf",
+      "name": "tomlkit 转换辅助函数",
+      "entries": {
+        "decisions": 4,
+        "experiences": 0,
+        "timeline": 5
+      }
+    },
+    {
+      "topic_id": "topic_55d7f06776514f1bb6cfb7edfe02ef4f",
+      "name": "FastAPI 弃用元数据继承与统计",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 5
+      }
+    },
+    {
+      "topic_id": "topic_7cac24c5d20b4954b3ea07c37926b4c6",
+      "name": "异步搜索默认防抖与取消",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 5
+      }
+    },
+    {
+      "topic_id": "topic_3bec6dce284c4676b950038312c9a4dd",
+      "name": "历史迁移只增不改偏好",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_a2c0f4c7ace34cad948269c84c0f9cb1",
+      "name": "aiter_json 可运行示例文档",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_d5167a9f2c1e42dc8324c89032cd22a5",
+      "name": "NDJSON BOM 首非空行处理",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 2
+      }
+    }
+  ]
+}

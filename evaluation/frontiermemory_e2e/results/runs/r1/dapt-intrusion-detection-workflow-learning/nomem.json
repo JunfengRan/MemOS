@@ -1,0 +1,36 @@
+{
+  "trial": "dapt-intrusion-detection-workflo__BHoUmhk",
+  "reward": 0.0,
+  "rewards": {
+    "reward": 0.0
+  },
+  "agent_seconds": 746.852,
+  "agent_setup_seconds": 0.205,
+  "environment_seconds": 12.825,
+  "verifier_seconds": 16.702,
+  "trial_seconds": 788.283,
+  "input_tokens": 358388,
+  "cached_input_tokens": 315136,
+  "output_tokens": 98081,
+  "cost_usd": 0.2252136,
+  "memory": null,
+  "exception": null,
+  "exception_message": "",
+  "condition": "nomem",
+  "repeat": 1,
+  "task": "dapt-intrusion-detection-workflow-learning",
+  "attempt": 1,
+  "job": "r1-nomem-dapt-intrusion-detection-workflow-learning-a1",
+  "profile": ".deepseek.env",
+  "model": "deepseek-v4.1-flash-1017",
+  "wall_seconds": 799.565,
+  "attempts": 1,
+  "retried": [],
+  "verifier": {
+    "functional": null,
+    "preference": null,
+    "tests_passed": 5,
+    "tests_total": 14,
+    "partial": 0.35714285714285715
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "search_seconds": 1.517,
+  "topic_ids": [
+    "topic_6cd1244d831c4aafb2a1aebc327f9688"
+  ],
+  "relativity": [
+    0.5453
+  ],
+  "entries": 10,
+  "memory_chars": 2629,
+  "schema": "frontier_e2e_55873531a8df",
+  "embedder_load_seconds": 0.085
+}

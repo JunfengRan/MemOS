@@ -1,0 +1,410 @@
+{
+  "task": "awilix-release-tier-explicit",
+  "schema": "frontier_e2e_703083cedd93",
+  "profile": ".deepseek.env",
+  "model": "deepseek-v4.1-flash-1017",
+  "setup_seconds": 1.256,
+  "traces": [
+    {
+      "trace": 1,
+      "turns": 15,
+      "wall_seconds": 22.442,
+      "model_seconds": 21.956,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 12387,
+        "cached_input_tokens": 8576,
+        "output_tokens": 4519,
+        "estimated_usd": 0.009139
+      }
+    },
+    {
+      "trace": 2,
+      "turns": 23,
+      "wall_seconds": 35.68,
+      "model_seconds": 34.952,
+      "usage": {
+        "requests": 7,
+        "input_tokens": 17124,
+        "cached_input_tokens": 8192,
+        "output_tokens": 7401,
+        "estimated_usd": 0.014018
+      }
+    },
+    {
+      "trace": 3,
+      "turns": 8,
+      "wall_seconds": 0.052,
+      "model_seconds": 0.0,
+      "usage": {
+        "requests": 0,
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "trace": 4,
+      "turns": 34,
+      "wall_seconds": 350.399,
+      "model_seconds": 342.945,
+      "usage": {
+        "requests": 197,
+        "input_tokens": 476662,
+        "cached_input_tokens": 153344,
+        "output_tokens": 41182,
+        "estimated_usd": 0.192417
+      }
+    },
+    {
+      "trace": 5,
+      "turns": 17,
+      "wall_seconds": 164.234,
+      "model_seconds": 161.667,
+      "usage": {
+        "requests": 81,
+        "input_tokens": 343191,
+        "cached_input_tokens": 38016,
+        "output_tokens": 21203,
+        "estimated_usd": 0.128401
+      }
+    }
+  ],
+  "flush": {
+    "wall_seconds": 6.638,
+    "model_seconds": 6.332,
+    "usage": {
+      "requests": 3,
+      "input_tokens": 40352,
+      "cached_input_tokens": 0,
+      "output_tokens": 796,
+      "estimated_usd": 0.013061
+    },
+    "formation": {
+      "space_id": "frontier-pilot",
+      "ran": true,
+      "formation_version": 3,
+      "topic_ids": [
+        "topic_7ff6b7097546421f9e35fc349f0e27e4"
+      ],
+      "created_topic_ids": [],
+      "moved": {
+        "4a2cb028-0a25-49ce-9f1c-25b17c8f64d3": "topic_7ff6b7097546421f9e35fc349f0e27e4",
+        "661445dd-b46a-4a6d-81b7-f4c3cd5b47b4": "topic_7ff6b7097546421f9e35fc349f0e27e4"
+      },
+      "staged": 2,
+      "rejected": []
+    }
+  },
+  "add_wall_seconds": 579.445,
+  "add_model_seconds": 568.813,
+  "usage": {
+    "requests": 293,
+    "input_tokens": 889724,
+    "cached_input_tokens": 208128,
+    "output_tokens": 75102,
+    "estimated_usd": 0.3570396
+  },
+  "usage_by_stage": {
+    "dec.update": {
+      "requests": 168,
+      "recorded_usage": 168,
+      "requests_without_usage": 0,
+      "input_tokens": 378584,
+      "cached_input_tokens": 149760,
+      "output_tokens": 18587,
+      "estimated_usd": 0.1358796
+    },
+    "episode.assign": {
+      "requests": 22,
+      "recorded_usage": 22,
+      "requests_without_usage": 0,
+      "input_tokens": 182630,
+      "cached_input_tokens": 2048,
+      "output_tokens": 2988,
+      "estimated_usd": 0.0583746
+    },
+    "episode.assign.batch": {
+      "requests": 3,
+      "recorded_usage": 3,
+      "requests_without_usage": 0,
+      "input_tokens": 153018,
+      "cached_input_tokens": 0,
+      "output_tokens": 928,
+      "estimated_usd": 0.047019
+    },
+    "episode.boundary": {
+      "requests": 14,
+      "recorded_usage": 14,
+      "requests_without_usage": 0,
+      "input_tokens": 25233,
+      "cached_input_tokens": 11136,
+      "output_tokens": 1068,
+      "estimated_usd": 0.0088515
+    },
+    "episode.extract": {
+      "requests": 30,
+      "recorded_usage": 30,
+      "requests_without_usage": 0,
+      "input_tokens": 66294,
+      "cached_input_tokens": 36864,
+      "output_tokens": 32036,
+      "estimated_usd": 0.0583314
+    },
+    "episode.formation": {
+      "requests": 4,
+      "recorded_usage": 4,
+      "requests_without_usage": 0,
+      "input_tokens": 58360,
+      "cached_input_tokens": 0,
+      "output_tokens": 4042,
+      "estimated_usd": 0.0223584
+    },
+    "episode.metadata": {
+      "requests": 51,
+      "recorded_usage": 51,
+      "requests_without_usage": 0,
+      "input_tokens": 25597,
+      "cached_input_tokens": 8320,
+      "output_tokens": 15452,
+      "estimated_usd": 0.0262215
+    },
+    "probe": {
+      "requests": 1,
+      "recorded_usage": 1,
+      "requests_without_usage": 0,
+      "input_tokens": 8,
+      "cached_input_tokens": 0,
+      "output_tokens": 1,
+      "estimated_usd": 3.6e-06
+    }
+  },
+  "topics": [
+    {
+      "topic_id": "topic_7ff6b7097546421f9e35fc349f0e27e4",
+      "name": "bail_on_test_failure 配置与状态",
+      "entries": {
+        "decisions": 12,
+        "experiences": 0,
+        "timeline": 9
+      }
+    },
+    {
+      "topic_id": "topic_5737697002cf4a049095528da9af8c5f",
+      "name": "sequence duration 启动校验",
+      "entries": {
+        "decisions": 10,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_a33634edcf4948b795d2c4de8a039338",
+      "name": "duration 历史加载与平滑",
+      "entries": {
+        "decisions": 14,
+        "experiences": 0,
+        "timeline": 3
+      }
+    },
+    {
+      "topic_id": "topic_b9732cadd88f42ae9735750829e332eb",
+      "name": "safe import checkpoint 与 invariant",
+      "entries": {
+        "decisions": 21,
+        "experiences": 0,
+        "timeline": 2
+      }
+    },
+    {
+      "topic_id": "topic_838a471e84f249059aff149db4fcc6d5",
+      "name": "Validated 容器组合方法",
+      "entries": {
+        "decisions": 7,
+        "experiences": 0,
+        "timeline": 6
+      }
+    },
+    {
+      "topic_id": "topic_2f851984d565438fba69b5df610007ed",
+      "name": "Vitest duration-aware 分片",
+      "entries": {
+        "decisions": 5,
+        "experiences": 0,
+        "timeline": 4
+      }
+    },
+    {
+      "topic_id": "topic_b41ec4457e54448c9c7fd734138a6876",
+      "name": "import_json/import_csv 结果契约",
+      "entries": {
+        "decisions": 5,
+        "experiences": 0,
+        "timeline": 3
+      }
+    },
+    {
+      "topic_id": "topic_1578495c4fd3469ea59de73cb6dd1152",
+      "name": "TOML 表转换辅助函数",
+      "entries": {
+        "decisions": 4,
+        "experiences": 1,
+        "timeline": 4
+      }
+    },
+    {
+      "topic_id": "topic_86d2b839c6114184ad3905f3a9e9028f",
+      "name": "ValidatedLikeN 接口与 validated 装饰器",
+      "entries": {
+        "decisions": 4,
+        "experiences": 0,
+        "timeline": 5
+      }
+    },
+    {
+      "topic_id": "topic_28a474d7da0f4641a82726a1ba73fdac",
+      "name": "XUnit reporter bail 输出",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 5
+      }
+    },
+    {
+      "topic_id": "topic_f684ac71f2b748ddb88979818099d722",
+      "name": "TAP 与 Dot reporter bail 输出",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 4
+      }
+    },
+    {
+      "topic_id": "topic_9c0aedf054d6481a956d3b8b2ac0629b",
+      "name": "浏览器适配器 abort 守卫",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 2
+      }
+    },
+    {
+      "topic_id": "topic_2796654a87f44296b7f2f646cc634d36",
+      "name": "isolateSlowThreshold 慢文件隔离",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_343c737808be4bed8d388177d59b8dae",
+      "name": "CLI safe-operation 命令补全",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_0c24c9be70014b51aedefe602ad841bb",
+      "name": "getExitCode bail 错误分支",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_4859a07830814a3a932bfb178fe7a3bf",
+      "name": "App.abortRunners 幂等中止接口",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_0cf43160d295480783897bd1ce552531",
+      "name": "rebalanceThreshold 负载告警",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_c80c69a481834d9ab4c8bf768dde794c",
+      "name": "durationBasedSorting 排序生效",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_2313d512643e428a8d8b2fbc9c802b77",
+      "name": "CLI safe-mode 参数与 bulk 语义",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_681679a28e3047fe93ba2fd586be7159",
+      "name": "主版本升至 4.0.0 发布",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_21cdb0a7da2f4c88ad597e62007df2a0",
+      "name": "版本 4.2.0 发布",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_10ac66274403481bb9de47beeed6d5b3",
+      "name": "minor 版本提升",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_8b483aa3ac064cf0ad1c61e13f98b2ab",
+      "name": "durationBasedSorting 启动校验",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_fcd937f975ae483ca75ccd5f89ce64ee",
+      "name": "recordFileDurations 启动校验",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_2c2308b282c14bfc90c8ec2ea019ee7c",
+      "name": "worker 配置序列化补全",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    }
+  ]
+}

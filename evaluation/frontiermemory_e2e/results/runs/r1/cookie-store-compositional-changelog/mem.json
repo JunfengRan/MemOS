@@ -1,0 +1,34 @@
+{
+  "trial": "cookie-store-compositional-chang__7EHtGZi",
+  "reward": 0.0,
+  "rewards": {
+    "reward": 0.0
+  },
+  "agent_seconds": 902.208,
+  "agent_setup_seconds": 0.8,
+  "environment_seconds": 3.101,
+  "verifier_seconds": 161.54,
+  "trial_seconds": 1079.288,
+  "input_tokens": 1524326,
+  "cached_input_tokens": 1471744,
+  "output_tokens": 126980,
+  "cost_usd": 0.6096738,
+  "memory": null,
+  "exception": "AgentTimeoutError",
+  "exception_message": "Agent execution timed out after 900.0018 seconds",
+  "condition": "mem",
+  "repeat": 1,
+  "task": "cookie-store-compositional-changelog",
+  "attempt": 1,
+  "job": "r1-mem-cookie-store-compositional-changelog-a1",
+  "profile": ".deepseek.env",
+  "model": "deepseek-v4.1-flash-1017",
+  "wall_seconds": 1086.956,
+  "attempts": 1,
+  "retried": [],
+  "verifier": {
+    "functional": 1.0,
+    "preference": 0.0,
+    "partial": 0.5
+  }
+}

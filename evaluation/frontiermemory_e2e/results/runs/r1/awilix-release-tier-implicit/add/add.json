@@ -1,0 +1,574 @@
+{
+  "task": "awilix-release-tier-implicit",
+  "schema": "frontier_e2e_0a463fea1cbd",
+  "profile": ".deepseek.env",
+  "model": "deepseek-v4.1-flash-1017",
+  "setup_seconds": 1.729,
+  "traces": [
+    {
+      "trace": 1,
+      "turns": 16,
+      "wall_seconds": 0.124,
+      "model_seconds": 0.0,
+      "usage": {
+        "requests": 0,
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "trace": 2,
+      "turns": 20,
+      "wall_seconds": 138.98,
+      "model_seconds": 135.899,
+      "usage": {
+        "requests": 66,
+        "input_tokens": 112007,
+        "cached_input_tokens": 27008,
+        "output_tokens": 20672,
+        "estimated_usd": 0.058409
+      }
+    },
+    {
+      "trace": 3,
+      "turns": 14,
+      "wall_seconds": 35.787,
+      "model_seconds": 34.811,
+      "usage": {
+        "requests": 13,
+        "input_tokens": 53283,
+        "cached_input_tokens": 7552,
+        "output_tokens": 6103,
+        "estimated_usd": 0.023309
+      }
+    },
+    {
+      "trace": 4,
+      "turns": 33,
+      "wall_seconds": 506.343,
+      "model_seconds": 499.863,
+      "usage": {
+        "requests": 275,
+        "input_tokens": 993975,
+        "cached_input_tokens": 529152,
+        "output_tokens": 58387,
+        "estimated_usd": 0.368257
+      }
+    },
+    {
+      "trace": 5,
+      "turns": 17,
+      "wall_seconds": 55.101,
+      "model_seconds": 53.797,
+      "usage": {
+        "requests": 21,
+        "input_tokens": 115869,
+        "cached_input_tokens": 11264,
+        "output_tokens": 7359,
+        "estimated_usd": 0.043592
+      }
+    }
+  ],
+  "flush": {
+    "wall_seconds": 46.091,
+    "model_seconds": 45.437,
+    "usage": {
+      "requests": 25,
+      "input_tokens": 171933,
+      "cached_input_tokens": 4608,
+      "output_tokens": 4852,
+      "estimated_usd": 0.057402
+    },
+    "formation": {
+      "space_id": "frontier-pilot",
+      "ran": true,
+      "formation_version": 3,
+      "topic_ids": [
+        "topic_1a6bcc0bf719416885dd81dcc28c0748",
+        "topic_76cb8eb00a1043ddb0b9066e0ad12548",
+        "topic_7a6a1e4a27f04c75ac630c2de6741ecd",
+        "topic_9d40e9cde4184bc4af8ffac0cd68f66a",
+        "topic_c149f5a042f245f3bb5104f8671f60ac",
+        "topic_d9fb542198ea470eaeb1009bb6b172a1",
+        "topic_ebdddf05063b41ffb024bb44abe95e0a",
+        "topic_fc9a7db5b8cf4cf5a805c07e61ec52ce",
+        "topic_ff84bcceb9a74b838d72fc79ed7abad5"
+      ],
+      "created_topic_ids": [
+        "topic_1a6bcc0bf719416885dd81dcc28c0748",
+        "topic_76cb8eb00a1043ddb0b9066e0ad12548",
+        "topic_7a6a1e4a27f04c75ac630c2de6741ecd",
+        "topic_9d40e9cde4184bc4af8ffac0cd68f66a",
+        "topic_c149f5a042f245f3bb5104f8671f60ac",
+        "topic_d9fb542198ea470eaeb1009bb6b172a1",
+        "topic_ebdddf05063b41ffb024bb44abe95e0a",
+        "topic_fc9a7db5b8cf4cf5a805c07e61ec52ce",
+        "topic_ff84bcceb9a74b838d72fc79ed7abad5"
+      ],
+      "moved": {
+        "0856884a-62fd-4119-8157-16ab8d4f7916": "topic_7a6a1e4a27f04c75ac630c2de6741ecd",
+        "6744fe65-da76-44a6-9db1-294dac45e03e": "topic_ebdddf05063b41ffb024bb44abe95e0a",
+        "84c72929-badb-4f63-bffd-55cf98409c9b": "topic_1a6bcc0bf719416885dd81dcc28c0748",
+        "9f116373-9860-4b64-bf37-1e2366fb6246": "topic_c149f5a042f245f3bb5104f8671f60ac",
+        "1320a061-a401-4777-86d9-8beeb08b5905": "topic_76cb8eb00a1043ddb0b9066e0ad12548",
+        "b959f654-5c17-481a-8646-1317ebb46723": "topic_9d40e9cde4184bc4af8ffac0cd68f66a",
+        "66b8e206-8153-4210-829a-033512852441": "topic_fc9a7db5b8cf4cf5a805c07e61ec52ce",
+        "6f0cf131-7d70-4dea-824b-5051e6e621f1": "topic_d9fb542198ea470eaeb1009bb6b172a1",
+        "0a29a52f-a5a5-411c-839a-c59a9769456d": "topic_ff84bcceb9a74b838d72fc79ed7abad5"
+      },
+      "staged": 11,
+      "rejected": [
+        {
+          "episode_ids": [
+            "af6d38ae-0ddf-419e-bc14-b1b245561939"
+          ],
+          "reason": "insufficient_evidence"
+        },
+        {
+          "episode_ids": [
+            "7bb52d8e-9cbc-46be-95ec-62d0a677b489"
+          ],
+          "reason": "insufficient_evidence"
+        }
+      ]
+    }
+  },
+  "add_wall_seconds": 782.426,
+  "add_model_seconds": 770.707,
+  "usage": {
+    "requests": 401,
+    "input_tokens": 1447075,
+    "cached_input_tokens": 579584,
+    "output_tokens": 97374,
+    "estimated_usd": 0.5509713
+  },
+  "usage_by_stage": {
+    "dec.update": {
+      "requests": 198,
+      "recorded_usage": 198,
+      "requests_without_usage": 0,
+      "input_tokens": 347250,
+      "cached_input_tokens": 191872,
+      "output_tokens": 23279,
+      "estimated_usd": 0.1321098
+    },
+    "episode.assign": {
+      "requests": 29,
+      "recorded_usage": 29,
+      "requests_without_usage": 0,
+      "input_tokens": 261777,
+      "cached_input_tokens": 0,
+      "output_tokens": 3538,
+      "estimated_usd": 0.0827787
+    },
+    "episode.assign.batch": {
+      "requests": 10,
+      "recorded_usage": 10,
+      "requests_without_usage": 0,
+      "input_tokens": 537306,
+      "cached_input_tokens": 307200,
+      "output_tokens": 2377,
+      "estimated_usd": 0.1640442
+    },
+    "episode.boundary": {
+      "requests": 15,
+      "recorded_usage": 15,
+      "requests_without_usage": 0,
+      "input_tokens": 26782,
+      "cached_input_tokens": 9984,
+      "output_tokens": 1105,
+      "estimated_usd": 0.0093606
+    },
+    "episode.extract": {
+      "requests": 48,
+      "recorded_usage": 48,
+      "requests_without_usage": 0,
+      "input_tokens": 90161,
+      "cached_input_tokens": 50432,
+      "output_tokens": 35523,
+      "estimated_usd": 0.0696759
+    },
+    "episode.formation": {
+      "requests": 6,
+      "recorded_usage": 6,
+      "requests_without_usage": 0,
+      "input_tokens": 147339,
+      "cached_input_tokens": 0,
+      "output_tokens": 8419,
+      "estimated_usd": 0.0543045
+    },
+    "episode.metadata": {
+      "requests": 94,
+      "recorded_usage": 94,
+      "requests_without_usage": 0,
+      "input_tokens": 36452,
+      "cached_input_tokens": 20096,
+      "output_tokens": 23132,
+      "estimated_usd": 0.038694
+    },
+    "probe": {
+      "requests": 1,
+      "recorded_usage": 1,
+      "requests_without_usage": 0,
+      "input_tokens": 8,
+      "cached_input_tokens": 0,
+      "output_tokens": 1,
+      "estimated_usd": 3.6e-06
+    }
+  },
+  "topics": [
+    {
+      "topic_id": "topic_acf7d0273fd44347bbeadc3748d99269",
+      "name": "duration 历史读取与平滑",
+      "entries": {
+        "decisions": 9,
+        "experiences": 0,
+        "timeline": 2
+      }
+    },
+    {
+      "topic_id": "topic_380a78e2d25146959972a791f022ffb8",
+      "name": "duration-aware 分片策略",
+      "entries": {
+        "decisions": 6,
+        "experiences": 1,
+        "timeline": 3
+      }
+    },
+    {
+      "topic_id": "topic_9eafedf45a604dd2a828aff198c59167",
+      "name": "CLI 命令名与 safe-mode 标志",
+      "entries": {
+        "decisions": 6,
+        "experiences": 1,
+        "timeline": 4
+      }
+    },
+    {
+      "topic_id": "topic_b4dfdbcda6384c369a7da565bc8577f5",
+      "name": "显式 checkpoint 与 invariant API",
+      "entries": {
+        "decisions": 11,
+        "experiences": 0,
+        "timeline": 6
+      }
+    },
+    {
+      "topic_id": "topic_9d40e9cde4184bc4af8ffac0cd68f66a",
+      "name": "getBailReport 报告形状",
+      "entries": {
+        "decisions": 5,
+        "experiences": 0,
+        "timeline": 4
+      }
+    },
+    {
+      "topic_id": "topic_d065673ff1b7426f834cb2bad23403be",
+      "name": "to_super_table 转换助手",
+      "entries": {
+        "decisions": 5,
+        "experiences": 0,
+        "timeline": 4
+      }
+    },
+    {
+      "topic_id": "topic_1c67b29aa0f94f37a86eb94c01b6ef15",
+      "name": "to_dotted_keys 转换助手",
+      "entries": {
+        "decisions": 4,
+        "experiences": 0,
+        "timeline": 2
+      }
+    },
+    {
+      "topic_id": "topic_5da56e8dc85b4a9e85f90fd6532e61a7",
+      "name": "to_standard_table 转换助手",
+      "entries": {
+        "decisions": 4,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_10588e755423424da010b96e6ef57dee",
+      "name": "to_inline_table 转换助手",
+      "entries": {
+        "decisions": 4,
+        "experiences": 0,
+        "timeline": 5
+      }
+    },
+    {
+      "topic_id": "topic_9cc6c998eea14a97b4989aea4f3d044b",
+      "name": "safe import 原子化方案",
+      "entries": {
+        "decisions": 4,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_ebdddf05063b41ffb024bb44abe95e0a",
+      "name": "abort 终止事件与 handleAbortTests",
+      "entries": {
+        "decisions": 3,
+        "experiences": 1,
+        "timeline": 2
+      }
+    },
+    {
+      "topic_id": "topic_9640258f0c6c4f538b372a4440bf028f",
+      "name": "shardAffinityRules 启动校验",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_72742113d63342b3addb67df8619277e",
+      "name": "慢文件隔离分片",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_91ee0c6ea49e4ee180d082f0b0e8fe53",
+      "name": "duration 历史写入器",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_fc0480a7d477459bb3a34b32629c3f6c",
+      "name": "Python CSV/JSON 导入助手",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 2
+      }
+    },
+    {
+      "topic_id": "topic_b4fdc9199e054d0c945663fa31699955",
+      "name": "Invalid 构造器元组化",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_1a6bcc0bf719416885dd81dcc28c0748",
+      "name": "TeamCity 统计键修正",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_c149f5a042f245f3bb5104f8671f60ac",
+      "name": "XUnit bailout 属性名",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_76cb8eb00a1043ddb0b9066e0ad12548",
+      "name": "TAP/Dot 摘要标签",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_fc9a7db5b8cf4cf5a805c07e61ec52ce",
+      "name": "bail-on-test-failure 阈值配置",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_d9fb542198ea470eaeb1009bb6b172a1",
+      "name": "duration/shard 模块拆分",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_0cb69cbaf00e4751ab5e6de5bdcd2ec7",
+      "name": "worker 序列化 sequence 字段",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_9b3bf206d55f42d0b42891c05d4e0187",
+      "name": "rebalanceThreshold 负载告警",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_5a49741961b241e1801afe1435e95acc",
+      "name": "duration 排序开关",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_1adf7d9b56d7442a8a132dd67deb230d",
+      "name": "invariant 添加与校验解耦",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 2
+      }
+    },
+    {
+      "topic_id": "topic_ada840727bed4a148fb3b66b2009c0ff",
+      "name": "Result/Validated 转换器",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_ff84bcceb9a74b838d72fc79ed7abad5",
+      "name": "minor 版本号提升",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_0020eaf490b94bbfb7ecadfb8cd7b5e9",
+      "name": "balanceShardsByTime 启动校验",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_93773c8d5069406bae2a54f145319a0d",
+      "name": "shardStrategy 枚举校验",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_cbd125c92cb34f809ee434b74a9be342",
+      "name": "TOML 表转换 API 设计",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_104b5888823b4043b0667480f519c191",
+      "name": "ValidatedLikeN law specs",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_bcdc4b4adfcf4c49a52c1bf82160e09e",
+      "name": "validated 装饰器",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_caa7809a8f234968802030c3595abccb",
+      "name": "cond 支持 ValidatedLikeN",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_b41761296d154c0f93004f6084b233d4",
+      "name": "pointfree bind_validated",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_5ad977ac2ba340d4bffb27a0236740ef",
+      "name": "Validated.combine_n",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_6ca0be11a55b477cb69f42d0faab0ade",
+      "name": "Validated.combine",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_865478f96c2c46a891c1ba87c91b3a4c",
+      "name": "Invalid.swap 完整错误元组",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_dace6b4f535648a395e2ba7425820c88",
+      "name": "Validated 容器公开形态",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_7a6a1e4a27f04c75ac630c2de6741ecd",
+      "name": "major 版本号提升",
+      "entries": {
+        "decisions": 0,
+        "experiences": 0,
+        "timeline": 2
+      }
+    }
+  ]
+}

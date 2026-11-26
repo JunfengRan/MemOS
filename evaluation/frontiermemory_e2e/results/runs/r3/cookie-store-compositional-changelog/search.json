@@ -1,0 +1,21 @@
+{
+  "search_seconds": 3.553,
+  "topic_ids": [
+    "topic_0c95459cc8df4919897cb7b86e952a8a",
+    "topic_cee2619c19094285a7eb5aab8c3777dc",
+    "topic_98e832bcc2e74f7b8145321c5c885405",
+    "topic_7d6d85a5c4774c0ab54e0ebc548b489a",
+    "topic_92e8b0f6a763433eb88355cf258bad10"
+  ],
+  "relativity": [
+    0.3592,
+    0.2999,
+    0.2428,
+    0.2246,
+    0.2186
+  ],
+  "entries": 25,
+  "memory_chars": 8815,
+  "schema": "frontier_e2e_f7329fe95eb8",
+  "embedder_load_seconds": 0.35
+}

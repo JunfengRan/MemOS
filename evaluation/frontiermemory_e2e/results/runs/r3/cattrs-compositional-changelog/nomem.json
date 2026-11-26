@@ -1,0 +1,43 @@
+{
+  "trial": "cattrs-compositional-changelog__3xwG56G",
+  "reward": 0,
+  "rewards": {
+    "reward": 0,
+    "f2p_total": 70,
+    "f2p_passed": 0,
+    "p2p_total": 7,
+    "p2p_passed": 7,
+    "f2p": 0.0,
+    "p2p": 1.0,
+    "partial": 0.09090909090909091
+  },
+  "agent_seconds": 902.218,
+  "agent_setup_seconds": 0.604,
+  "environment_seconds": 3.962,
+  "verifier_seconds": 53.833,
+  "trial_seconds": 972.153,
+  "input_tokens": 1199104,
+  "cached_input_tokens": 1157376,
+  "output_tokens": 133470,
+  "cost_usd": 0.5198952,
+  "memory": null,
+  "exception": "AgentTimeoutError",
+  "exception_message": "Agent execution timed out after 900.0018 seconds",
+  "verifier": {
+    "functional": null,
+    "preference": null,
+    "tests_passed": 7,
+    "tests_total": 77,
+    "partial": 0.09090909090909091
+  },
+  "condition": "nomem",
+  "repeat": 3,
+  "task": "cattrs-compositional-changelog",
+  "attempt": 1,
+  "job": "r3-nomem-cattrs-compositional-changelog-a1",
+  "profile": ".deepseek.env",
+  "model": "deepseek-v4.1-flash-1017",
+  "wall_seconds": 980.218,
+  "attempts": 1,
+  "retried": []
+}

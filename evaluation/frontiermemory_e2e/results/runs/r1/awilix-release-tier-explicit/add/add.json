@@ -1,0 +1,388 @@
+{
+  "task": "awilix-release-tier-explicit",
+  "schema": "frontier_e2e_4af303d4f19a",
+  "profile": ".deepseek.env",
+  "model": "deepseek-v4.1-flash-1017",
+  "setup_seconds": 1.86,
+  "traces": [
+    {
+      "trace": 1,
+      "turns": 15,
+      "wall_seconds": 28.073,
+      "model_seconds": 27.297,
+      "usage": {
+        "requests": 8,
+        "input_tokens": 17709,
+        "cached_input_tokens": 8448,
+        "output_tokens": 5782,
+        "estimated_usd": 0.012251
+      }
+    },
+    {
+      "trace": 2,
+      "turns": 23,
+      "wall_seconds": 134.675,
+      "model_seconds": 132.894,
+      "usage": {
+        "requests": 61,
+        "input_tokens": 176655,
+        "cached_input_tokens": 19328,
+        "output_tokens": 20881,
+        "estimated_usd": 0.078054
+      }
+    },
+    {
+      "trace": 3,
+      "turns": 8,
+      "wall_seconds": 0.06,
+      "model_seconds": 0.0,
+      "usage": {
+        "requests": 0,
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "trace": 4,
+      "turns": 34,
+      "wall_seconds": 179.08,
+      "model_seconds": 176.163,
+      "usage": {
+        "requests": 95,
+        "input_tokens": 319455,
+        "cached_input_tokens": 41984,
+        "output_tokens": 23783,
+        "estimated_usd": 0.124376
+      }
+    },
+    {
+      "trace": 5,
+      "turns": 17,
+      "wall_seconds": 40.703,
+      "model_seconds": 39.973,
+      "usage": {
+        "requests": 11,
+        "input_tokens": 62243,
+        "cached_input_tokens": 6784,
+        "output_tokens": 8072,
+        "estimated_usd": 0.028359
+      }
+    }
+  ],
+  "flush": {
+    "wall_seconds": 52.994,
+    "model_seconds": 52.295,
+    "usage": {
+      "requests": 32,
+      "input_tokens": 140512,
+      "cached_input_tokens": 15360,
+      "output_tokens": 5562,
+      "estimated_usd": 0.048828
+    },
+    "formation": {
+      "space_id": "frontier-pilot",
+      "ran": true,
+      "formation_version": 3,
+      "topic_ids": [
+        "topic_6af039a16283429dbfda8b49eedd191e",
+        "topic_87a732e7fbc04e5c9525c5e946364c40",
+        "topic_88c5901cd5dd4023a59eacb4fe935a11",
+        "topic_ef51124641fc4441aa7cac5697a7a769"
+      ],
+      "created_topic_ids": [
+        "topic_6af039a16283429dbfda8b49eedd191e",
+        "topic_87a732e7fbc04e5c9525c5e946364c40",
+        "topic_88c5901cd5dd4023a59eacb4fe935a11",
+        "topic_ef51124641fc4441aa7cac5697a7a769"
+      ],
+      "moved": {
+        "232f0993-cd74-4071-a8f8-a237fe94386a": "topic_ef51124641fc4441aa7cac5697a7a769",
+        "cab17753-fb67-4e77-b3d6-4c090c8ba784": "topic_6af039a16283429dbfda8b49eedd191e",
+        "3cc9f768-085c-40c0-9cc8-7544599bb9c1": "topic_87a732e7fbc04e5c9525c5e946364c40",
+        "58d1cb03-18a2-4910-a658-62d200f71522": "topic_88c5901cd5dd4023a59eacb4fe935a11"
+      },
+      "staged": 6,
+      "rejected": [
+        {
+          "episode_ids": [
+            "d57d1c9d-d992-4769-a159-c9310338f129"
+          ],
+          "reason": "insufficient_evidence"
+        },
+        {
+          "episode_ids": [
+            "3183d580-0e7d-424e-983f-82214d22808c"
+          ],
+          "reason": "insufficient_evidence"
+        }
+      ]
+    }
+  },
+  "add_wall_seconds": 435.585,
+  "add_model_seconds": 429.521,
+  "usage": {
+    "requests": 208,
+    "input_tokens": 716582,
+    "cached_input_tokens": 91904,
+    "output_tokens": 64081,
+    "estimated_usd": 0.2918718
+  },
+  "usage_by_stage": {
+    "dec.update": {
+      "requests": 116,
+      "recorded_usage": 116,
+      "requests_without_usage": 0,
+      "input_tokens": 307478,
+      "cached_input_tokens": 41984,
+      "output_tokens": 12877,
+      "estimated_usd": 0.1076958
+    },
+    "episode.assign": {
+      "requests": 17,
+      "recorded_usage": 17,
+      "requests_without_usage": 0,
+      "input_tokens": 123535,
+      "cached_input_tokens": 0,
+      "output_tokens": 2206,
+      "estimated_usd": 0.0397077
+    },
+    "episode.assign.batch": {
+      "requests": 3,
+      "recorded_usage": 3,
+      "requests_without_usage": 0,
+      "input_tokens": 134680,
+      "cached_input_tokens": 0,
+      "output_tokens": 642,
+      "estimated_usd": 0.0411744
+    },
+    "episode.boundary": {
+      "requests": 14,
+      "recorded_usage": 14,
+      "requests_without_usage": 0,
+      "input_tokens": 25228,
+      "cached_input_tokens": 8960,
+      "output_tokens": 1068,
+      "estimated_usd": 0.00885
+    },
+    "episode.extract": {
+      "requests": 29,
+      "recorded_usage": 29,
+      "requests_without_usage": 0,
+      "input_tokens": 68581,
+      "cached_input_tokens": 35712,
+      "output_tokens": 36032,
+      "estimated_usd": 0.0638127
+    },
+    "episode.formation": {
+      "requests": 3,
+      "recorded_usage": 3,
+      "requests_without_usage": 0,
+      "input_tokens": 43240,
+      "cached_input_tokens": 0,
+      "output_tokens": 2732,
+      "estimated_usd": 0.0162504
+    },
+    "episode.metadata": {
+      "requests": 25,
+      "recorded_usage": 25,
+      "requests_without_usage": 0,
+      "input_tokens": 13832,
+      "cached_input_tokens": 5248,
+      "output_tokens": 8523,
+      "estimated_usd": 0.0143772
+    },
+    "probe": {
+      "requests": 1,
+      "recorded_usage": 1,
+      "requests_without_usage": 0,
+      "input_tokens": 8,
+      "cached_input_tokens": 0,
+      "output_tokens": 1,
+      "estimated_usd": 3.6e-06
+    }
+  },
+  "topics": [
+    {
+      "topic_id": "topic_6af039a16283429dbfda8b49eedd191e",
+      "name": "各报告器与适配器 bail 输出",
+      "entries": {
+        "decisions": 8,
+        "experiences": 0,
+        "timeline": 6
+      }
+    },
+    {
+      "topic_id": "topic_87a732e7fbc04e5c9525c5e946364c40",
+      "name": "bail_on_test_failure 配置与 Reporter 状态",
+      "entries": {
+        "decisions": 15,
+        "experiences": 0,
+        "timeline": 7
+      }
+    },
+    {
+      "topic_id": "topic_4d2189e9f92b42dd8840796dd664ee71",
+      "name": "duration 历史加载与写入",
+      "entries": {
+        "decisions": 15,
+        "experiences": 0,
+        "timeline": 4
+      }
+    },
+    {
+      "topic_id": "topic_6fca9fd6adf34843b5429627e1f7b5da",
+      "name": "duration 配置项启动校验",
+      "entries": {
+        "decisions": 9,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_517c7e1215554f5691fc4739e9b49fd4",
+      "name": "duration-aware sharding 策略",
+      "entries": {
+        "decisions": 14,
+        "experiences": 0,
+        "timeline": 3
+      }
+    },
+    {
+      "topic_id": "topic_cb910e51c46a4c8e8e85cb49996b59cf",
+      "name": "sqlite-utils safe import 与 checkpoint",
+      "entries": {
+        "decisions": 26,
+        "experiences": 0,
+        "timeline": 10
+      }
+    },
+    {
+      "topic_id": "topic_fefd377aca984fe0a0437c52197b401d",
+      "name": "Validated 容器与组合方法",
+      "entries": {
+        "decisions": 8,
+        "experiences": 0,
+        "timeline": 5
+      }
+    },
+    {
+      "topic_id": "topic_a12e44327dee469faef20e5c00b56444",
+      "name": "tomlkit 表转换辅助函数",
+      "entries": {
+        "decisions": 4,
+        "experiences": 1,
+        "timeline": 4
+      }
+    },
+    {
+      "topic_id": "topic_cad82b574702467983382b1d81168067",
+      "name": "boolean 配置项启动校验",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_c167148b28a84a66ad0ae89ec951b388",
+      "name": "isolateSlowThreshold 生效",
+      "entries": {
+        "decisions": 3,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_46c3e5a9c21947c481a75408dfab6a2d",
+      "name": "shardAffinityRules 校验与回退",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_22c9abe8c98247d0b7322bdd9c3e24ec",
+      "name": "rebalanceThreshold 生效",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_6388916e936a444abca79bddaef03f67",
+      "name": "durationBasedSorting 排序生效",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_ad211d721c0f419180aa1111903f9d20",
+      "name": "ValidatedLikeN 接口层级拆分",
+      "entries": {
+        "decisions": 2,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_ef51124641fc4441aa7cac5697a7a769",
+      "name": "主版本升至 4.0.0 发布",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_88c5901cd5dd4023a59eacb4fe935a11",
+      "name": "4.2.0 版本发布",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 1
+      }
+    },
+    {
+      "topic_id": "topic_c768e672fd584149981736c18bd57ea7",
+      "name": "worker 配置序列化补全",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 0
+      }
+    },
+    {
+      "topic_id": "topic_eab69844a2a9459497b354e7ca8a1c7f",
+      "name": "returns 0.27.0 版本发布",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 2
+      }
+    },
+    {
+      "topic_id": "topic_e64cce3a7dff44e898eb104c758a3439",
+      "name": "validated 装饰器",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 2
+      }
+    },
+    {
+      "topic_id": "topic_420f9a0ce3f74dbbb51c78e93c5069d9",
+      "name": "cond 的 ValidatedLikeN 集成",
+      "entries": {
+        "decisions": 1,
+        "experiences": 0,
+        "timeline": 2
+      }
+    }
+  ]
+}
