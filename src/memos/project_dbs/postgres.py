@@ -1702,8 +1702,8 @@ class PostgresProjectDB(BaseProjectDB):
         )
         return [row[0] for row in cur.fetchall()]
 
-    def close_due_episodes(self, limit: int = 100) -> list[str]:
-        with self._tx() as cur:
+    def close_due_episodes(self, limit: int = 100, *, cur: Any | None = None) -> list[str]:
+        with self._cursor(cur) as cur:
             return self._close_jobs(
                 cur,
                 f"""SELECT episode_id FROM {self.schema}.add_jobs
@@ -1712,12 +1712,14 @@ class PostgresProjectDB(BaseProjectDB):
                 [limit],
             )
 
-    def close_open_episodes(self, space_id: str, conversation_key: str | None = None) -> list[str]:
+    def close_open_episodes(
+        self, space_id: str, conversation_key: str | None = None, *, cur: Any | None = None
+    ) -> list[str]:
         where, params = "space_id = %s", [space_id]
         if conversation_key is not None:
             where += " AND conversation_key = %s"
             params.append(conversation_key)
-        with self._tx() as cur:
+        with self._cursor(cur) as cur:
             return self._close_jobs(
                 cur,
                 f"""SELECT episode_id FROM {self.schema}.add_jobs

@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from memos.project_dbs.item import AddStage
 from memos.project_memory.add_acceptance import AcceptanceSettings, AddAcceptance, AddRequestError
 from tests.project_memory import test_add_store
 
@@ -93,6 +94,30 @@ def test_multispace_acceptance_dedup_status_and_reopen(add_store, project_db):
     assert (reopened["message_seq_start"], reopened["previous"]["message_seq_end"]) == (2, 1)
     (job,) = [row for row in _jobs(add_store) if row["episode_id"] == episode_id]
     assert job["previous_episode_id"] == job["episode_previous"] == reopened["previous"]["id"]
+
+
+@pytest.mark.parametrize("due", [True, False], ids=["timer", "flush"])
+def test_segment_claim_waits_for_the_close_event(add_store, project_db, monkeypatch, due):
+    _spaces(add_store, "space-a")
+    accept = AddAcceptance(add_store, db=project_db)
+    accept.accept(_request("task-a", "message-a"))
+    if due:
+        with add_store.transaction() as cursor:
+            cursor.execute("UPDATE add_jobs SET close_due_time = now() - interval '1 second'")
+    close_method = "close_due_episodes" if due else "close_open_episodes"
+    close = getattr(project_db, close_method)
+
+    def claim_after_storage_close(*args, **kwargs):
+        result = close(*args, **kwargs)
+        assert project_db.claim_job(AddStage.SEGMENT, timedelta(minutes=5)) is None
+        return result
+
+    monkeypatch.setattr(project_db, close_method, claim_after_storage_close)
+    closed = accept.close_due() if due else accept.close_open("space-a")
+    job = project_db.claim_job(AddStage.SEGMENT, timedelta(minutes=5))
+    assert closed == [job.episode_id]
+    assert [event.event for event in job.stage_events] == ["opened", "turn", "closed", "claimed"]
+    assert job.organize_result.close["reason"] == "idle"
 
 
 def test_acceptance_writes_the_queue_layout_without_a_model(add_store, project_db):
