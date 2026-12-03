@@ -22,7 +22,6 @@ from typing import Any, Literal
 
 from memos.configs.project_memory_limits import LIMITS, cut_at_sentence
 from memos.project_dbs.exceptions import (
-    DomainNotFoundError,
     EntryNotFoundError,
     SpaceClearedError,
     SpaceNotFoundError,
@@ -461,7 +460,6 @@ def _write_lanes(
 def _create_topic(
     cur: Any,
     space_id: str,
-    domain_id: str,
     item: TopicCreate,
     stamp: datetime,
     schema: str,
@@ -471,15 +469,14 @@ def _create_topic(
     topic_id = f"topic_{uuid.uuid4().hex}"
     sources = merge_sources([], item.sources)
     cur.execute(
-        f"""INSERT INTO {schema}.topics (id, space_id, domain_id, topic_name, topic_summary,
+        f"""INSERT INTO {schema}.topics (id, space_id, topic_name, topic_summary,
                 topic_description, sources, conversation_ids, embedding, anchors, anchor_keys,
                 first_chat_time, last_chat_time, create_time, update_time, commit_time)
-            VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb, %s::text[], %s::vector, %s::jsonb,
+            VALUES (%s, %s, %s, %s, %s, %s::jsonb, %s::text[], %s::vector, %s::jsonb,
                     %s::text[], %s, %s, %s, %s, %s)""",
         (
             topic_id,
             space_id,
-            domain_id,
             item.topic_name,
             item.topic_summary,
             item.topic_description,
@@ -505,7 +502,6 @@ def _create_topic(
 def _update_topic(
     cur: Any,
     space_id: str,
-    domain_id: str | None,
     item: TopicUpdate,
     current_sources: list[dict],
     stamp: datetime,
@@ -516,7 +512,6 @@ def _update_topic(
     anchors = None if item.anchors is None else [a.model_dump(mode="json") for a in item.anchors]
     cur.execute(
         f"""UPDATE {schema}.topics SET
-                domain_id = COALESCE(%s, domain_id),
                 topic_summary = COALESCE(%s, topic_summary),
                 topic_description = COALESCE(%s, topic_description),
                 embedding = CASE WHEN %s THEN %s::vector ELSE embedding END,
@@ -530,7 +525,6 @@ def _update_topic(
                 version = version + 1
             WHERE id = %s AND space_id = %s AND version = %s""",
         (
-            domain_id,
             item.topic_summary,
             item.topic_description,
             item.embedding is not None,
@@ -568,7 +562,6 @@ def _update_topic(
 def _merge_topic_header(
     cur: Any,
     space_id: str,
-    domain_id: str | None,
     item: TopicUpdate,
     current: tuple[list[dict], list[dict]],
     stamp: datetime,
@@ -581,7 +574,6 @@ def _merge_topic_header(
     anchors = merge_anchors(current[1], item.anchors or [])
     cur.execute(
         f"""UPDATE {schema}.topics SET
-                domain_id = COALESCE(%s, domain_id),
                 version = version + CASE
                     WHEN %s::text IS DISTINCT FROM topic_summary AND %s::text IS NOT NULL
                       OR %s::text IS DISTINCT FROM topic_description AND %s::text IS NOT NULL
@@ -598,7 +590,6 @@ def _merge_topic_header(
                 commit_time = %s
             WHERE id = %s AND space_id = %s""",
         (
-            domain_id,
             item.topic_summary,
             item.topic_summary,
             item.topic_description,
@@ -630,13 +621,12 @@ def write_change_set(
     entry_lanes: bool = False,
 ) -> list[TopicChangeResult]:
     """Write one change set inside the caller's transaction; raising leaves the rollback to
-    the caller. Locks the space row (FOR KEY SHARE: waits for clear_space, not for domain
-    writers) and the updated topics in id order. `now` stamps the server-written times:
+    the caller. Locks the space row (FOR KEY SHARE: waits for clear_space) and the updated topics in id order. `now` stamps the server-written times:
     commit_time, the topic create_time (creates) / update_time (creates and updates) and the
     entry create/update_time; default clock_timestamp() after the locks. first_chat_time /
     last_chat_time come from the change set (TopicUpdate.last_chat_time moves last_chat_time
     only when given). Results list creates (ADD)
-    then updates (UPDATE). Errors: SpaceNotFoundError, SpaceClearedError, DomainNotFoundError,
+    then updates (UPDATE). Errors: SpaceNotFoundError, SpaceClearedError,
     TopicNotFoundError, VersionConflictError, EntryNotFoundError. `schema` is where the
     tables are (Add's configurable schema).
 
@@ -658,11 +648,6 @@ def write_change_set(
             raise SpaceClearedError(
                 f"Space {space_id} was cleared at {row[0]}, after the task was accepted"
             )
-        cur.execute(
-            f"SELECT domain, id FROM {schema}.domains WHERE space_id = %s",
-            (space_id,),
-        )
-        domain_ids = dict(cur.fetchall())
         current_sources: dict[str, list] = {}
         current_anchors: dict[str, list] = {}
         if change_set.updates:
@@ -679,29 +664,21 @@ def write_change_set(
             cur.execute("SELECT clock_timestamp()")
             now = cur.fetchone()[0]
 
-        def resolve(name: str) -> str:
-            if name not in domain_ids:
-                raise DomainNotFoundError(f"Domain not registered in space {space_id}: {name}")
-            return domain_ids[name]
-
         results = []
         for item in change_set.creates:
-            topic_id = _create_topic(
-                cur, space_id, resolve(item.domain), item, now, schema, keep_ids=entry_lanes
-            )
+            topic_id = _create_topic(cur, space_id, item, now, schema, keep_ids=entry_lanes)
             results.append(TopicChangeResult(topic_id=topic_id, operation="ADD"))
         for item in change_set.updates:
             if item.topic_id not in current_sources:
                 raise TopicNotFoundError(f"Topic not found in space {space_id}: {item.topic_id}")
-            domain_id = None if item.domain is None else resolve(item.domain)
             if entry_lanes:
                 current = (current_sources[item.topic_id], current_anchors[item.topic_id])
                 current_sources[item.topic_id] = _merge_topic_header(
-                    cur, space_id, domain_id, item, current, now, schema
+                    cur, space_id, item, current, now, schema
                 )
             else:
                 current_sources[item.topic_id] = _update_topic(
-                    cur, space_id, domain_id, item, current_sources[item.topic_id], now, schema
+                    cur, space_id, item, current_sources[item.topic_id], now, schema
                 )
             results.append(TopicChangeResult(topic_id=item.topic_id, operation="UPDATE"))
         if entry_lanes:
