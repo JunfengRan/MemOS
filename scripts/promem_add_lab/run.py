@@ -218,6 +218,27 @@ class DockerLab:
         result = self.call("exec", postgres, "psql", "-U", "addlab", "-d", "addlab", "-Atc", probe)
         if result.stdout.strip() != "3":
             raise LabError("Required PostgreSQL extensions unavailable")
+        extension_setup = (
+            "CREATE EXTENSION IF NOT EXISTS vector; "
+            "CREATE EXTENSION IF NOT EXISTS btree_gist; "
+            "CREATE EXTENSION IF NOT EXISTS zhparser"
+        )
+        result = self.call(
+            "exec",
+            postgres,
+            "psql",
+            "-U",
+            "addlab",
+            "-d",
+            "addlab",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            extension_setup,
+        )
+        if result.returncode:
+            (self.output / "postgres.extensions.log").write_text(result.stderr)
+            raise LabError("Could not enable PostgreSQL extensions")
         self.wait(graph, "cypher-shell", "-u", "neo4j", "-p", GRAPH_PASSWORD, "RETURN 1")
         candidate = self.detached(
             "candidate",
