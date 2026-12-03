@@ -189,6 +189,33 @@ def test_s0_leaves_no_partial_write_when_one_space_is_from_another_project(live_
     assert lab.chunks(session) == []
 
 
+def test_public_get_memory_lists_only_the_selected_space(live_stage):
+    lab = live_stage
+    other_space = lab.create_space(project=f"lab-foreign-{uuid4().hex}")
+    expected = {
+        lab.space: [f"topic_{uuid4().hex}"],
+        other_space: [f"topic_{uuid4().hex}" for _ in range(2)],
+    }
+    with lab.transaction() as cursor:
+        cursor.executemany(
+            """INSERT INTO project_memory.topics
+                   (id, space_id, topic_name, topic_summary, topic_description,
+                    first_chat_time, last_chat_time)
+               VALUES (%s, %s, 'Space boundary', 'Synthetic topic', '', now(), now())""",
+            [(topic_id, space) for space, topics in expected.items() for topic_id in topics],
+        )
+
+    for space, topics in expected.items():
+        result = lab.client.post("/product/get_memory", json={"space_id": space})
+        assert result.status_code == 200, result.text
+        body = result.json()
+        assert body["code"] == 200, body
+        data = body["data"]
+        assert data["total"] == len(topics)
+        assert {row["id"] for row in data["topic_detail_list"]} == set(topics)
+        assert {row["space_id"] for row in data["topic_detail_list"]} == {space}
+
+
 def test_s0_indexes_exact_unicode_raw_slices_and_removes_only_closed_injection(live_stage):
     """Review 03/04 and revised schema, messages.content and message_chunks.source_refs."""
     lab = live_stage
