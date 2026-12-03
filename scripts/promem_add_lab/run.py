@@ -263,6 +263,7 @@ class DockerLab:
         results = {}
         for group, paths in targets.items():
             candidate = f"{self.network}-candidate"
+            test_container = f"{self.network}-test-{group}"
             if group == "storage" and self.call("pause", candidate).returncode:
                 raise LabError("Could not pause candidate workers for queue validation")
             try:
@@ -272,6 +273,8 @@ class DockerLab:
                             *self.docker,
                             "run",
                             "--rm",
+                            "--name",
+                            test_container,
                             "--pull=never",
                             "--network",
                             self.network,
@@ -303,6 +306,7 @@ class DockerLab:
                         timeout=600,
                     )
             finally:
+                self.call("rm", "-fv", test_container)
                 if group == "storage":
                     self.call("unpause", candidate)
             counts = read_junit(self.output / f"{group}.junit.xml")
@@ -370,6 +374,8 @@ def outcome(report: dict) -> int:
     groups = [status for suite in suites for status in suite.get("groups", {}).values()]
     if report.get("blocked") or any("blocked" in status for status in [*suites, *groups]):
         return 2
+    if any(status["counts"]["skipped"] for status in groups):
+        return 2
     return int(any(status["exit_code"] != 0 for status in groups))
 
 
@@ -386,7 +392,7 @@ def main() -> int:
     )
     args = parser.parse_args()
     os.umask(0o077)
-    revision = git("rev-parse", "--verify", f"{args.revision}^{{commit}}")
+    revision = git("rev-parse", "--verify", "--end-of-options", f"{args.revision}^{{commit}}")
     run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:8]}"
     output = RESULTS / run_id
     output.mkdir(parents=True)
@@ -394,6 +400,7 @@ def main() -> int:
         "revision": revision,
         "harness": git("rev-parse", "HEAD"),
         "run_id": run_id,
+        "docker_context": args.context,
         "spec_sha256": spec_hashes(args.spec_dir),
         "suites": {},
     }
@@ -406,6 +413,20 @@ def main() -> int:
             if args.reuse_images
             else build_images(docker, revision, output)
         )
+        image_names = [image, PG_IMAGE, GRAPH_IMAGE, PROVIDER_IMAGE]
+        if private is not None:
+            image_names.append(JUDGE_IMAGE)
+        report["images"] = {}
+        for name in image_names:
+            observed = subprocess.run(
+                [*docker, "image", "inspect", "--format", "{{.Id}}", name],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if observed.returncode:
+                raise LabError(f"Required image is unavailable: {name}")
+            report["images"][name] = observed.stdout.strip()
         for suite in suites:
             artifacts = output / suite if suite == "whitebox" else private / "results" / run_id
             artifacts.mkdir(parents=True)
@@ -425,7 +446,10 @@ def main() -> int:
         report["blocked"] = str(error)
     (output / "summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(output)
-    print(json.dumps(report["suites"], ensure_ascii=False))
+    public_summary = {"suites": report["suites"]}
+    if "blocked" in report:
+        public_summary["blocked"] = report["blocked"]
+    print(json.dumps(public_summary, ensure_ascii=False))
     return outcome(report)
 
 

@@ -30,3 +30,31 @@ def test_report_preserves_blocked_suite_separately_from_failure(tmp_path):
     xml.write_text('<testsuite tests="3" failures="1" errors="0" skipped="1"/>')
     assert lab.read_junit(xml) == {"passed": 1, "failed": 1, "errors": 0, "skipped": 1}
     assert lab.read_junit(tmp_path / "missing.xml") is None
+
+
+def test_judge_runs_without_candidate_image_or_database_credentials(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    lab = load_lab_module("run")
+    args = []
+
+    def run(command, **kwargs):
+        args.extend(command)
+        (tmp_path / "blackbox.junit.xml").write_text('<testsuite tests="1"/>')
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(lab.subprocess, "run", run)
+    docker = lab.DockerLab(["docker"], tmp_path, 10)
+    groups = docker.run_tests("blackbox", "untrusted-candidate-image", tmp_path / "cases")
+
+    assert lab.JUDGE_IMAGE in args
+    assert "untrusted-candidate-image" not in args
+    assert not any("PROJECT_MEMORY_DSN" in arg for arg in args)
+    assert groups["blackbox"]["counts"]["passed"] == 1
+
+
+def test_required_skips_produce_blocked_exit_code():
+    lab = load_lab_module("run")
+    counts = {"passed": 1, "failed": 0, "errors": 0, "skipped": 1}
+    report = {"suites": {"whitebox": {"groups": {"storage": {"exit_code": 0, "counts": counts}}}}}
+    assert lab.outcome(report) == 2
