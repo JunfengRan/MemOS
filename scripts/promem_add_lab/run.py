@@ -76,6 +76,13 @@ def candidate_env() -> dict[str, str]:
         "MEMOS_ENABLED_PLUGINS": "project_memory",
         "PROJECT_MEMORY_STORE": "postgres",
         "PROJECT_MEMORY_DSN": DSN,
+        "PROJECT_DB_HOST": "postgres",
+        "PROJECT_DB_PORT": "5432",
+        "PROJECT_DB_USER": "addlab",
+        "PROJECT_DB_PASSWORD": DB_PASSWORD,
+        "PROJECT_DB_NAME": "addlab",
+        "PROJECT_DB_DB_NAME": "addlab",
+        "PROJECT_DB_DATABASE": "addlab",
         "PROJECT_MEMORY_SCHEMA": "project_memory",
         "PROJECT_MEMORY_NAIVE_TZ": "Asia/Shanghai",
         "OPENAI_API_BASE": PROVIDER,
@@ -416,6 +423,7 @@ def main() -> int:
     }
     suites = ("whitebox", "blackbox") if args.suite == "all" else (args.suite,)
     docker = ["docker", "--context", args.context]
+    pinned = None
     try:
         private = private_directory(args.private_cases) if "blackbox" in suites else None
         image = (
@@ -437,15 +445,22 @@ def main() -> int:
             if observed.returncode:
                 raise LabError(f"Required image is unavailable: {name}")
             report["images"][name] = observed.stdout.strip()
-        image = report["images"][image]
+        pinned = f"{image}:run-{run_id.lower()}"
+        result = subprocess.run(
+            [*docker, "image", "tag", report["images"][image], pinned],
+            capture_output=True,
+            check=False,
+        )
+        if result.returncode:
+            raise LabError("Could not pin the candidate image for this run")
         for suite in suites:
             artifacts = output / suite if suite == "whitebox" else private / "results" / run_id
             artifacts.mkdir(parents=True)
             lab = DockerLab(docker, artifacts, args.startup_timeout)
             status = {}
             try:
-                lab.start(image)
-                status["groups"] = lab.run_tests(suite, image, private)
+                lab.start(pinned)
+                status["groups"] = lab.run_tests(suite, pinned, private)
             except LabError as error:
                 status["blocked"] = str(error)
             except subprocess.TimeoutExpired:
@@ -457,6 +472,9 @@ def main() -> int:
                 report["suites"][suite] = status
     except LabError as error:
         report["blocked"] = str(error)
+    finally:
+        if pinned is not None:
+            subprocess.run([*docker, "image", "rm", pinned], capture_output=True, check=False)
     (output / "summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(output)
     public_summary = {"suites": report["suites"]}
