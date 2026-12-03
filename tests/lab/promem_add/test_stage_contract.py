@@ -189,6 +189,56 @@ def test_s0_leaves_no_partial_write_when_one_space_is_from_another_project(live_
     assert lab.chunks(session) == []
 
 
+def test_s0_public_search_recalls_exact_sources_before_episode_closes(live_stage):
+    lab = live_stage
+    task = f"lab-task-{uuid4().hex}"
+    session = f"lab-session-{uuid4().hex}"
+    other_space = lab.create_space()
+    user_message = f"lab-msg-{uuid4().hex}"
+    assistant_message = f"lab-msg-{uuid4().hex}"
+    user_text = "请核对 quartzswitch。🐣\n继续查看原始记录。"
+    assistant_text = "quartzswitch 的结果已记录。"
+    response = lab.add(
+        [
+            {"message_id": user_message, "role": "user", "content": user_text},
+            {"message_id": assistant_message, "role": "assistant", "content": assistant_text},
+        ],
+        task=task,
+        session=session,
+    )
+    lab.require_accepted(response)
+    assert any(row["status"] == "running" for row in response.json()["data"])
+
+    def search_in(space):
+        result = lab.client.post(
+            "/product/search",
+            json={
+                "user_id": lab.user,
+                "space_ids": [space],
+                "include_memory_view": ["project"],
+                "query": "quartzswitch",
+            },
+        )
+        assert result.status_code == 200, result.text
+        body = result.json()
+        assert body["code"] == 200, body
+        return body["data"]["project_mem"]
+
+    project = search_in(lab.space)
+    [job] = lab.jobs(task)
+    assert job["stage"] == 0
+    [chunk] = lab.chunks(session)
+    assert [ref["message_id"] for ref in chunk["source_refs"]] == [user_message, assistant_message]
+    assert project["topics"] == []
+    assert {row["message_id"]: row["content"] for row in project["messages"]} == {
+        user_message: user_text,
+        assistant_message: assistant_text,
+    }
+    assert len(project["messages"]) == 2
+    assert {row["conversation_id"] for row in project["messages"]} == {session}
+    assert search_in(other_space)["messages"] == []
+
+
 def test_public_get_memory_lists_only_the_selected_space(live_stage):
     lab = live_stage
     other_space = lab.create_space(project=f"lab-foreign-{uuid4().hex}")
