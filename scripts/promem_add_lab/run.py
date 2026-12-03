@@ -23,6 +23,7 @@ PRIVATE = Path.home() / ".local/share/memos-promem-add-verification/private"
 PG_IMAGE = "memos-promem-add-pg17"
 JUDGE_IMAGE = "memos-promem-add-judge"
 GRAPH_IMAGE = "neo4j:5.26.6"
+VECTOR_IMAGE = "qdrant/qdrant:v1.15.3"
 PROVIDER_IMAGE = "public.ecr.aws/docker/library/python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
 DB_PASSWORD = "addlab-local-only"
 DSN = f"postgresql://addlab:{DB_PASSWORD}@postgres:5432/addlab"
@@ -104,6 +105,8 @@ def candidate_env() -> dict[str, str]:
         "NEO4J_BACKEND": "neo4j-community",
         "NEO4J_URI": "bolt://graph:7687",
         "NEO4J_PASSWORD": GRAPH_PASSWORD,
+        "QDRANT_HOST": "vector",
+        "QDRANT_PORT": "6333",
         "MEMSCHEDULER_USE_REDIS_QUEUE": "false",
         "ENABLE_CHAT_API": "false",
         "ENABLE_INTERNET": "false",
@@ -194,6 +197,7 @@ class DockerLab:
         graph = self.detached(
             "graph", *flags({"NEO4J_AUTH": f"neo4j/{GRAPH_PASSWORD}"}), GRAPH_IMAGE
         )
+        self.detached("vector", VECTOR_IMAGE)
         provider = self.detached(
             "provider",
             "--read-only",
@@ -207,6 +211,8 @@ class DockerLab:
         )
         provider_health = "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/health', timeout=3).read()"
         self.wait(provider, "python", "-c", provider_health)
+        vector_health = "from urllib.request import urlopen; urlopen('http://vector:6333/readyz', timeout=3).read()"
+        self.wait(provider, "python", "-c", vector_health)
         self.wait(postgres, "pg_isready", "-h", "127.0.0.1", "-U", "addlab", "-d", "addlab")
         probe = "SELECT count(*) FROM pg_available_extensions WHERE name IN ('vector','btree_gist','zhparser')"
         result = self.call("exec", postgres, "psql", "-U", "addlab", "-d", "addlab", "-Atc", probe)
@@ -431,7 +437,7 @@ def main() -> int:
             if args.reuse_images
             else build_images(docker, revision, output)
         )
-        image_names = [image, PG_IMAGE, GRAPH_IMAGE, PROVIDER_IMAGE]
+        image_names = [image, PG_IMAGE, GRAPH_IMAGE, VECTOR_IMAGE, PROVIDER_IMAGE]
         if private is not None:
             image_names.append(JUDGE_IMAGE)
         report["images"] = {}

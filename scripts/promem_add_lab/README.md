@@ -2,7 +2,7 @@
 
 The default revision is `bf98a62b2723a1c53a6f8da49fe89a87dbeec2ed`.
 The lab builds that tree from Git and runs the open-source ASGI app with a fresh
-PostgreSQL 17 and Neo4j. The PostgreSQL image includes pgvector, btree_gist, and
+PostgreSQL 17, Neo4j, and Qdrant. The PostgreSQL image includes pgvector, btree_gist, and
 zhparser. Candidate containers use an internal network and a read-only root
 filesystem. The fixture provider supplies deterministic embeddings and a small,
 fixed set of model and attachment responses. Results apply to this controlled
