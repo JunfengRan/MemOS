@@ -151,7 +151,7 @@ def test_s0_orders_and_shares_raw_messages_but_creates_one_job_per_space(live_st
                     "message_id": backfill,
                     "role": "user",
                     "content": "historical message",
-                    "chat_time": "2026-12-01T00:00:00Z",
+                    "chat_time": "2026-12-01T08:00:00",
                 }
             ],
             task=f"lab-task-{uuid4().hex}",
@@ -167,6 +167,7 @@ def test_s0_orders_and_shares_raw_messages_but_creates_one_job_per_space(live_st
         (backfill, 4),
     ]
     assert rows[-1]["chat_time"] < rows[0]["chat_time"]
+    assert rows[-1]["chat_time"].isoformat() == "2026-12-01T00:00:00+00:00"
 
 
 def test_s0_leaves_no_partial_write_when_one_space_is_from_another_project(live_stage):
