@@ -220,8 +220,8 @@ def test_search_reads_current_message_chunks(client, service, vector):
         duplicate = chunk.model_copy(update={"id": "duplicate"})
         service.store.db.insert_chunks(cur, [chunk, duplicate])
 
-    def messages(space_id):
-        response = search(client, space_ids=space_id, relativity=0)
+    def messages(space_id, query="release", relativity=0):
+        response = search(client, query, space_ids=space_id, relativity=relativity)
         assert response.status_code == 200, response.text
         return response.json()["data"]["project_mem"]["messages"]
 
@@ -231,6 +231,10 @@ def test_search_reads_current_message_chunks(client, service, vector):
     }
     assert len(messages("A")) == 2  # repeated or overlapping chunks still represent one Message
     assert {row["episode_id"] for row in messages("A")} == {"ep"}
+    semantic_only = messages("A", query="unmatchedterm", relativity=0.9)
+    assert {row["message_id"] for row in semantic_only} == (
+        {"u", "t"} if vector == VECTOR else set()
+    )
     assert not messages("B")  # its Episode covers only part of this chunk
     assert not messages("C")  # same conversation key in an unrelated project
     service.store.db.clear_space("A")
