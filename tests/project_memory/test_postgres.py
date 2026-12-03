@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from memos.api.product_models import GetMemoryResponse, SearchResponse
+from memos.project_memory.add_chunks import chunk_messages
 from memos.project_memory.index import Vector
 from memos.project_memory.retrieval import ProjectRetrieval
 from memos.project_memory.store import EvidenceUnavailableError, RetrievalStore, Scope
@@ -200,6 +201,40 @@ def test_get_memory_by_id_rejects_undocumented_query_parameters(client, params):
         "data": None,
         "reason": "INVALID_PARAM",
     }
+
+
+@pytest.mark.parametrize("vector", [VECTOR, None, Vector(model="fixture", values=[1, 0])])
+def test_search_reads_current_message_chunks(client, service, vector):
+    service.embed = (lambda _: vector) if vector else None
+    with sql(service.store) as cur:
+        cur.execute("""UPDATE messages SET role='assistant', content='release 🙂 confirmed\nwith notes'
+                    WHERE project_id='tenant' AND conversation_key='builder' AND message_id='t'
+                    RETURNING message_id,message_seq,role,content,chat_time""")
+        fields = tuple(column.name for column in cur.description)
+        reply = dict(zip(fields, cur.fetchone(), strict=True))
+        cur.execute("""SELECT message_id,message_seq,role,content,chat_time FROM messages
+                    WHERE project_id='tenant' AND conversation_key='builder' AND message_id='u'""")
+        question = dict(zip(fields, cur.fetchone(), strict=True))
+        (chunk,) = chunk_messages("tenant", "builder", [question, reply], count=len)
+        chunk.embedding = VECTOR.values
+        duplicate = chunk.model_copy(update={"id": "duplicate"})
+        service.store.db.insert_chunks(cur, [chunk, duplicate])
+
+    def messages(space_id):
+        response = search(client, space_ids=space_id, relativity=0)
+        assert response.status_code == 200, response.text
+        return response.json()["data"]["project_mem"]["messages"]
+
+    assert {row["message_id"]: row["content"] for row in messages("A")} == {
+        "u": "release plan",
+        "t": "release 🙂 confirmed\nwith notes",
+    }
+    assert len(messages("A")) == 2  # repeated or overlapping chunks still represent one Message
+    assert {row["episode_id"] for row in messages("A")} == {"ep"}
+    assert not messages("B")  # its Episode covers only part of this chunk
+    assert not messages("C")  # same conversation key in an unrelated project
+    service.store.db.clear_space("A")
+    assert not messages("A")
 
 
 def test_project_search_contract(client, service):

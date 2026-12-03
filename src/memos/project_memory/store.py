@@ -11,7 +11,7 @@ from memos.project_dbs.exceptions import (
     QueryAbortedError,
     SpaceNotFoundError,
 )
-from memos.project_dbs.item import Decision, Experience, TimeRange, TopicFilter
+from memos.project_dbs.item import Decision, Experience, MessageChunk, TimeRange, TopicFilter
 from memos.project_memory import evidence_reads
 from memos.project_memory.add_layout import entry_item
 from memos.project_memory.index import Vector
@@ -263,6 +263,24 @@ def _topic_preview(snap, space, order):
     return data
 
 
+def _chunk_fragments(chunk: MessageChunk) -> dict[str, list[str]]:
+    """Unpack the Add writer's newline-joined source slices using code-point offsets."""
+    fragments = defaultdict(list)
+    offset = 0
+    for ref in chunk.source_refs:
+        if offset:
+            if chunk.content[offset : offset + 1] != "\n":
+                return {}
+            offset += 1
+        width = ref.end - ref.start
+        if width <= 0:
+            return {}
+        end = offset + width
+        fragments[ref.message_id].append(chunk.content[offset:end])
+        offset = end
+    return fragments if offset == len(chunk.content) else {}
+
+
 class RetrievalStore:
     def __init__(self, db: BaseProjectDB):
         self.db = db
@@ -374,10 +392,50 @@ class RetrievalStore:
         return hits, partial
 
     def search_messages(
-        self, scope: Scope, vector: Vector, limit: int, threshold: float
+        self, scope: Scope, query: str, vector: Vector | None, limit: int, threshold: float
     ) -> list[dict]:
         with self._evidence_cursor() as cur:
-            return evidence_reads.search_messages(cur, scope.params(), vector, limit, threshold)
+            if evidence_reads.installed(cur):
+                if vector is None:
+                    return []
+                return evidence_reads.search_messages(cur, scope.params(), vector, limit, threshold)
+
+            # Current Add grants raw chunks at the Space level through covering Episodes.
+            if not scope.spaces or scope.domains or scope.domain_ids is not None:
+                return []
+            spaces = list(scope.spaces)
+            candidates = max(10, limit * 2)
+            text = self.db.search_chunks_by_fulltext(cur, spaces, query, candidates)
+            semantic = []
+            if vector is not None:
+                try:
+                    with self.db.savepoint(cur, budget(75)):
+                        semantic = self.db.search_chunks_by_embedding(
+                            cur, spaces, vector.values, candidates
+                        )
+                except QueryAbortedError:
+                    pass
+
+            ranked = [(hit.score, hit) for hit in semantic]
+            ranked.extend((hit.score / (hit.score + 0.1), hit) for hit in text)
+            messages = {}
+            for score, hit in sorted(ranked, key=lambda item: (-item[0], item[1].chunk.id)):
+                chunk = hit.chunk
+                if score < threshold or (scope.tenant and scope.tenant != chunk.project_id):
+                    continue
+                for message_id, parts in _chunk_fragments(chunk).items():
+                    key = (chunk.project_id, chunk.conversation_key, message_id)
+                    messages.setdefault(
+                        key,
+                        {
+                            "conversation_id": chunk.conversation_key,
+                            "episode_id": hit.episode_id,
+                            "message_id": message_id,
+                            "content": "\n".join(parts),
+                            "relativity": min(1.0, max(0.0, score)),
+                        },
+                    )
+            return list(messages.values())[:limit]
 
     def search_windows(self, scope: Scope, vector: Vector, limit: int) -> list[dict] | None:
         with self._evidence_cursor() as cur:
