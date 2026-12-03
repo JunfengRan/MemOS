@@ -434,7 +434,6 @@ def test_s4_writer_persists_current_history_and_conflict_rows_with_provenance(en
         extra={"sources": [{"message_id": "lab-current", "quote": owner_quote}]},
         history=[
             {
-                "id": "lab-old-source",
                 "content": "previous",
                 "chat_time": before,
                 "user_ids": ["lab-former-owner"],
@@ -444,7 +443,6 @@ def test_s4_writer_persists_current_history_and_conflict_rows_with_provenance(en
         ],
         conflicts=[
             {
-                "id": "lab-conflicting-source",
                 "content": conflict_quote,
                 "chat_time": conflict,
                 "user_ids": ["lab-dissent"],
