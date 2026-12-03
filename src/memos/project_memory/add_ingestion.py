@@ -1,4 +1,4 @@
-"""Normalize and fingerprint trajectory input before its acceptance transaction."""
+"""Normalize trajectory input and compare sources during Add acceptance."""
 
 from __future__ import annotations
 
@@ -175,9 +175,7 @@ def parse_chat_time(value: Any, now: datetime) -> datetime:
 
 
 def message_fingerprint(message: dict[str, Any]) -> str:
-    """content_sha256: role, content, tool_calls, tool_call_id and the attachment references;
-    a replay with the same message id must carry the same source. Parse results written back
-    to the attachments do not change it."""
+    """Compare a replay's raw source with the persisted row; parse results are mutable."""
     content = {key: message.get(key) for key in ("role", "content", "tool_calls", "tool_call_id")}
     if message.get("attachments"):
         content["attachments"] = attachment_refs(message["attachments"])
@@ -282,10 +280,9 @@ def normalize_turns(raw_messages: Any, task_id: str, now: datetime) -> list[list
             _reject_nul(message[field], field, position)
         if role != "tool":
             _reject_nul(message["content"], "content", position)
-        message["content_sha256"] = message_fingerprint(message)
-        if role == "tool" and "\x00" in message["content"]:
-            # PostgreSQL text cannot hold NUL. Escape backslashes to preserve literal escapes
-            # in this body, and retain the source fingerprint for replay and conflict checks.
+        if role == "tool" and ("\x00" in message["content"] or r"\x00" in message["content"]):
+            # PostgreSQL text cannot hold NUL. Escape backslashes in the same representation
+            # so a literal \x00 cannot collide with a NUL during replay.
             message["content"] = message["content"].replace("\\", r"\\").replace("\x00", r"\x00")
         messages.append(message)
     if not any(message["role"] != "system" for message in messages):

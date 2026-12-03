@@ -462,11 +462,11 @@ class PostgresAddStore:
                                AND m.conversation_key = e.conversation_key
                                AND m.message_seq BETWEEN e.message_seq_start AND e.message_seq_end
                                AND m.role = 'user') AS turn_count,
-                           ARRAY(SELECT DISTINCT m.role_id FROM messages m
-                             WHERE m.project_id = j.project_id
-                               AND m.conversation_key = e.conversation_key
-                               AND m.message_seq BETWEEN e.message_seq_start AND e.message_seq_end
-                               AND m.role = 'user' AND m.role_id IS NOT NULL) AS speaker_ids,
+                           ARRAY(
+                               SELECT DISTINCT owner.value->>'user_id'
+                               FROM jsonb_each(j.organize_result->'task_owners') owner
+                               WHERE owner.value->>'user_id' IS NOT NULL
+                           ) AS speaker_ids,
                            (SELECT m.agent_id FROM messages m
                              WHERE m.project_id = j.project_id
                                AND m.conversation_key = e.conversation_key
@@ -532,7 +532,9 @@ def load_episode(cursor: Any, episode_id: str, *, lock: bool = False) -> dict[st
     episode["turns"] = episode_turns(episode["messages"])
     episode["speaker_ids"] = list(
         dict.fromkeys(
-            m["role_id"] for m in episode["messages"] if m["role"] == "user" and m["role_id"]
+            m["origin_user_id"]
+            for m in episode["messages"]
+            if m["role"] == "user" and m["origin_user_id"]
         )
     )
     episode["agent_id"] = next((m["agent_id"] for m in episode["messages"] if m["agent_id"]), None)

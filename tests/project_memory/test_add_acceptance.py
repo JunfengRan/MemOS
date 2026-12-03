@@ -190,6 +190,22 @@ def test_closed_at_turn_count_and_mixed_task_replay_rejected(add_store):
     assert error.value.reason == "TASK_REPLAY_CONFLICT"
 
 
+def test_same_source_text_can_be_a_new_message_but_a_replay_cannot_omit_source_rows(add_store):
+    _spaces(add_store, "space-a")
+    accept = AddAcceptance(add_store)
+    original = _request("task-a", "message-a")
+    original.messages.append({"role": "assistant", "message_id": "reply", "content": "OK"})
+    accept.accept(original)
+    assert accept.accept(original).duplicate
+    another = _request("task-b", "message-b")
+    assert not accept.accept(another).duplicate
+    assert another.messages[0]["content"] == original.messages[0]["content"]
+    partial = _request("task-c", "message-a")
+    with pytest.raises(AddRequestError) as error:
+        accept.accept(partial)
+    assert error.value.reason == "TASK_REPLAY_CONFLICT"
+
+
 def test_preserves_assistant_tool_link_and_full_original_output(add_store):
     _spaces(add_store, "space-a")
     accept = AddAcceptance(add_store)
@@ -279,7 +295,7 @@ def test_keeps_system_source_without_turn_or_anchor_authority(add_store):
     assert [row["role"] for row in episode["messages"]] == ["system", "user"]
     assert [row["turn_id"] for row in episode["messages"]] == ["message-a", "message-a"]
     assert episode["turns"][0]["turn_id"] == "message-a"
-    assert episode["messages"][0]["role_id"] is None
+    assert "role_id" not in episode["messages"][0]
     # Anchors come from extraction, which never reads the system context.
     writer = SimpleNamespace(write=lambda *_args: {"episode_summary": "", "drafts": []})
     result = extract_episode(writer, episode, episode["messages"])
