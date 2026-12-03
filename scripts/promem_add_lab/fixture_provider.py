@@ -56,6 +56,14 @@ def completion(body: dict) -> dict:
     }
 
 
+def chat_response(body: dict) -> tuple[HTTPStatus, dict]:
+    if "ADD_LAB_MODEL_UNAVAILABLE" in json.dumps(body.get("messages", [])):
+        return HTTPStatus.SERVICE_UNAVAILABLE, {
+            "error": {"message": "Lab requested a model outage", "type": "fixture_unavailable"},
+        }
+    return HTTPStatus.OK, completion(body)
+
+
 class ProviderHandler(BaseHTTPRequestHandler):
     def reply(self, status: HTTPStatus, payload: dict) -> None:
         self.reply_bytes(
@@ -106,7 +114,7 @@ class ProviderHandler(BaseHTTPRequestHandler):
             if path.endswith("/embeddings"):
                 self.reply(HTTPStatus.OK, embeddings(body))
             elif path.endswith("/chat/completions"):
-                self.reply(HTTPStatus.OK, completion(body))
+                self.reply(*chat_response(body))
             else:
                 self.reply(
                     HTTPStatus.NOT_FOUND, {"error": {"message": "Unsupported fixture route"}}

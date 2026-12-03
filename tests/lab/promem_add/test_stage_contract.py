@@ -522,3 +522,35 @@ def test_s4_writer_rejects_an_outdated_decision_and_rolls_back_other_lanes(entry
         "concurrent writer's conclusion",
         2,
     )
+
+
+@pytest.mark.skipif(
+    os.environ.get("PROMEM_ADD_LAB_FAULT_PROVIDER") != "1",
+    reason="requires the lab's deliberate model outage fixture",
+)
+def test_s2_provider_outage_uses_three_attempts_without_publishing(live_stage):
+    """Review 08 retries the failed extraction, then exposes a terminal error."""
+    lab = live_stage
+    task = f"lab-task-{uuid4().hex}"
+    lab.require_accepted(
+        lab.add(
+            [
+                {
+                    "role": "user",
+                    "content": "确认采用单独的月度发票导出方案，按税率分组后校验。ADD_LAB_MODEL_UNAVAILABLE",
+                }
+            ],
+            task=task,
+        )
+    )
+    job = poll_row(lab, task, lambda row: row["outcome"] == "failed" or row["stage"] == 5)
+    assert job["outcome"] == "failed"
+    assert job["stage"] == 2
+    assert job["drafts"] == []
+    assert job["topic_ids"] == []
+    assert job["error"]
+    [state] = lab.query(
+        "SELECT attempt FROM project_memory.add_jobs WHERE episode_id = %s",
+        (job["episode_id"],),
+    )
+    assert state["attempt"] == 3

@@ -58,3 +58,11 @@ def test_required_skips_produce_blocked_exit_code():
     counts = {"passed": 1, "failed": 0, "errors": 0, "skipped": 1}
     report = {"suites": {"whitebox": {"groups": {"storage": {"exit_code": 0, "counts": counts}}}}}
     assert lab.outcome(report) == 2
+
+
+def test_fixture_can_fail_only_the_requested_model_call():
+    provider = load_lab_module("fixture_provider")
+    ok, data = provider.chat_response({"messages": [{"content": "synthetic conversation"}]})
+    failed, error = provider.chat_response({"messages": [{"content": "ADD_LAB_MODEL_UNAVAILABLE"}]})
+    assert ok == 200 and data["choices"]
+    assert failed == 503 and error["error"]["type"] == "fixture_unavailable"

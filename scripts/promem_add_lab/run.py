@@ -245,7 +245,12 @@ class DockerLab:
             "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
         }
         if suite == "whitebox":
-            env.update(candidate_env(), PROMEM_ADD_LAB="1", PROMEM_ADD_LAB_DSN=DSN)
+            env.update(
+                candidate_env(),
+                PROMEM_ADD_LAB="1",
+                PROMEM_ADD_LAB_DSN=DSN,
+                PROMEM_ADD_LAB_FAULT_PROVIDER="1",
+            )
             binds = mount(TESTS, "/verification") + mount(self.output, "/results", readonly=False)
             targets = {
                 "storage": ["/verification/test_storage_contract.py"],
