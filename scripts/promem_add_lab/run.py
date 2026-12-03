@@ -81,6 +81,8 @@ def candidate_env() -> dict[str, str]:
         "PROJECT_MEMORY_STORE": "postgres",
         "PROJECT_MEMORY_DSN": DSN,
         "PROJECT_DB_HOST": "postgres",
+        "PROJECT_DB_SCHEMA_NAME": "project_memory",
+        "PROJECT_DB_AUTO_INIT": "true",
         "PROJECT_DB_PORT": "5432",
         "PROJECT_DB_USER": "addlab",
         "PROJECT_DB_PASSWORD": DB_PASSWORD,

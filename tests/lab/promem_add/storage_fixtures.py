@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import importlib
-import inspect
 import os
 
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
+from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
 import pytest
@@ -66,24 +66,22 @@ def load_documented_store(dsn: str) -> Any:
             raise ValueError("PROMEM_ADD_LAB_STORE_FACTORY must be module:factory")
         return getattr(importlib.import_module(module_name), factory_name)(dsn)
 
-    base_class = importlib.import_module("memos.project_dbs.base").BaseProjectDB
-    postgres_module = importlib.import_module("memos.project_dbs.postgres")
-    implementations = [
-        obj
-        for obj in vars(postgres_module).values()
-        if inspect.isclass(obj)
-        and obj.__module__ == postgres_module.__name__
-        and issubclass(obj, base_class)
-        and not inspect.isabstract(obj)
-    ]
-    if len(implementations) != 1:
-        raise LookupError("Expected one PostgreSQL BaseProjectDB adapter")
-    implementation = implementations[0]
-    try:
-        inspect.signature(implementation).bind(dsn)
-    except TypeError:
-        return implementation(dsn=dsn)
-    return implementation(dsn)
+    db_url = urlsplit(dsn)
+    if db_url.scheme not in {"postgresql", "postgres"} or not db_url.hostname:
+        raise ValueError("The default storage adapter requires a PostgreSQL URL")
+    db_config = importlib.import_module("memos.configs.project_db").PostgresProjectDBConfig
+    db_class = importlib.import_module("memos.project_dbs.postgres").PostgresProjectDB
+    return db_class(
+        db_config(
+            host=db_url.hostname,
+            port=db_url.port or 5432,
+            user=unquote(db_url.username or ""),
+            password=unquote(db_url.password or ""),
+            db_name=unquote(db_url.path.lstrip("/")),
+            schema_name="project_memory",
+            auto_init=False,
+        )
+    )
 
 
 def rows(conn: Any, sql: str, params: tuple[Any, ...] = ()) -> list[tuple[Any, ...]]:
