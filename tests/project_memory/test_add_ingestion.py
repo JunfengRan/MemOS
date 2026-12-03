@@ -33,7 +33,7 @@ def test_tool_output_escapes_nul_without_changing_source_identity(text_blocks):
     assert first["content"] == expected
     assert first["message_id"] == "result"
     assert first["tool_call_id"] == "call"
-    assert first["tool_calls"] == [call]
+    assert first["tool_calls"] is None
     assert _normalize(messages)[0][-1]["content_sha256"] == first["content_sha256"]
     assert messages[-1]["content"] == ([{"type": "text", "text": raw}] if text_blocks else raw)
 
@@ -185,9 +185,9 @@ def test_request_messages_are_ordered_by_chat_time_then_input_position():
         ]
     )  # fmt: skip
     (turn,) = turns
-    # The call-only assistant message folds into the tool result that answers it.
-    assert [m["message_id"] for m in turn] == ["u", "r", "a"]
+    assert [m["message_id"] for m in turn] == ["u", "c", "r", "a"]
     assert turn[1]["tool_calls"] == [call]
+    assert turn[2]["tool_calls"] is None
 
 
 def _parts(*parts, role="user"):
@@ -243,3 +243,20 @@ def test_a_message_of_attachments_only_is_valid_and_hashes_its_references():
     assert message_fingerprint(parsed) == message["content_sha256"]
     text_only = _parts({"type": "text", "text": "hi"})
     assert message_fingerprint({**text_only, "attachments": []}) == text_only["content_sha256"]
+
+
+def test_request_keeps_one_turn_with_multiple_users_and_a_standalone_tool_result():
+    (turn,) = _normalize(
+        [
+            {"role": "user", "message_id": "u1", "content": "Start"},
+            {
+                "role": "tool",
+                "message_id": "result",
+                "tool_call_id": "previous-call",
+                "content": "Result",
+            },
+            {"role": "user", "message_id": "u2", "content": "Follow up"},
+        ]
+    )
+    assert [row["message_id"] for row in turn] == ["u1", "result", "u2"]
+    assert turn[1]["tool_calls"] is None

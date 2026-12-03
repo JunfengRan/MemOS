@@ -8,14 +8,10 @@ import os
 import re
 
 from datetime import datetime, timedelta, timezone
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
 from memos.exceptions import MemOSError
-
-
-if TYPE_CHECKING:
-    from collections.abc import Iterator
 
 
 _INJECTION_TAG = re.compile(
@@ -238,84 +234,19 @@ def _raw_part(value: Any) -> bool:
     return isinstance(value, dict) and "role" not in value and isinstance(value.get("type"), str)
 
 
-def _project_messages(raw_messages: list[Any]) -> Iterator[tuple[int, str, Any]]:
-    """A tool result owns its invocation. Preserve the caller's result ID and input order."""
-    pending = {}
-    matched = set()
-    inputs = {}
-    for pos, msg in enumerate(raw_messages):
-        if not isinstance(msg, dict) or _raw_part(msg):
-            continue
-        if msg.get("role") == "user":
-            pending.clear()
-        elif msg.get("role") == "assistant" and msg.get("tool_calls"):
-            _tool_calls(msg["tool_calls"], pos)
-            for call in msg["tool_calls"]:
-                pending[call["id"]] = (pos, call)
-        elif (
-            msg.get("role") == "tool"
-            and isinstance(cid := msg.get("tool_call_id"), str)
-            and cid in pending
-        ):
-            owner, inputs[pos] = pending.pop(cid)
-            matched.add((owner, cid))
-
-    for position, raw in enumerate(raw_messages):
-        if _raw_part(raw):
-            continue
-        if isinstance(raw, dict) and raw.get("role") == "assistant" and raw.get("tool_calls"):
-            if raw.get("content"):
-                yield position, "", {**raw, "tool_calls": None}
-            for index, call in enumerate(raw["tool_calls"]):
-                if (position, call["id"]) in matched:
-                    continue
-                # Calls without an output still constitute a tool message with empty content.
-                single = len(raw["tool_calls"]) == 1 and not raw.get("content")
-                yield (
-                    position,
-                    f":tool:{index}",
-                    {
-                        **raw,
-                        "role": "tool",
-                        "id": None,
-                        "message_id": (raw.get("message_id") or raw.get("id")) if single else None,
-                        "content": "",
-                        "tool_calls": [call],
-                        "tool_call_id": call["id"],
-                    },
-                )
-            continue
-        elif isinstance(raw, dict) and raw.get("role") == "tool":
-            cid = raw.get("tool_call_id")
-            _reject_nul(cid, "tool_call_id", position)
-            if position in inputs and not raw.get("tool_calls"):
-                raw = {**raw, "tool_calls": [inputs[position]]}
-            if not raw.get("tool_calls"):
-                raise AddRequestError(
-                    "INVALID_PARAM", "tool message requires the invocation name and arguments"
-                )
-            own = _tool_calls(raw["tool_calls"], position)
-            if len(own) != 1 or own[0]["id"] != cid:
-                raise AddRequestError(
-                    "INVALID_PARAM", "tool message must contain its own single invocation"
-                )
-        yield position, "", raw
-
-
 def normalize_turns(raw_messages: Any, task_id: str, now: datetime) -> list[list[dict[str, Any]]]:
-    """The request's messages in chat_time order, grouped around user message boundaries.
+    """Normalize one request into one Turn while retaining the original message boundaries.
 
-    Tool results are paired with their calls on the input order; the messages are then
-    stable-sorted by chat_time, so equal times keep the caller's order and message_seq does
-    not depend on the upload order. The speaker fields of the multi-member design (role_id,
-    role_name, experience_notes) are not read: the caller is the request's user and an Agent
-    writes its notes into content.
+    Sort by chat_time with input order as the tie-breaker. Tool calls stay on the message that
+    supplied them, and each tool reply keeps the caller's tool_call_id.
     """
     if not isinstance(raw_messages, list):
         raise AddRequestError("INVALID_PARAM", "messages must be a list")
     messages: list[dict[str, Any]] = []
     message_ids: set[str] = set()
-    for position, id_suffix, raw in _project_messages(raw_messages):
+    for position, raw in enumerate(raw_messages):
+        if _raw_part(raw):
+            continue
         if not isinstance(raw, dict):
             raise AddRequestError("INVALID_PARAM", "message must be an object")
         role = raw.get("role")
@@ -324,7 +255,7 @@ def normalize_turns(raw_messages: Any, task_id: str, now: datetime) -> list[list
         message_id = (
             raw.get("message_id")
             or raw.get("id")
-            or str(uuid5(NAMESPACE_URL, f"memos:project-add:{task_id}:{position}{id_suffix}"))
+            or str(uuid5(NAMESPACE_URL, f"memos:project-add:{task_id}:{position}"))
         )
         if not isinstance(message_id, str) or not message_id.strip() or message_id in message_ids:
             raise AddRequestError(
@@ -357,25 +288,9 @@ def normalize_turns(raw_messages: Any, task_id: str, now: datetime) -> list[list
             # in this body, and retain the source fingerprint for replay and conflict checks.
             message["content"] = message["content"].replace("\\", r"\\").replace("\x00", r"\x00")
         messages.append(message)
-    return _group_turns(sorted(messages, key=lambda message: message["chat_time"]))
-
-
-def _group_turns(messages: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
-    """Leading system messages join the first Turn; every later user message starts one."""
-    turns: list[list[dict[str, Any]]] = []
-    leading_system: list[dict[str, Any]] = []
-    for message in messages:
-        if message["role"] == "system" and not turns:
-            leading_system.append(message)
-            continue
-        if not turns:
-            turns.append(leading_system)
-        elif message["role"] == "user":
-            turns.append([])
-        turns[-1].append(message)
-    if not turns:
+    if not any(message["role"] != "system" for message in messages):
         raise AddRequestError("INVALID_PARAM", "messages must include project trajectory content")
-    return turns
+    return [sorted(messages, key=lambda message: message["chat_time"])]
 
 
 def turn_source(turn: list[dict[str, Any]]) -> dict[str, Any]:

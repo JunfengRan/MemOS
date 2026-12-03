@@ -223,10 +223,10 @@ class AddAcceptance:
     def _project(scopes: list[dict[str, Any]], requested: str | None) -> str:
         """The project the Spaces belong to; a request naming another project sees no Space."""
         projects = {scope["project_id"] for scope in scopes}
-        if requested is not None and projects != {requested}:
-            raise AddRequestError("SPACE_NOT_FOUND", "Project memory Space was not found", 404)
         if len(projects) != 1:
             raise AddRequestError("INVALID_PARAM", "space_ids must belong to one project")
+        if requested is not None and projects != {requested}:
+            raise AddRequestError("SPACE_NOT_FOUND", "Project memory Space was not found", 404)
         return projects.pop()
 
     @staticmethod
@@ -236,7 +236,7 @@ class AddAcceptance:
         """Messages of this request already stored, checked against their content: a Turn is
         stored whole, with its messages in consecutive seqs, or not at all."""
         cursor.execute(
-            """SELECT message_id, message_seq, content_sha256 FROM messages
+            """SELECT message_id, message_seq, task_id, content_sha256 FROM messages
                WHERE project_id = %s AND conversation_key = %s AND message_id = ANY(%s::text[])""",
             (
                 ctx.project_id,
@@ -256,6 +256,10 @@ class AddAcceptance:
                     )
             if not found:
                 continue
+            if len({stored[message["message_id"]]["task_id"] for message in found}) > 1:
+                raise AddRequestError(
+                    "TASK_REPLAY_CONFLICT", "replay spans multiple accepted requests", 409
+                )
             seqs = [stored.get(message["message_id"], {}).get("message_seq") for message in turn]
             first = seqs[0]
             if first is None or seqs != list(range(first, first + len(turn))):
@@ -445,7 +449,7 @@ class AddAcceptance:
                 count, size = 0, 0
             else:
                 self._extend(cursor, ctx, episode, turn)
-            count += 1
+            count += sum(message["role"] == "user" for message in turn.messages)
             size += turn.chars
             self._turn_event(cursor, ctx, episode["id"], turn)
             reason = self.settings.after_turn(

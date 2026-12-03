@@ -186,18 +186,12 @@ def task_at(task_ranges: dict[str, list[int]], seq: int) -> str | None:
 
 
 def turn_starts(messages: list[dict[str, Any]]) -> list[int]:
-    """Indexes where a Turn starts: a user message (or the first message) begins a Turn and the
-    following non-user messages belong to it; system messages never start one."""
-    starts: list[int] = []
-    has_content = False
-    for index, message in enumerate(messages):
-        if not starts:
-            starts.append(index)
-        elif message["role"] == "user" and has_content:
-            starts.append(index)
-            has_content = False
-        has_content = has_content or message["role"] != "system"
-    return starts
+    """Start a new Turn when the next message comes from a different accepted request."""
+    return [
+        index
+        for index, message in enumerate(messages)
+        if index == 0 or message["task_id"] != messages[index - 1]["task_id"]
+    ]
 
 
 def annotate_messages(episode: dict[str, Any], messages: list[dict[str, Any]]) -> list[dict]:

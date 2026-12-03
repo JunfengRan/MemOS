@@ -220,9 +220,9 @@ def test_preserves_assistant_tool_link_and_full_original_output(add_store):
     episode = add_store.load_episode(accept.accept(request).closed_episode_ids[0])
     _, call, output = episode["messages"]
     assert call["content"] == "调用工具"
-    assert not call["tool_calls"]
     assert output["message_id"] == "output-message"
-    assert output["tool_calls"] == [
+    assert output["tool_calls"] is None
+    assert call["tool_calls"] == [
         {
             "id": output["tool_call_id"],
             "type": "function",
@@ -260,7 +260,7 @@ def test_accepts_nul_in_tool_output_and_detects_changed_source(add_store):
 
     with add_store.transaction(readonly=True) as cursor:
         cursor.execute("SELECT COUNT(*) AS count FROM messages")
-        assert cursor.fetchone()["count"] == 2
+        assert cursor.fetchone()["count"] == 3
 
 
 def test_keeps_system_source_without_turn_or_anchor_authority(add_store):
@@ -305,7 +305,7 @@ def test_project_comes_from_the_spaces(add_store):
 
     with pytest.raises(AddRequestError) as error:
         accept.accept(_request("task-a", "message-a", spaces=["space-a", "space-x"]))
-    assert error.value.reason == "SPACE_NOT_FOUND"
+    assert (error.value.status_code, error.value.reason) == (422, "INVALID_PARAM")
     with pytest.raises(AddRequestError) as error:
         accept.accept(_request("task-a", "message-a", spaces=["space-x"]))
     assert error.value.reason == "SPACE_NOT_FOUND"
