@@ -10,8 +10,10 @@ import time
 import uuid
 import xml.etree.ElementTree as ET
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.request import urlopen
 
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +27,7 @@ JUDGE_IMAGE = "memos-promem-add-judge"
 GRAPH_IMAGE = "neo4j:5.26.6"
 VECTOR_IMAGE = "qdrant/qdrant:v1.15.3"
 PROVIDER_IMAGE = "public.ecr.aws/docker/library/python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+TOKENIZER_REVISION = "607a30d783dfa663caf39e06633721c8d4cfcd7e"
 DB_PASSWORD = "addlab-local-only"
 DSN = f"postgresql://addlab:{DB_PASSWORD}@postgres:5432/addlab"
 GRAPH_PASSWORD = "addlab-graph-local"
@@ -368,6 +371,30 @@ class DockerLab:
         self.call("network", "rm", self.network)
 
 
+def prepare_tokenizer(context: Path) -> None:
+    hub = context / "lab-tokenizer-cache/hub"
+    base = hub / "models--gpt2"
+    snapshot = base / "snapshots" / TOKENIZER_REVISION
+    snapshot.mkdir(parents=True, exist_ok=True)
+    (base / "refs").mkdir(exist_ok=True)
+    (base / "refs/main").write_text(TOKENIZER_REVISION)
+    url = f"https://huggingface.co/openai-community/gpt2/resolve/{TOKENIZER_REVISION}"
+
+    def fetch(filename: str) -> None:
+        with urlopen(f"{url}/{filename}", timeout=30) as response:
+            (snapshot / filename).write_bytes(response.read())
+
+    files = ("config.json", "merges.txt", "tokenizer.json", "tokenizer_config.json", "vocab.json")
+    try:
+        with ThreadPoolExecutor() as executor:
+            list(executor.map(fetch, files))
+    except OSError as error:
+        raise LabError("Could not obtain the pinned tokenizer files") from error
+    alias = hub / "models--openai-community--gpt2"
+    if not alias.is_symlink():
+        alias.symlink_to(base.name, target_is_directory=True)
+
+
 def build_images(docker: list[str], revision: str, output: Path) -> str:
     image = f"memos-promem-add-{revision[:8]}"
     with tempfile.TemporaryDirectory(prefix="memos-add-build-") as directory:
@@ -380,6 +407,7 @@ def build_images(docker: list[str], revision: str, output: Path) -> str:
             )
             if archive.wait() or extract.returncode:
                 raise LabError("Could not archive candidate build inputs")
+        prepare_tokenizer(Path(directory))
         for kind, name, source in (
             ("candidate", image, directory),
             ("postgres", PG_IMAGE, str(HERE)),

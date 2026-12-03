@@ -11,3 +11,8 @@ RUN --mount=type=cache,target=/root/.cache/uv uv pip install --system -r require
 COPY pyproject.toml README.md LICENSE ./
 COPY src/ ./src/
 RUN --mount=type=cache,target=/root/.cache/uv uv pip install --system --no-deps .
+
+# The normal API starts its personal-memory chunker alongside project memory.
+ENV HF_HOME=/opt/add-lab-tokenizers
+COPY lab-tokenizer-cache/ /opt/add-lab-tokenizers/
+RUN chmod -R a+rX /opt/add-lab-tokenizers
