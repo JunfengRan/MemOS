@@ -262,10 +262,9 @@ def _new_rows(
     stamp: datetime,
     *,
     keep_ids: bool = False,
-    conflicts: bool = True,
 ) -> list[tuple]:
     """Rows for new ACTIVE entries plus their decision child rows. `keep_ids` inserts an entry
-    under the id it carries (entry lanes); `conflicts=False` writes no CONFLICT child rows."""
+    under the id it carries (entry lanes)."""
     rows, children = [], []
     for entry in entries:
         entry_id = (entry.id if keep_ids else None) or new_entry_id(entry.entry_type)
@@ -276,8 +275,7 @@ def _new_rows(
         )  # fmt: skip
         if entry.entry_type == "decision":
             cards = [(EntryStatus.ARCHIVED, c) for c in entry.history]
-            if conflicts:
-                cards += [(EntryStatus.CONFLICT, c) for c in entry.conflicts]
+            cards += [(EntryStatus.CONFLICT, c) for c in entry.conflicts]
             for status, card in cards:
                 if card.id is not None:
                     raise EntryNotFoundError(f"Child row not found for a new decision: {card.id}")
@@ -307,12 +305,8 @@ def _replace_children(
     decision: AnyEntry,
     stamp: datetime,
     schema: str,
-    *,
-    conflicts: bool = True,
 ) -> None:
-    """history: append-only (items with an id must exist and stay untouched);
-    conflicts: replace wholesale, items with an existing id keep it. `conflicts=False` leaves
-    the stored CONFLICT rows as they are (entry lanes never write them)."""
+    """Append history and replace conflicts, preserving IDs of existing child rows."""
     cur.execute(
         f"SELECT id, status FROM {schema}.project_entries WHERE parent_decision_id = %s",
         (decision.id,),
@@ -326,9 +320,6 @@ def _replace_children(
             )
         elif existing.get(card.id) != EntryStatus.ARCHIVED:
             raise EntryNotFoundError(f"History row not found in decision {decision.id}: {card.id}")
-    if not conflicts:
-        _insert_rows(cur, new_rows, schema)
-        return
     kept = [c for c in decision.conflicts if c.id is not None]
     for card in kept:
         if existing.get(card.id) != EntryStatus.CONFLICT:
@@ -361,8 +352,6 @@ def _overwrite_entry(
     entry: AnyEntry,
     stamp: datetime,
     schema: str,
-    *,
-    conflicts: bool = True,
 ) -> None:
     """Replace an entry whole (a missing embedding clears the vector); the type cannot
     change. Experiences may be retired or re-activated through status."""
@@ -379,7 +368,7 @@ def _overwrite_entry(
     if cur.rowcount == 0:
         raise EntryNotFoundError(f"{entry_type} entry not found in topic {topic_id}: {entry.id}")
     if entry_type == "decision":
-        _replace_children(cur, space_id, topic_id, entry, stamp, schema, conflicts=conflicts)
+        _replace_children(cur, space_id, topic_id, entry, stamp, schema)
 
 
 # ---------- entry lanes ----------
@@ -396,8 +385,8 @@ def _apply_lane(
     that id (stable ids make a retried commit name the same row; no id: a new one). A stored
     timeline entry is left as it is (timeline only appends). A stored experience or decision is
     replaced only while its row version still equals `entry.version` (the version read with
-    it); otherwise VersionConflictError. Decisions append history rows; CONFLICT rows are never
-    written."""
+    it); otherwise VersionConflictError. Decisions append history rows and replace conflicts
+    with the same version fence as the current conclusion."""
     ids = [entry.id for _, entry in upserts if entry.id]
     stored: dict[str, tuple[str, int]] = {}
     if ids:
@@ -411,7 +400,7 @@ def _apply_lane(
     for topic_id, entry in upserts:
         held = stored.get(entry.id) if entry.id else None
         if held is None:
-            rows += _new_rows(space_id, topic_id, [entry], stamp, keep_ids=True, conflicts=False)
+            rows += _new_rows(space_id, topic_id, [entry], stamp, keep_ids=True)
             continue
         if held[0] != topic_id:
             raise EntryNotFoundError(f"{lane} entry {entry.id} is not in topic {topic_id}")
@@ -421,7 +410,7 @@ def _apply_lane(
             raise VersionConflictError(
                 f"{lane} entry {entry.id} changed since version {entry.version}"
             )
-        _overwrite_entry(cur, space_id, topic_id, entry, stamp, schema, conflicts=False)
+        _overwrite_entry(cur, space_id, topic_id, entry, stamp, schema)
     _insert_rows(cur, rows, schema, skip_existing=lane == "timeline")
     for topic_id, entry_ids in deletes:  # ACTIVE rows of this type only; child rows cascade
         cur.execute(
@@ -492,9 +481,7 @@ def _create_topic(
             stamp,
         ),
     )
-    rows = _new_rows(
-        space_id, topic_id, item.entries, stamp, keep_ids=keep_ids, conflicts=not keep_ids
-    )
+    rows = _new_rows(space_id, topic_id, item.entries, stamp, keep_ids=keep_ids)
     _insert_rows(cur, rows, schema)
     return topic_id
 
