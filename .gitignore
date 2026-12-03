@@ -247,3 +247,6 @@ openspecs/
 # Local tool versions and root-level Node dependencies / test caches.
 /mise.toml
 /node_modules/
+
+# Local project-memory Add verification artifacts
+/.lab-results/
