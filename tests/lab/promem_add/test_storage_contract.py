@@ -14,6 +14,7 @@ from storage_fixtures import (
     expect_sqlstate,
     require_dsn,
     rows,
+    seed_chunks,
     seed_episode,
     seed_job,
     seed_message,
@@ -289,14 +290,7 @@ def test_turn_foreign_key_cascades_raw_message_delete(connection: Any, scope: Sc
 def test_chunks_can_span_messages_but_must_have_valid_ranges(connection: Any, scope: Scope) -> None:
     seed_message(connection, scope, "message_1", 1)
     seed_message(connection, scope, "message_2", 2)
-    execute(
-        connection,
-        """INSERT INTO project_memory.message_chunks
-           (id, project_id, conversation_key, chunk_seq, chunk_kind,
-            message_seq_start, message_seq_end, source_refs, content, token_count)
-           VALUES (%s, %s, %s, 1, 'dialog', 1, 2, '[]', 'Fixture', 1)""",
-        (f"chunk_{scope.project}", scope.project, scope.conversation),
-    )
+    seed_chunks(connection, scope, [(1, 2)])
     for change in ("message_seq_end = 0", "source_refs = '{}'::jsonb", "embed_status = 'invalid'"):
         with expect_sqlstate(connection, "23514"):
             execute(
@@ -542,3 +536,90 @@ def test_split_splices_the_chain_and_moves_new_episode_to_extract(
         (new_id, 2, 3, first, first, 2, [queue_scope.task]),
         (next_episode, 4, 4, new_id, new_id, 1, [queue_scope.task]),
     ]
+
+
+@LAB_ENABLED
+def test_turn_upsert_requires_complete_membership_and_can_clear_embedding(
+    connection: Any, store: Any, queue_scope: Scope
+) -> None:
+    from memos.project_dbs.item import Turn
+
+    for seq in range(1, 4):
+        seed_message(connection, queue_scope, f"message_{seq}", seq)
+    connection.commit()
+    turn = Turn(
+        project_id=queue_scope.project,
+        conversation_key=queue_scope.conversation,
+        turn_id="message_1",
+        message_ids=["message_1", "message_2"],
+        content="Synthetic original turn",
+        embedding=[0.5] * 1024,
+    )
+    with store.transaction(snapshot=False) as tx:
+        store.upsert_turns(tx, [turn])
+        store.upsert_turns(
+            tx, [turn.model_copy(update={"message_ids": ["message_1"], "content": "incomplete"})]
+        )
+    query = """SELECT message_ids, content, vector_dims(embedding) FROM project_memory.turns
+               WHERE project_id = %s AND conversation_key = %s AND turn_id = 'message_1'"""
+    params = (queue_scope.project, queue_scope.conversation)
+    assert rows(connection, query, params) == [
+        (["message_1", "message_2"], "Synthetic original turn", 1024)
+    ]
+    extended = turn.model_copy(
+        update={
+            "message_ids": ["message_1", "message_2", "message_3"],
+            "content": "Synthetic extended turn",
+            "embedding": None,
+        }
+    )
+    with store.transaction(snapshot=False) as tx:
+        store.upsert_turns(tx, [extended])
+    assert rows(connection, query, params) == [
+        (["message_1", "message_2", "message_3"], "Synthetic extended turn", None)
+    ]
+
+
+@LAB_ENABLED
+def test_delete_messages_and_covering_chunks_share_transaction(
+    connection: Any, store: Any, queue_scope: Scope
+) -> None:
+    for seq in range(1, 4):
+        seed_message(connection, queue_scope, f"message_{seq}", seq)
+    seed_chunks(connection, queue_scope, [(1, 2), (3, 3)])
+    connection.commit()
+    message_query = """SELECT message_seq FROM project_memory.messages WHERE project_id = %s
+                       ORDER BY message_seq"""
+    chunk_query = """SELECT chunk_seq FROM project_memory.message_chunks WHERE project_id = %s
+                     ORDER BY chunk_seq"""
+    params = (queue_scope.project,)
+
+    class RollbackProbeError(Exception):
+        """Force rollback after the store executes both dependent deletes."""
+
+    try:
+        with pytest.raises(RollbackProbeError), store.transaction(snapshot=False) as tx:
+            assert (
+                store.delete_messages(
+                    tx, queue_scope.project, queue_scope.conversation, ["message_2"]
+                )
+                == 1
+            )
+            raise RollbackProbeError
+        assert rows(connection, message_query, params) == [(1,), (2,), (3,)]
+        assert rows(connection, chunk_query, params) == [(1,), (2,)]
+        with store.transaction(snapshot=False) as tx:
+            assert (
+                store.delete_messages(
+                    tx, queue_scope.project, queue_scope.conversation, ["message_2"]
+                )
+                == 1
+            )
+        assert rows(connection, message_query, params) == [(1,), (3,)]
+        assert rows(connection, chunk_query, params) == [(2,)]
+    finally:
+        connection.rollback()
+        execute(
+            connection, "DELETE FROM project_memory.message_chunks WHERE project_id = %s", params
+        )
+        connection.commit()

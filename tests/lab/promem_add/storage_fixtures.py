@@ -243,3 +243,15 @@ def fixture_queue_scope(connection: Any, scope: Scope) -> Iterator[Scope]:
             (scope.project,),
         )
         connection.commit()
+
+
+def seed_chunks(conn: Any, scope: Scope, spans: list[tuple[int, int]]) -> None:
+    for seq, (start, end) in enumerate(spans, start=1):
+        execute(
+            conn,
+            """INSERT INTO project_memory.message_chunks
+               (id, project_id, conversation_key, chunk_seq, chunk_kind,
+                message_seq_start, message_seq_end, source_refs, content, token_count)
+               VALUES (%s, %s, %s, %s, 'dialog', %s, %s, '[]', 'Fixture', 1)""",
+            (f"chunk_{scope.project}_{seq}", scope.project, scope.conversation, seq, start, end),
+        )
