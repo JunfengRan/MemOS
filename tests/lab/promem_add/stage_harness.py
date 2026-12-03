@@ -202,6 +202,36 @@ class LiveStage(StageDatabase):
         assert body["code"] == 200, body
         assert isinstance(body["data"], list)
 
+    def add_media(self, text: str, path: str, *, task: str, session: str) -> httpx.Response:
+        # The candidate resolves the fixture hostname inside its isolated service network.
+        origin = os.environ.get("PROMEM_ADD_LAB_MEDIA_URL", "http://provider:8080").rstrip("/")
+        return self.add(
+            [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": text},
+                        {
+                            "type": "file",
+                            "file": {"filename": path, "file_data": f"{origin}/{path}"},
+                        },
+                    ],
+                }
+            ],
+            task=task,
+            session=session,
+        )
+
+    def task_status(self, task: str) -> dict[str, Any]:
+        response = self.client.get(
+            "/product/scheduler/status", params={"task_id": task, "user_id": self.user}
+        )
+        assert response.status_code == 200, response.text[:1000]
+        body = response.json()
+        assert body["code"] == 200, body
+        [match] = [row for row in body["data"] if row["task_id"] == task]
+        return match
+
     def messages(self, session: str) -> list[dict[str, Any]]:
         return self.query(
             """SELECT message_id, message_seq, role, agent_id, content, chat_time
@@ -225,6 +255,13 @@ class LiveStage(StageDatabase):
             """SELECT chunk_kind, content, message_seq_start, message_seq_end, source_refs,
                       token_count FROM project_memory.message_chunks
                WHERE project_id=%s AND conversation_key=%s ORDER BY chunk_seq""",
+            (self.project, session),
+        )
+
+    def attachment_rows(self, session: str) -> list[dict[str, Any]]:
+        return self.query(
+            """SELECT message_id, content, attachments FROM project_memory.messages
+               WHERE project_id=%s AND conversation_key=%s ORDER BY message_seq""",
             (self.project, session),
         )
 
@@ -337,3 +374,25 @@ def poll_row(
         sleep(0.1)
         rows = lab.jobs(task)
     return rows[0]
+
+
+def poll_attachment(
+    lab: LiveStage, session: str, status: str, *, wait_for_chunks: bool = False
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    deadline = monotonic() + 35
+    while monotonic() < deadline:
+        rows = lab.attachment_rows(session)
+        if len(rows) == 1 and len(rows[0]["attachments"]) == 1:
+            [attachment] = rows[0]["attachments"]
+            if attachment["status"] == status and (
+                not wait_for_chunks
+                or any(chunk["chunk_kind"] == "attachment" for chunk in lab.chunks(session))
+            ):
+                return rows[0], attachment
+            if attachment["status"] in {"failed", "unsupported"}:
+                pytest.fail(f"expected attachment {status}, observed {attachment!r}", pytrace=False)
+        sleep(0.1)
+    pytest.fail(
+        f"attachment did not reach {status} or write its chunks: {lab.attachment_rows(session)!r}",
+        pytrace=False,
+    )
