@@ -16,7 +16,7 @@ add_store = test_add_store.add_store
 def _jobs(store):
     with store.transaction(readonly=True) as cursor:
         cursor.execute(
-            """SELECT j.episode_id, j.stage, j.domain_ids, j.previous_episode_id,
+            """SELECT j.episode_id, j.stage, j.previous_episode_id,
                       j.close_due_time, e.previous_episode_id AS episode_previous
                FROM add_jobs j JOIN episodes e ON e.id = j.episode_id
                ORDER BY e.message_seq_start, j.space_id"""
@@ -108,7 +108,7 @@ def test_acceptance_writes_the_queue_layout_without_a_model(add_store, project_d
     first.domains = ["not-registered"]  # ignored
     assert accept.accept(first).closed_episode_ids == []
     (job,) = _jobs(add_store)
-    assert (job["stage"], job["domain_ids"], job["previous_episode_id"]) == (0, [], None)
+    assert (job["stage"], job["previous_episode_id"]) == (0, None)
     assert job["close_due_time"] is not None
     (closed,) = accept.accept(_request("t2", "m2", spaces=["bare"])).closed_episode_ids
     (job,) = _jobs(add_store)

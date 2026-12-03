@@ -65,6 +65,7 @@ from memos.project_dbs.item import (
 from memos.project_dbs.postgres_migration import (
     is_legacy_layout,
     migrate_legacy_layout,
+    upgrade_add_jobs,
     upgrade_spec_layout,
 )
 from memos.project_dbs.postgres_rows import (
@@ -162,6 +163,7 @@ def install_schema(cursor: Any, ddl: str, schema: str = SCHEMA) -> str:
             return "created"
         if is_legacy_layout(cur, schema):
             migrate_legacy_layout(cur, ddl, schema)
+            upgrade_add_jobs(cur, schema)
             return "migrated"
         upgraded = upgrade_spec_layout(cur, ddl, schema)
         # Indexes added after the first install; the DDL is IF NOT EXISTS throughout.
@@ -177,6 +179,7 @@ def install_schema(cursor: Any, ddl: str, schema: str = SCHEMA) -> str:
                 missing.append(added)
         if missing:
             cur.execute(ddl)
+        upgraded = upgrade_add_jobs(cur, schema) or upgraded
         if upgraded or missing:
             # Superseded by the conversation-time indexes above.
             cur.execute(
@@ -798,7 +801,7 @@ class PostgresProjectDB(BaseProjectDB):
                 (space_id,),
             )
             cur.execute(f"DELETE FROM {self.schema}.topics WHERE space_id = %s", (space_id,))
-            # add_jobs and add_episode_events cascade with the Episodes; messages and Turns
+            # add_jobs, including its events, cascades with the Episodes; messages and Turns
             # belong to the project and may be shared with other spaces, so they stay.
             # TODO(add-migration): lock order as in delete_space (add_jobs before Episodes).
             cur.execute(f"DELETE FROM {self.schema}.episodes WHERE space_id = %s", (space_id,))
@@ -1626,6 +1629,8 @@ class PostgresProjectDB(BaseProjectDB):
         if stage != AddStage.EXTRACT:
             gate = f"""LEFT JOIN {self.schema}.add_jobs p ON p.episode_id = j.previous_episode_id
                 WHERE (p.episode_id IS NULL OR p.stage > {int(stage)}) AND"""
+        token = uuid.uuid4().hex  # an expired holder can never match a later claim
+        label = stage.name.lower()
         with self._tx() as cur:
             cur.execute(
                 f"""WITH claimable AS (
@@ -1635,11 +1640,15 @@ class PostgresProjectDB(BaseProjectDB):
                         ORDER BY j.accept_time, j.episode_id
                         LIMIT 1 FOR UPDATE OF j SKIP LOCKED)
                     UPDATE {self.schema}.add_jobs j
-                    SET lease_token = %s, lease_until = now() + %s, update_time = now()
+                    SET lease_token = %(token)s, lease_until = now() + %(lease)s, update_time = now(),
+                        stage_events = j.stage_events || jsonb_build_object(
+                            'event', 'claimed', 'at', clock_timestamp(),
+                            'stage', %(label)s::text, 'attempt', j.attempt,
+                            'detail', jsonb_build_object('label', %(label)s::text,
+                                                         'token', %(token)s::text))
                     FROM claimable WHERE j.episode_id = claimable.episode_id
                     RETURNING {", ".join(f"j.{name}" for name in _JOB_FIELDS)}""",
-                # A fresh token per claim: an expired holder can never match a later claim.
-                (uuid.uuid4().hex, lease),
+                {"token": token, "lease": lease, "label": label},
             )
             row = cur.fetchone()
         return self._job(row) if row else None
@@ -1783,7 +1792,7 @@ class PostgresProjectDB(BaseProjectDB):
                     cur,
                     f"""INSERT INTO {self.schema}.add_jobs (stage, user_id, task_ids, outcome,
                                 drafts, organize_result, topic_ids, episode_id, project_id, space_id,
-                                conversation_key, previous_episode_id, domain_ids, accept_time)
+                                conversation_key, previous_episode_id, accept_time, stage_events)
                             VALUES %s""",
                     [
                         (
@@ -1794,8 +1803,8 @@ class PostgresProjectDB(BaseProjectDB):
                             j.space_id,
                             j.conversation_key,
                             j.previous_episode_id,
-                            list(j.domain_ids),
                             j.accept_time,
+                            _json([event.model_dump(mode="json") for event in j.stage_events]),
                         )
                         for *values, j in rows
                     ],  # fmt: skip

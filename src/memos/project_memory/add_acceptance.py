@@ -525,12 +525,11 @@ class AddAcceptance:
             },
         }
         close_due = self._close_due(ctx, ctx.now)
-        # Domains play no part in Add: domain_ids stays empty.
         cursor.execute(
             f"""INSERT INTO add_jobs (episode_id, project_id, space_id, conversation_key,
-                                      previous_episode_id, user_id, task_ids, domain_ids, stage,
+                                      previous_episode_id, user_id, task_ids, stage,
                                       accept_time, close_due_time, organize_result, update_time)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, '{{}}', {OPEN}, %s, %s, %s, %s)""",
+                VALUES (%s, %s, %s, %s, %s, %s, %s, {OPEN}, %s, %s, %s, %s)""",
             (
                 episode_id,
                 ctx.project_id,
