@@ -7,7 +7,13 @@ from uuid import uuid4
 
 import pytest
 
-from stage_harness import connect_live_stage, connect_stage_db, get_worker, poll_row
+from stage_harness import (
+    connect_live_stage,
+    connect_stage_db,
+    get_worker,
+    poll_attachment,
+    poll_row,
+)
 from stage_writer import EntryWriter
 
 
@@ -281,6 +287,104 @@ def test_s2_skips_a_greeting_without_persisting_drafts_or_topics(live_stage):
     assert job["topic_ids"] == []
     assert job["topic_id"] is None
     assert job["episode_summary"] is None
+
+
+def test_status_distinguishes_open_messages_from_a_completed_extract(live_stage):
+    """Review 16 and the status wire examples in 项目记忆MemOS接口文档(评审版)."""
+    lab = live_stage
+    open_task = f"lab-task-{uuid4().hex}"
+    closed_task = f"lab-task-{uuid4().hex}"
+    greeting = [{"role": "user", "content": "你好"}]
+    lab.require_accepted(lab.add(greeting, task=open_task, session=f"lab-session-{uuid4().hex}"))
+    lab.require_accepted(lab.add(greeting, task=closed_task))
+    poll_row(lab, closed_task, lambda row: row["stage"] == 5)
+
+    open_status = lab.task_status(open_task)
+    closed_status = lab.task_status(closed_task)
+
+    assert open_status["status"] == closed_status["status"] == "completed"
+    assert open_status["memory_views"]["project"]["open_episode_messages"] == 1
+    assert closed_status["memory_views"]["project"]["open_episode_messages"] == 0
+    assert closed_status["memory_views"]["project"]["memory_ids"] == []
+
+
+def test_s0_parses_file_into_attachment_chunks_without_replacing_original_text(live_stage):
+    """Review 04/05, use the lab provider's tiny deterministic plain-text file."""
+    lab = live_stage
+    session = f"lab-session-{uuid4().hex}"
+    task = f"lab-task-{uuid4().hex}"
+    original = "请保留独立的正文。"
+    lab.require_accepted(lab.add_media(original, "attachment.txt", task=task, session=session))
+
+    row, attachment = poll_attachment(lab, session, "done", wait_for_chunks=True)
+
+    assert row["content"] == original
+    assert attachment["part_index"] == 1
+    parsed = attachment["text"]
+    assert isinstance(parsed, str) and parsed.strip()
+    chunks = [chunk for chunk in lab.chunks(session) if chunk["chunk_kind"] == "attachment"]
+    assert chunks
+    for chunk in chunks:
+        assert chunk["message_seq_start"] == chunk["message_seq_end"] == 1
+        quoted = []
+        for ref in chunk["source_refs"]:
+            assert ref["message_id"] == row["message_id"]
+            assert ref["source_path"] == "/attachments/0/text"
+            assert 0 <= ref["start"] < ref["end"] <= len(parsed)
+            quoted.append(parsed[ref["start"] : ref["end"]])
+        assert chunk["content"] == "".join(quoted)
+
+
+def test_s0_failed_attachment_stops_at_three_attempts_and_leaves_original_text(live_stage):
+    """Review 05, the provider has no route for a fresh missing file name."""
+    lab = live_stage
+    original = "文件不可用时保留这段原话。"
+    session = f"lab-session-{uuid4().hex}"
+    task = f"lab-task-{uuid4().hex}"
+    lab.require_accepted(
+        lab.add_media(original, f"missing-{uuid4().hex}.txt", task=task, session=session)
+    )
+
+    row, attachment = poll_attachment(lab, session, "failed")
+
+    assert row["content"] == original
+    assert attachment["attempt"] == 3
+    assert attachment["error"]
+    assert not attachment.get("text")
+    assert not any(chunk["chunk_kind"] == "attachment" for chunk in lab.chunks(session))
+
+
+@pytest.mark.parametrize(
+    ("block", "expected_statuses"),
+    [
+        ({"type": "lab_unknown_content", "value": "must not enter raw text"}, []),
+        (
+            {"type": "input_audio", "input_audio": {"data": "AA==", "format": "wav"}},
+            ["unsupported"],
+        ),
+    ],
+)
+def test_s0_ignores_unknown_blocks_and_marks_audio_unsupported(
+    live_stage, block, expected_statuses
+):
+    """Review 02, preserve supported content in a mixed media message."""
+    lab = live_stage
+    session = f"lab-session-{uuid4().hex}"
+    task = f"lab-task-{uuid4().hex}"
+    original = "只保存支持的正文。"
+    lab.require_accepted(
+        lab.add(
+            [{"role": "user", "content": [{"type": "text", "text": original}, block]}],
+            task=task,
+            session=session,
+        )
+    )
+
+    [row] = lab.attachment_rows(session)
+
+    assert row["content"] == original
+    assert [item["status"] for item in row["attachments"]] == expected_statuses
+    assert not any(chunk["chunk_kind"] == "attachment" for chunk in lab.chunks(session))
 
 
 def test_s3_keeps_a_valid_unmatched_draft_staged_without_publishing_an_entry(live_stage):
