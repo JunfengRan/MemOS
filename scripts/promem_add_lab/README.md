@@ -34,7 +34,7 @@ queue tests so its workers cannot claim their fixtures.
 
 | Contract | Public checks |
 | --- | --- |
-| Add review, acceptance and stages 1–2 | Raw write and per-space episode receipt, Unicode source coordinates, sanitization, turn construction, greeting skip |
+| Add review, acceptance and stages 1–2 | Raw write and per-space episode receipt, Unicode source coordinates, sanitization, attachment outcomes, turn construction, greeting skip, provider outage retry |
 | Add review, stages 3–4 | Unmatched draft staging, persisted decision provenance, timeline retry and topic metadata, version-conflict rollback |
 | Confirmed storage interface and PostgreSQL queue design | Worker transaction order, failure accounting, claim gates, lease recovery, close and split, ordering, turn upsert, raw/chunk deletion |
 | Revised table design | Semantic catalog, generated search and indexes, scoped keys, interval and cross-space constraints, cascades, decision child rows |
@@ -60,3 +60,7 @@ image. Private requests, full responses, and JUnit go to that directory's
 `results/<run-id>/`. Only its filtered `feedback.json` is suitable for automated
 repair-agent feedback. The candidate image is built from the selected Git tree
 and runs without access to the case or result mounts.
+
+Run repair agents in a separate sandbox with access to the public checkout and
+the filtered feedback. A shell running as the controller account can read its
+private case files.

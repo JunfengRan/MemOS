@@ -55,6 +55,8 @@ def read_junit(path: Path) -> dict[str, int] | None:
         key: sum(int(suite.get(key, "0")) for suite in suites)
         for key in ("tests", "failures", "errors", "skipped")
     }
+    if counts["tests"] == 0:
+        return None
     return {
         "passed": counts["tests"] - counts["failures"] - counts["errors"] - counts["skipped"],
         "failed": counts["failures"],
@@ -96,7 +98,6 @@ def candidate_env() -> dict[str, str]:
         "NEO4J_URI": "bolt://graph:7687",
         "NEO4J_PASSWORD": GRAPH_PASSWORD,
         "MEMSCHEDULER_USE_REDIS_QUEUE": "false",
-        "API_SCHEDULER_ON": "false",
         "ENABLE_CHAT_API": "false",
         "ENABLE_INTERNET": "false",
     }
@@ -186,7 +187,7 @@ class DockerLab:
         graph = self.detached(
             "graph", *flags({"NEO4J_AUTH": f"neo4j/{GRAPH_PASSWORD}"}), GRAPH_IMAGE
         )
-        self.detached(
+        provider = self.detached(
             "provider",
             "--read-only",
             "--cap-drop=ALL",
@@ -197,6 +198,8 @@ class DockerLab:
             "python",
             "/provider.py",
         )
+        provider_health = "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/health', timeout=3).read()"
+        self.wait(provider, "python", "-c", provider_health)
         self.wait(postgres, "pg_isready", "-h", "127.0.0.1", "-U", "addlab", "-d", "addlab")
         probe = "SELECT count(*) FROM pg_available_extensions WHERE name IN ('vector','btree_gist','zhparser')"
         result = self.call("exec", postgres, "psql", "-U", "addlab", "-d", "addlab", "-Atc", probe)
@@ -316,8 +319,10 @@ class DockerLab:
                     self.call("unpause", candidate)
             counts = read_junit(self.output / f"{group}.junit.xml")
             results[group] = {"exit_code": result.returncode, "counts": counts}
-            if counts is None:
-                results[group]["blocked"] = "No test report was produced"
+            if counts is None or result.returncode not in (0, 1):
+                results[group]["blocked"] = (
+                    "Pytest did not finish collecting and executing the suite"
+                )
         return results
 
     def stop(self) -> None:
@@ -432,6 +437,7 @@ def main() -> int:
             if observed.returncode:
                 raise LabError(f"Required image is unavailable: {name}")
             report["images"][name] = observed.stdout.strip()
+        image = report["images"][image]
         for suite in suites:
             artifacts = output / suite if suite == "whitebox" else private / "results" / run_id
             artifacts.mkdir(parents=True)
@@ -440,10 +446,12 @@ def main() -> int:
             try:
                 lab.start(image)
                 status["groups"] = lab.run_tests(suite, image, private)
-            except (LabError, subprocess.TimeoutExpired) as error:
-                status["blocked"] = (
-                    str(error) if isinstance(error, LabError) else "Test deadline exceeded"
-                )
+            except LabError as error:
+                status["blocked"] = str(error)
+            except subprocess.TimeoutExpired:
+                status["blocked"] = "Test deadline exceeded"
+            except (OSError, ValueError, ET.ParseError):
+                status["blocked"] = "Could not read runtime or test metadata"
             finally:
                 lab.stop()
                 report["suites"][suite] = status
