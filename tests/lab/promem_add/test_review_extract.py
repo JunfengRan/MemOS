@@ -454,19 +454,19 @@ def review_db_fixture():
         db.close()
 
 
-def accept_for_extraction(review_db, *requests):
+def accept_for_extraction(review_db, *requests, label="task"):
     db, store = review_db
     for i, body in enumerate(requests):
         AddAcceptance(store, db=db).accept(
             SimpleNamespace(
                 user_id="member",
-                task_id=f"task-{i}",
-                session_id="lab-chat",
+                task_id=f"{label}-{i}",
+                session_id=f"lab-chat-{label}",
                 space_ids=["lab-space"],
                 messages=list(body),
             )
         )
-    [job] = db.get_task_jobs("task-0")
+    [job] = db.get_task_jobs(f"{label}-0")
     with store.transaction() as cur:
         cur.execute(
             "UPDATE add_jobs SET stage=2,close_due_time=NULL WHERE episode_id=%s",
@@ -488,7 +488,7 @@ def stage_state(review_db, eid):
     with store.transaction(readonly=True) as cur:
         cur.execute(
             """SELECT j.stage,j.attempt,j.lease_token,j.lease_until,j.next_retry_time,
-                      j.drafts,j.error,j.organize_result,e.episode_summary,e.embedding::text,
+                      j.drafts,j.topic_ids,j.error,j.organize_result,e.episode_summary,e.embedding::text,
                       e.topic_id
                FROM add_jobs j JOIN episodes e ON e.id=j.episode_id WHERE e.id=%s""",
             (eid,),
@@ -787,3 +787,20 @@ def test_e08_summary_write_failure_rolls_back_job_and_drafts(review_db, monkeypa
     observed = stage_state(review_db, identifier)
     assert (observed["stage"], observed["attempt"]) == (2, 1)
     assert observed["drafts"] == [] and observed["episode_summary"] is None
+
+
+def test_e09_short_episode_fits_one_model_call_with_previous_context():
+    member = message("m", "user", "保留合成报表")
+    output = {"episode_summary": "保留合成报表", "drafts": [draft("m", "保留合成报表")]}
+    hub = Script(output)
+    result = extract_episode(
+        hub,
+        episode(previous={"episode_summary": "前一段先检查导出"}),
+        [member],
+        [message("previous", "user", "前一段先检查导出")],
+    )
+    [call] = hub.calls
+    assert "window" not in call[2]
+    assert [row["id"] for row in call[2]["prior"]] == ["previous"]
+    assert call[2]["previous_summary"] == "前一段先检查导出"
+    assert result["input_truncations"] == [] and result["drafts"][0]["quote"] == member["content"]

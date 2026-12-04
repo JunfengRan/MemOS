@@ -30,7 +30,7 @@ from memos.project_memory.add_algorithm import (
 from memos.project_memory.add_index import ranked_topics
 from memos.project_memory.add_limits import LIMITS, count_units
 from memos.project_memory.add_merge import topic_metadata
-from memos.project_memory.add_queue.steps import ExtractStep, TopicStep
+from memos.project_memory.add_queue.steps import EntryStep, ExtractStep, TopicStep
 from memos.project_memory.add_runtime import EpisodeAddRuntime
 from memos.project_memory.judge import ModelError
 
@@ -576,3 +576,81 @@ def test_e12_metadata_limits_count_only_enabled_entries_and_drafts(decision_coun
     assert "不超过 160 字" in prompt and f"不超过 {room} 字" in prompt
     assert ("目前确认缓存变更" in facts["current_facts"]) is ("decision" in enabled)
     assert ("本轮决定更新缓存" in facts["new_facts"]) is ("decision" in enabled)
+
+
+def seed_timeline_episode(review_db, label):
+    words = f"Quartz cache migration finished {label} check"
+    eid = accept_for_extraction(
+        review_db,
+        [{"role": "user", "message_id": label, "content": words}],
+        label=label,
+    )
+    run_stage(
+        review_db,
+        ExtractStep,
+        AddStage.EXTRACT,
+        Script({"episode_summary": words, "drafts": [draft(label, words, kind="timeline")]}),
+    )
+    return eid
+
+
+def test_e10_unassigned_receipt_keeps_draft_without_publication(review_db):
+    eid = seed_timeline_episode(review_db, "alpha")
+    run_stage(review_db, TopicStep, AddStage.ORGANIZE_TOPICS, Script())
+    staged = stage_state(review_db, eid)
+    assert (staged["stage"], staged["topic_id"], staged["topic_ids"]) == (5, None, [])
+    assert staged["drafts"][0]["source_refs"][0]["message_id"] == "alpha"
+    _, store = review_db
+    with store.transaction(readonly=True) as cur:
+        cur.execute("SELECT count(*) AS count FROM project_entries")
+        assert cur.fetchone()["count"] == 0
+
+
+@pytest.mark.parametrize("checkpoint", ["before-s4", "after-s4"])
+def test_e11_formation_carrier_controls_the_receipts_of_moved_episodes(review_db, checkpoint):
+    old = seed_timeline_episode(review_db, "alpha")
+    run_stage(review_db, TopicStep, AddStage.ORGANIZE_TOPICS, Script())
+    carrier = seed_timeline_episode(review_db, "beta")
+    hub = Script(
+        {
+            "clusters": [
+                formation_cluster(
+                    [old, carrier], name="Quartz cache", deliverable="Quartz cache migration"
+                )
+            ]
+        },
+        {"summary": "Quartz cache migration", "description": "Quartz cache migration"},
+    )
+    run_stage(review_db, TopicStep, AddStage.ORGANIZE_TOPICS, hub, formation_count=2)
+    untouched = stage_state(review_db, old)
+    planned = stage_state(review_db, carrier)
+    assert planned["stage"] == 4 and untouched["stage"] == 5
+    _, store = review_db
+    if checkpoint == "before-s4":
+        assert (untouched["topic_id"], untouched["topic_ids"]) == (None, [])
+        plan = planned["organize_result"].get("topic_plan")
+        assert plan and plan["groups"]
+        with store.transaction(readonly=True) as cur:
+            cur.execute("SELECT count(*) AS count FROM project_entries")
+            assert cur.fetchone()["count"] == 0
+    else:
+        run_stage(review_db, EntryStep, AddStage.ORGANIZE_ENTRIES, Script())
+        moved, committed = stage_state(review_db, old), stage_state(review_db, carrier)
+        assert committed["stage"] == 5
+        assert moved["topic_ids"] == committed["topic_ids"] == [committed["topic_id"]]
+        assert moved["topic_id"] == committed["topic_id"]
+        with store.transaction(readonly=True) as cur:
+            cur.execute("SELECT count(*) AS count FROM project_entries WHERE entry_type='timeline'")
+            assert cur.fetchone()["count"] == 2
+
+
+@pytest.mark.parametrize("size", [20, 21], ids=["maximum", "too-long"])
+def test_e11_new_topic_name_stops_at_twenty_characters(size):
+    requested = "查" * size
+    hub = Script({"clusters": [formation_cluster(["staged"], name=requested)]})
+    result = organize_staged(hub, [episode("staged")], {"id": "lab-space"}, [], now=NOW)
+    if size == 20:
+        assert result["assignments"][0]["topic"]["topic_name"] == requested
+    else:
+        assert not result["assignments"]
+        assert result["formation"]["rejected"][0]["reason"] == "invalid_name"

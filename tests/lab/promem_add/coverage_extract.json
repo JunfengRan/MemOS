@@ -352,6 +352,14 @@
     ]
   },
   {
+    "id": "E09.04",
+    "figure": "09 长 Episode 分窗口与上下文传递",
+    "branch": "未超过预算时只调用一次，保留前段原文和摘要，不发生截断",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e09_short_episode_fits_one_model_call_with_previous_context"
+    ]
+  },
+  {
     "id": "E10.01",
     "figure": "10 召回与匹配 topic",
     "branch": "六路权重、同分顺序、外 Space 排除与普通上限外保留明确候选",
@@ -741,6 +749,46 @@
     "branch": "关闭类型不提供摘要事实且不增加描述预算",
     "nodeids": [
       "tests/lab/promem_add/test_review_topics.py::test_e12_metadata_limits_count_only_enabled_entries_and_drafts[disabled-types-dont-add-room]"
+    ]
+  },
+  {
+    "id": "E10.14",
+    "figure": "10 召回与匹配 topic",
+    "branch": "暂存任务进入 stage 5，保留草稿且无 Topic 回执或已发布条目",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_unassigned_receipt_keeps_draft_without_publication"
+    ]
+  },
+  {
+    "id": "E11.25",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "承载者 S3 提交 topic_plan 后，其他片段仍暂无 Topic 归属和回执",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_carrier_controls_the_receipts_of_moved_episodes[before-s4]"
+    ]
+  },
+  {
+    "id": "E11.26",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "承载者 S4 提交成功才更新其他片段的 Topic 归属与回执并发布条目",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_carrier_controls_the_receipts_of_moved_episodes[after-s4]"
+    ]
+  },
+  {
+    "id": "E11.27",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "新 Topic 名称 20 字时允许",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_new_topic_name_stops_at_twenty_characters[maximum]"
+    ]
+  },
+  {
+    "id": "E11.28",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "新 Topic 名称 21 字时拒绝",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_new_topic_name_stops_at_twenty_characters[too-long]"
     ]
   }
 ]
