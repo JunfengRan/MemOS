@@ -62,7 +62,10 @@ contracts.
 Where the old branch and new review differ, review cases follow the reviewed
 table and the relevant written rule. Figure 03 still shows a fingerprint box,
 while the table omits a fingerprint and leaves replay to the gateway. Tests
-check append semantics and the reviewed layout. Raw retrieval is checked at the
+check append semantics and the reviewed layout. Figure 09 and the table describe
+window order by `chat_time`. The detailed implementation design specifies stored
+`message_seq` order, which the late-batch probe uses to keep the reviewed append
+order when timestamps differ across batches. Raw retrieval is checked at the
 existing public Search boundary because the review promises post-acceptance
 readability. The three storage lanes and the Topic header's visibility are
 checked using the reviewed S3 plan / S4 publish timing. A provisional maximum

@@ -360,6 +360,14 @@
     ]
   },
   {
+    "id": "E09.05",
+    "figure": "09 长 Episode 分窗口与上下文传递",
+    "branch": "补录批次虽有更早的 chat_time，分窗仍保留入库 message_seq 顺序",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e09_late_batch_stays_at_the_end_of_the_stored_episode"
+    ]
+  },
+  {
     "id": "E10.01",
     "figure": "10 召回与匹配 topic",
     "branch": "六路权重、同分顺序、外 Space 排除与普通上限外保留明确候选",

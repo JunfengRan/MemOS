@@ -417,6 +417,32 @@ def test_e09_windows_keep_turns_and_pass_only_prior_then_carry():
     assert [d["source_refs"][0]["message_id"] for d in result["drafts"]] == ["m1", "m4"]
 
 
+def test_e09_late_batch_stays_at_the_end_of_the_stored_episode():
+    rows = [
+        message(
+            f"m{seq}",
+            role,
+            "核验合成报表。" * 52,
+            message_seq=seq,
+            turn_seq=turn,
+            turn_id=f"t{turn}",
+            chat_time=NOW + timedelta(minutes=5 if turn == 1 else 0),
+        )
+        for seq, role, turn in [
+            (1, "user", 1),
+            (2, "assistant", 1),
+            (3, "tool", 1),
+            (4, "user", 2),
+            (5, "assistant", 2),
+            (6, "tool", 2),
+        ]
+    ]
+    hub = Script(EMPTY_EXTRACT, EMPTY_EXTRACT)
+    extract_episode(hub, episode(), rows, input_budget=750)
+    windows = [[message["id"] for message in inputs["episode"]] for _, _, inputs in hub.calls]
+    assert windows == [["m1", "m2", "m3"], ["m4", "m5", "m6"]]
+
+
 @pytest.fixture(name="review_db")
 def review_db_fixture():
     """Candidate production storage in a per-test schema, with no competing Add workers."""
