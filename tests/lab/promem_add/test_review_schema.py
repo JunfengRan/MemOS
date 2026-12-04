@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from storage_fixtures import LAB_ENABLED, connect, rows
+from storage_fixtures import LAB_ENABLED, connect, require_dsn, rows
 
 
 pytestmark = LAB_ENABLED
@@ -16,9 +16,9 @@ ACTUAL = "project_memory"
 
 
 @pytest.fixture(scope="module")
-def catalog(dsn):
+def catalog():
     ddl = Path(os.environ["PROMEM_ADD_LAB_REFERENCE_DDL"]).read_text()
-    conn = connect(dsn)
+    conn = connect(require_dsn(os.getenv("PROMEM_ADD_LAB_DSN")))
     try:
         with conn.cursor() as cur:
             # The runner supplies the reviewed DDL for this isolated database. The whole
