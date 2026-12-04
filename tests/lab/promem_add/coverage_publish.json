@@ -1,0 +1,706 @@
+[
+  {
+    "id": "P01",
+    "figure": "16 表 add_jobs",
+    "branch": "单一 stage 状态来源，独立租约、重试与错误字段",
+    "nodeids": [
+      "test_review_queue.py::test_job_catalog_records_state_only_once"
+    ]
+  },
+  {
+    "id": "P02",
+    "figure": "16 表 add_jobs",
+    "branch": "任务领取和暂存 Episode 索引的字段与谓词",
+    "nodeids": [
+      "test_review_queue.py::test_job_indexes_use_stage_and_staged_draft_membership"
+    ]
+  },
+  {
+    "id": "P03",
+    "figure": "16 表 add_jobs",
+    "branch": "stage 数据库约束，拒绝负数",
+    "nodeids": [
+      "test_review_queue.py::test_job_catalog_accepts_terminal_stage_and_rejects_invalid_stages[negative]"
+    ]
+  },
+  {
+    "id": "P04",
+    "figure": "16 表 add_jobs",
+    "branch": "stage 数据库约束，允许失败终态 6",
+    "nodeids": [
+      "test_review_queue.py::test_job_catalog_accepts_terminal_stage_and_rejects_invalid_stages[failed-terminal]"
+    ]
+  },
+  {
+    "id": "P05",
+    "figure": "16 表 add_jobs",
+    "branch": "stage 数据库约束，拒绝大于 6 的状态",
+    "nodeids": [
+      "test_review_queue.py::test_job_catalog_accepts_terminal_stage_and_rejects_invalid_stages[overflow]"
+    ]
+  },
+  {
+    "id": "P06",
+    "figure": "16 表 add_jobs",
+    "branch": "worker 候选任务的认领条件，首次待领",
+    "nodeids": [
+      "test_review_queue.py::test_claim_honors_retry_time_and_lease[fresh-True]"
+    ]
+  },
+  {
+    "id": "P07",
+    "figure": "16 表 add_jobs",
+    "branch": "worker 候选任务的认领条件，重试未到期",
+    "nodeids": [
+      "test_review_queue.py::test_claim_honors_retry_time_and_lease[future-retry-False]"
+    ]
+  },
+  {
+    "id": "P08",
+    "figure": "16 表 add_jobs",
+    "branch": "worker 候选任务的认领条件，重试已到期",
+    "nodeids": [
+      "test_review_queue.py::test_claim_honors_retry_time_and_lease[due-retry-True]"
+    ]
+  },
+  {
+    "id": "P09",
+    "figure": "16 表 add_jobs",
+    "branch": "worker 候选任务的认领条件，租约未过期",
+    "nodeids": [
+      "test_review_queue.py::test_claim_honors_retry_time_and_lease[active-lease-False]"
+    ]
+  },
+  {
+    "id": "P10",
+    "figure": "16 表 add_jobs",
+    "branch": "worker 候选任务的认领条件，租约已过期",
+    "nodeids": [
+      "test_review_queue.py::test_claim_honors_retry_time_and_lease[expired-lease-True]"
+    ]
+  },
+  {
+    "id": "P11",
+    "figure": "16 表 add_jobs",
+    "branch": "同会话前序 Episode 与退避状态，S1 等待",
+    "nodeids": [
+      "test_review_queue.py::test_predecessor_gates_only_s1_s3_s4_and_does_not_set_backoff[segment]"
+    ]
+  },
+  {
+    "id": "P12",
+    "figure": "16 表 add_jobs",
+    "branch": "同会话前序 Episode 与退避状态，S2 独立推进",
+    "nodeids": [
+      "test_review_queue.py::test_predecessor_gates_only_s1_s3_s4_and_does_not_set_backoff[extract]"
+    ]
+  },
+  {
+    "id": "P13",
+    "figure": "16 表 add_jobs",
+    "branch": "同会话前序 Episode 与退避状态，S3 等待",
+    "nodeids": [
+      "test_review_queue.py::test_predecessor_gates_only_s1_s3_s4_and_does_not_set_backoff[topic]"
+    ]
+  },
+  {
+    "id": "P14",
+    "figure": "16 表 add_jobs",
+    "branch": "同会话前序 Episode 与退避状态，S4 等待",
+    "nodeids": [
+      "test_review_queue.py::test_predecessor_gates_only_s1_s3_s4_and_does_not_set_backoff[entry]"
+    ]
+  },
+  {
+    "id": "P15",
+    "figure": "16 表 add_jobs",
+    "branch": "跳过行锁并隔离已重新领取的旧租约",
+    "nodeids": [
+      "test_review_queue.py::test_lock_skipped_and_reclaimed_lease_fences_both_advancing_and_failing"
+    ]
+  },
+  {
+    "id": "P16",
+    "figure": "16 表 add_jobs",
+    "branch": "过期但暂未重新领取的租约不能回写，阻止旧租约推进",
+    "nodeids": [
+      "test_review_queue.py::test_expired_lease_cannot_write_even_before_reclaim[advance]"
+    ]
+  },
+  {
+    "id": "P17",
+    "figure": "16 表 add_jobs",
+    "branch": "过期但暂未重新领取的租约不能回写，阻止旧租约记错或扣减尝试次数",
+    "nodeids": [
+      "test_review_queue.py::test_expired_lease_cannot_write_even_before_reclaim[fail]"
+    ]
+  },
+  {
+    "id": "P18",
+    "figure": "16 表 add_jobs",
+    "branch": "外部错误计次并设退避，S1 超时",
+    "nodeids": [
+      "test_review_queue.py::test_retryable_provider_failure_consumes_an_attempt_and_sets_backoff[1-timeout]"
+    ]
+  },
+  {
+    "id": "P19",
+    "figure": "16 表 add_jobs",
+    "branch": "外部错误计次并设退避，S2 限流",
+    "nodeids": [
+      "test_review_queue.py::test_retryable_provider_failure_consumes_an_attempt_and_sets_backoff[2-429]"
+    ]
+  },
+  {
+    "id": "P20",
+    "figure": "16 表 add_jobs",
+    "branch": "外部错误计次并设退避，S3 服务不可用",
+    "nodeids": [
+      "test_review_queue.py::test_retryable_provider_failure_consumes_an_attempt_and_sets_backoff[3-503]"
+    ]
+  },
+  {
+    "id": "P21",
+    "figure": "16 表 add_jobs",
+    "branch": "外部错误计次并设退避，S4 向量调用失败",
+    "nodeids": [
+      "test_review_queue.py::test_retryable_provider_failure_consumes_an_attempt_and_sets_backoff[4-vector]"
+    ]
+  },
+  {
+    "id": "P22",
+    "figure": "16 表 add_jobs",
+    "branch": "同阶段第三次失败进入 stage 6",
+    "nodeids": [
+      "test_review_queue.py::test_third_failure_moves_job_to_terminal_stage_6"
+    ]
+  },
+  {
+    "id": "P23",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，只有开放消息",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[open]"
+    ]
+  },
+  {
+    "id": "P24",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，全部已发布",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[published]"
+    ]
+  },
+  {
+    "id": "P25",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，开放消息与已发布并存",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[open-and-published]"
+    ]
+  },
+  {
+    "id": "P26",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，S1 在途",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[segment]"
+    ]
+  },
+  {
+    "id": "P27",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，S2 在途",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[extract]"
+    ]
+  },
+  {
+    "id": "P28",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，S3 在途",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[topic]"
+    ]
+  },
+  {
+    "id": "P29",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，S4 在途",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[entry]"
+    ]
+  },
+  {
+    "id": "P30",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，任务失败",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[failed]"
+    ]
+  },
+  {
+    "id": "P31",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，失败与开放消息并存",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[failed-and-open]"
+    ]
+  },
+  {
+    "id": "P32",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，在途优先于终态",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[running-wins]"
+    ]
+  },
+  {
+    "id": "P33",
+    "figure": "16",
+    "branch": "按 Episode stage 聚合任务状态，多个失败按 Episode 顺序取首个错误",
+    "nodeids": [
+      "test_review_queue.py::test_task_status_is_derived_from_stage_and_prefers_running[first-error]"
+    ]
+  },
+  {
+    "id": "P34",
+    "figure": "15",
+    "branch": "版本冲突随机短退避，随后重新领取，成功推进清理退避",
+    "nodeids": [
+      "test_review_queue.py::test_s4_version_conflict_schedules_retry_in_seconds"
+    ]
+  },
+  {
+    "id": "P35",
+    "figure": "16 表 add_jobs",
+    "branch": "暂存判定采用 stage、drafts 与 published 收据，删除 Topic 后仍按收据识别",
+    "nodeids": [
+      "test_review_queue.py::test_staged_selection_uses_stage_drafts_and_receipts_even_after_topic_deletion"
+    ]
+  },
+  {
+    "id": "P36",
+    "figure": "16",
+    "branch": "查询状态的内部作用域，未知任务",
+    "nodeids": [
+      "test_review_queue.py::test_internal_status_does_not_expose_unowned_or_unknown_task[unknown-task]"
+    ]
+  },
+  {
+    "id": "P37",
+    "figure": "16",
+    "branch": "查询状态的内部作用域，其他用户的任务",
+    "nodeids": [
+      "test_review_queue.py::test_internal_status_does_not_expose_unowned_or_unknown_task[different-user]"
+    ]
+  },
+  {
+    "id": "P38",
+    "figure": "15",
+    "branch": "清空水位处置任务为完成且不回写或重试，早于水位",
+    "nodeids": [
+      "test_review_queue.py::test_s4_clear_fence_completes_without_writing_or_spending_retry[before-clear]"
+    ]
+  },
+  {
+    "id": "P39",
+    "figure": "15",
+    "branch": "清空水位处置任务为完成且不回写或重试，等于水位",
+    "nodeids": [
+      "test_review_queue.py::test_s4_clear_fence_completes_without_writing_or_spending_retry[equals-clear]"
+    ]
+  },
+  {
+    "id": "P40",
+    "figure": "13",
+    "branch": "类型开关过滤分支，跳过决策",
+    "nodeids": [
+      "test_review_publish.py::test_disabled_entry_has_no_merge_or_commit_lane[decision]"
+    ]
+  },
+  {
+    "id": "P41",
+    "figure": "13",
+    "branch": "类型开关过滤分支，跳过经验",
+    "nodeids": [
+      "test_review_publish.py::test_disabled_entry_has_no_merge_or_commit_lane[experience]"
+    ]
+  },
+  {
+    "id": "P42",
+    "figure": "13",
+    "branch": "类型开关过滤分支，跳过时间线",
+    "nodeids": [
+      "test_review_publish.py::test_disabled_entry_has_no_merge_or_commit_lane[timeline]"
+    ]
+  },
+  {
+    "id": "P43",
+    "figure": "13",
+    "branch": "按 chat_time、Episode、draft ID 排序并使用组内不断更新的快照",
+    "nodeids": [
+      "test_review_publish.py::test_drafts_are_sorted_by_time_then_episode_and_id_and_use_updated_snapshot"
+    ]
+  },
+  {
+    "id": "P44",
+    "figure": "13",
+    "branch": "同一原文来源重放稳定 Timeline ID 和证据去重",
+    "nodeids": [
+      "test_review_publish.py::test_timeline_replay_uses_stable_id_and_deduplicates_source"
+    ]
+  },
+  {
+    "id": "P45",
+    "figure": "14",
+    "branch": "新建完整溯源的决策卡，无候选",
+    "nodeids": [
+      "test_review_publish.py::test_adds_distinct_decision_with_provenance[no-candidate]"
+    ]
+  },
+  {
+    "id": "P46",
+    "figure": "14",
+    "branch": "新建完整溯源的决策卡，独立事项",
+    "nodeids": [
+      "test_review_publish.py::test_adds_distinct_decision_with_provenance[different-matter]"
+    ]
+  },
+  {
+    "id": "P47",
+    "figure": "14",
+    "branch": "新建完整溯源的决策卡，对象不同",
+    "nodeids": [
+      "test_review_publish.py::test_adds_distinct_decision_with_provenance[different-object]"
+    ]
+  },
+  {
+    "id": "P48",
+    "figure": "14",
+    "branch": "新建完整溯源的决策卡，同事项下的并列结论",
+    "nodeids": [
+      "test_review_publish.py::test_adds_distinct_decision_with_provenance[sibling]"
+    ]
+  },
+  {
+    "id": "P49",
+    "figure": "14",
+    "branch": "同结论新增支持人及其证据，支持当前结论",
+    "nodeids": [
+      "test_review_publish.py::test_support_is_added_to_the_matching_conclusion[current]"
+    ]
+  },
+  {
+    "id": "P50",
+    "figure": "14",
+    "branch": "同结论新增支持人及其证据，支持已存在异议",
+    "nodeids": [
+      "test_review_publish.py::test_support_is_added_to_the_matching_conclusion[existing-conflict]"
+    ]
+  },
+  {
+    "id": "P51",
+    "figure": "14",
+    "branch": "支持人切换结论，失去最后支持人的结论按原 ID 归档",
+    "nodeids": [
+      "test_review_publish.py::test_switching_support_archives_the_empty_conclusion"
+    ]
+  },
+  {
+    "id": "P52",
+    "figure": "14",
+    "branch": "更新当前结论保留决策 ID 并归档被取代结论，原提出者更新且无异议",
+    "nodeids": [
+      "test_review_publish.py::test_update_keeps_decision_id_and_archives_all_superseded_conclusions[same-no-conflict]"
+    ]
+  },
+  {
+    "id": "P53",
+    "figure": "14",
+    "branch": "更新当前结论保留决策 ID 并归档被取代结论，原提出者更新且有异议",
+    "nodeids": [
+      "test_review_publish.py::test_update_keeps_decision_id_and_archives_all_superseded_conclusions[same-has-conflict]"
+    ]
+  },
+  {
+    "id": "P54",
+    "figure": "14",
+    "branch": "更新当前结论保留决策 ID 并归档被取代结论，其他提出者明确更新且无异议",
+    "nodeids": [
+      "test_review_publish.py::test_update_keeps_decision_id_and_archives_all_superseded_conclusions[other-no-conflict]"
+    ]
+  },
+  {
+    "id": "P55",
+    "figure": "14",
+    "branch": "更新当前结论保留决策 ID 并归档被取代结论，其他提出者明确更新且有异议",
+    "nodeids": [
+      "test_review_publish.py::test_update_keeps_decision_id_and_archives_all_superseded_conclusions[other-has-conflict]"
+    ]
+  },
+  {
+    "id": "P56",
+    "figure": "14",
+    "branch": "更新当前结论保留决策 ID 并归档被取代结论，采用已有异议",
+    "nodeids": [
+      "test_review_publish.py::test_update_keeps_decision_id_and_archives_all_superseded_conclusions[adopt]"
+    ]
+  },
+  {
+    "id": "P57",
+    "figure": "14",
+    "branch": "异议的持久身份与取代陈述的历史，新增异议",
+    "nodeids": [
+      "test_review_publish.py::test_conflict_is_durable_and_replaced_statement_is_archived[new-conflict]"
+    ]
+  },
+  {
+    "id": "P58",
+    "figure": "14",
+    "branch": "异议的持久身份与取代陈述的历史，改写已有异议",
+    "nodeids": [
+      "test_review_publish.py::test_conflict_is_durable_and_replaced_statement_is_archived[rewrite-existing-conflict]"
+    ]
+  },
+  {
+    "id": "P59",
+    "figure": "14",
+    "branch": "历史条目可供匹配并防止命中历史 ID 后覆写现存数据",
+    "nodeids": [
+      "test_review_publish.py::test_history_is_visible_for_matching_only"
+    ]
+  },
+  {
+    "id": "P60",
+    "figure": "13",
+    "branch": "经验候选的验证信号与初始置信度，测试证据",
+    "nodeids": [
+      "test_review_publish.py::test_experience_validation_and_new_confidence[test]"
+    ]
+  },
+  {
+    "id": "P61",
+    "figure": "13",
+    "branch": "经验候选的验证信号与初始置信度，构建证据",
+    "nodeids": [
+      "test_review_publish.py::test_experience_validation_and_new_confidence[build]"
+    ]
+  },
+  {
+    "id": "P62",
+    "figure": "13",
+    "branch": "经验候选的验证信号与初始置信度，评审证据",
+    "nodeids": [
+      "test_review_publish.py::test_experience_validation_and_new_confidence[review]"
+    ]
+  },
+  {
+    "id": "P63",
+    "figure": "13",
+    "branch": "经验候选的验证信号与初始置信度，用户确认",
+    "nodeids": [
+      "test_review_publish.py::test_experience_validation_and_new_confidence[user]"
+    ]
+  },
+  {
+    "id": "P64",
+    "figure": "13",
+    "branch": "经验候选的验证信号与初始置信度，声称验证但缺乏见证",
+    "nodeids": [
+      "test_review_publish.py::test_experience_validation_and_new_confidence[missing-witness]"
+    ]
+  },
+  {
+    "id": "P65",
+    "figure": "13",
+    "branch": "经验候选的验证信号与初始置信度，仅助手笔记",
+    "nodeids": [
+      "test_review_publish.py::test_experience_validation_and_new_confidence[agent-note]"
+    ]
+  },
+  {
+    "id": "P66",
+    "figure": "13",
+    "branch": "经验置信度与历史，跨会话复现",
+    "nodeids": [
+      "test_review_publish.py::test_experience_confidence_and_history[cross-conversation]"
+    ]
+  },
+  {
+    "id": "P67",
+    "figure": "13",
+    "branch": "经验置信度与历史，同会话复现",
+    "nodeids": [
+      "test_review_publish.py::test_experience_confidence_and_history[same-conversation]"
+    ]
+  },
+  {
+    "id": "P68",
+    "figure": "13",
+    "branch": "经验置信度与历史，证据支持的改进",
+    "nodeids": [
+      "test_review_publish.py::test_experience_confidence_and_history[update]"
+    ]
+  },
+  {
+    "id": "P69",
+    "figure": "13",
+    "branch": "经验置信度与历史，置信度上限",
+    "nodeids": [
+      "test_review_publish.py::test_experience_confidence_and_history[confidence-cap]"
+    ]
+  },
+  {
+    "id": "P70",
+    "figure": "13",
+    "branch": "经验置信度与历史，证据支持的反例",
+    "nodeids": [
+      "test_review_publish.py::test_experience_confidence_and_history[refute]"
+    ]
+  },
+  {
+    "id": "P71",
+    "figure": "13",
+    "branch": "经验更新回落为独立候选，缺少证据的反例",
+    "nodeids": [
+      "test_review_publish.py::test_experience_guard_retains_existing_card_and_stores_independent_candidate[unwitnessed-refutation]"
+    ]
+  },
+  {
+    "id": "P72",
+    "figure": "13",
+    "branch": "经验更新回落为独立候选，缺乏见证的已验证卡片更新",
+    "nodeids": [
+      "test_review_publish.py::test_experience_guard_retains_existing_card_and_stores_independent_candidate[unwitnessed-update-of-verified]"
+    ]
+  },
+  {
+    "id": "P73",
+    "figure": "13",
+    "branch": "经验更新回落为独立候选，合并步骤超限",
+    "nodeids": [
+      "test_review_publish.py::test_experience_guard_retains_existing_card_and_stores_independent_candidate[more-than-eight-steps]"
+    ]
+  },
+  {
+    "id": "P74",
+    "figure": "15",
+    "branch": "决策及经验的乐观版本更新，时间线的幂等追加",
+    "nodeids": [
+      "test_review_publish.py::test_s4_versioned_lanes_and_timeline_replay"
+    ]
+  },
+  {
+    "id": "P75",
+    "figure": "15",
+    "branch": "乐观版本冲突使其它分支和标题回滚，决策版本冲突",
+    "nodeids": [
+      "test_review_publish.py::test_optimistic_entry_failure_rolls_back_successful_other_lanes_and_header[decision]"
+    ]
+  },
+  {
+    "id": "P76",
+    "figure": "15",
+    "branch": "乐观版本冲突使其它分支和标题回滚，经验版本冲突",
+    "nodeids": [
+      "test_review_publish.py::test_optimistic_entry_failure_rolls_back_successful_other_lanes_and_header[experience]"
+    ]
+  },
+  {
+    "id": "P77",
+    "figure": "15",
+    "branch": "同一事务内决策、经验、时间线使用独立保存点",
+    "nodeids": [
+      "test_review_publish.py::test_s4_has_separate_savepoints_in_one_transaction"
+    ]
+  },
+  {
+    "id": "P78",
+    "figure": "15",
+    "branch": "Space 清空水位和提交条件，早于水位拒绝提交",
+    "nodeids": [
+      "test_review_publish.py::test_writer_checks_space_clear_time_including_equal_boundary[before]"
+    ]
+  },
+  {
+    "id": "P79",
+    "figure": "15",
+    "branch": "Space 清空水位和提交条件，等于水位拒绝提交",
+    "nodeids": [
+      "test_review_publish.py::test_writer_checks_space_clear_time_including_equal_boundary[equal]"
+    ]
+  },
+  {
+    "id": "P80",
+    "figure": "15",
+    "branch": "Space 清空水位和提交条件，晚于水位正常提交",
+    "nodeids": [
+      "test_review_publish.py::test_writer_checks_space_clear_time_including_equal_boundary[after]"
+    ]
+  },
+  {
+    "id": "P81",
+    "figure": "15",
+    "branch": "目标 Topic 已删除时丢弃写入计划",
+    "nodeids": [
+      "test_review_publish.py::test_writer_drops_plan_for_missing_topic"
+    ]
+  },
+  {
+    "id": "P82",
+    "figure": "15",
+    "branch": "解决异议时按原物理 ID 归档",
+    "nodeids": [
+      "test_review_publish.py::test_writer_archives_resolved_conflict_in_place"
+    ]
+  },
+  {
+    "id": "P83",
+    "figure": "15",
+    "branch": "同 ID 异议修改持久化，同时保留旧文本",
+    "nodeids": [
+      "test_review_publish.py::test_writer_revises_existing_conflict_and_keeps_old_content_in_history"
+    ]
+  },
+  {
+    "id": "P84",
+    "figure": "15",
+    "branch": "持久化拒绝同一成员同时支持当前和异议",
+    "nodeids": [
+      "test_review_publish.py::test_writer_rejects_same_member_in_current_and_conflict"
+    ]
+  },
+  {
+    "id": "P85",
+    "figure": "15",
+    "branch": "标题变化单独递增版本，独立合并来源与时间范围",
+    "nodeids": [
+      "test_review_publish.py::test_topic_header_changes_version_while_sources_and_time_merge_independently"
+    ]
+  },
+  {
+    "id": "P86",
+    "figure": "13",
+    "branch": "低于置信度阈值的经验停用",
+    "nodeids": [
+      "test_review_publish.py::test_experience_below_threshold_is_not_a_merge_candidate"
+    ]
+  },
+  {
+    "id": "P87",
+    "figure": "16",
+    "branch": "开放消息跨 Space 去重且未完成时间为空",
+    "nodeids": [
+      "test_review_publish.py::test_status_counts_open_message_once_across_spaces_without_completion_time"
+    ]
+  },
+  {
+    "id": "P88",
+    "figure": "16",
+    "branch": "按消息字符量归属模型用量，起止时间取首尾事件",
+    "nodeids": [
+      "test_review_publish.py::test_task_metrics_attribute_usage_by_turn_characters_and_finish_time"
+    ]
+  }
+]
