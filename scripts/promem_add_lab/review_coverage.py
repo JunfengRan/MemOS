@@ -99,7 +99,7 @@ def diagram_coverage(
     exercised: set[tuple[str, str]] = set()
     for page in root.findall("diagram"):
         number = (page.get("name") or "")[:2]
-        if not re.fullmatch(r"0[1-9]|1[0-6]", number):
+        if not re.fullmatch(r"0[1-9]|[1-9][0-9]", number):
             continue
         cells = list(page.iter("mxCell"))
         for cell in cells:

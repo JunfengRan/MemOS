@@ -490,7 +490,7 @@ def outcome(report: dict) -> int:
     groups = [status for suite in suites for status in suite.get("groups", {}).values()]
     if report.get("blocked") or any("blocked" in status for status in [*suites, *groups]):
         return 2
-    if any(status["counts"]["skipped"] for status in groups):
+    if any(status["counts"]["skipped"] or status["counts"]["errors"] for status in groups):
         return 2
     return int(any(status["exit_code"] != 0 for status in groups))
 

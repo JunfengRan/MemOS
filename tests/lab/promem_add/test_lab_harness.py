@@ -5,6 +5,8 @@ import sys
 
 from pathlib import Path
 
+import pytest
+
 
 def load_lab_module(name):
     directory = Path(__file__).resolve().parents[3] / "scripts" / "promem_add_lab"
@@ -57,10 +59,11 @@ def test_judge_runs_without_candidate_image_or_database_credentials(tmp_path, mo
     assert groups["blackbox"]["counts"]["passed"] == 1
 
 
-def test_required_skips_produce_blocked_exit_code():
+@pytest.mark.parametrize("interruption", ["skipped", "errors"])
+def test_required_probe_interruption_produces_blocked_exit_code(interruption):
     lab = load_lab_module("run")
-    counts = {"passed": 1, "failed": 0, "errors": 0, "skipped": 1}
-    report = {"suites": {"whitebox": {"groups": {"storage": {"exit_code": 0, "counts": counts}}}}}
+    counts = {"passed": 1, "failed": 0, "errors": 0, "skipped": 0, interruption: 1}
+    report = {"suites": {"whitebox": {"groups": {"storage": {"exit_code": 1, "counts": counts}}}}}
     assert lab.outcome(report) == 2
 
 
@@ -122,11 +125,14 @@ def test_review_report_requires_every_diagram_exit(tmp_path):
       <mxCell id="gate" style="rhombus" value="valid?"/>
       <mxCell id="a" edge="1" source="gate" value="yes"/>
       <mxCell id="b" edge="1" source="gate" value="no"/>
+    </root></mxGraphModel></diagram><diagram name="17 new page"><mxGraphModel><root>
+      <mxCell id="new" style="rhombus" value="covered?"/>
+      <mxCell id="a" edge="1" source="new" value="yes"/>
     </root></mxGraphModel></diagram></mxfile>"""
     mapping = tmp_path / "edges.json"
     mapping.write_text('{"01/gate":{"yes":"accepted","obsolete":"unknown"}}')
     report = coverage.diagram_coverage(source, [mapping], [{"id": "accepted", "status": "passed"}])
-    assert report["counts"]["passed"] == report["counts"]["not_run"] == 1
+    assert report["counts"]["passed"] == 1 and report["counts"]["not_run"] == 2
     assert report["stale_mappings"] == ["01/gate obsolete"]
 
 
