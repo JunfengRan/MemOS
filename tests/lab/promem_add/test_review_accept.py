@@ -952,3 +952,443 @@ def test_close_due_uses_earlier_idle_and_max_wait(elapsed, delay):
     rules = CloseRules()
     assert rules.close_due(accepted, now) == now + timedelta(seconds=delay)
     assert rules.due_reason(accepted, rules.close_due(accepted, now), now) is None
+
+
+@pytest.mark.parametrize("close", ["idle", "max_wait", "flush"])
+def test_open_episode_clock_and_explicit_flush(close):
+    from review_accept_runtime import accept, isolated_add, pair, snapshot
+
+    with isolated_add() as (_, store, acceptance):
+        accept(acceptance, "close-clock", *pair("clock"))
+        [original] = snapshot(store)
+        assert original["job"]["stage"] == 0
+        assert acceptance.close_due() == []
+        if close == "flush":
+            assert acceptance.close_open("s", conversation_id="scope") == [
+                original["episode"]["id"]
+            ]
+        else:
+            with store.transaction() as cur:
+                cur.execute(
+                    """UPDATE add_jobs SET close_due_time=clock_timestamp() - interval '1 second',
+                              accept_time=clock_timestamp() - %s * interval '1 minute'""",
+                    (31 if close == "max_wait" else 16,),
+                )
+            assert acceptance.close_due() == [original["episode"]["id"]]
+        [after] = snapshot(store)
+        assert after["job"]["stage"] == 1 and after["job"]["close_due_time"] is None
+        assert any(event.get("event") == "closed" for event in after["job"]["stage_events"])
+        if close != "flush":
+            assert after["job"]["organize_result"]["close"]["reason"] == close
+
+
+def test_attachment_claim_is_stolen_only_after_timeout():
+    from review_accept_runtime import accept, isolated_add
+
+    from memos.project_memory.add_attachments import AttachmentParser
+
+    with isolated_add() as (_, store, acceptance):
+        accept(
+            acceptance,
+            "attachment-token",
+            {
+                "role": "user",
+                "message_id": "pending-file",
+                "content": [file_part(media_url("attachment.txt"))],
+            },
+        )
+        t0 = datetime.now(timezone.utc)
+        time = [t0]
+        parser = AttachmentParser(store, image=None, file=None, clock=lambda: time[0])
+        key = ("p", "scope", "pending-file", 0)
+        assert parser.claim(*key, attempt=0) == 1
+        time[0] = t0 + timedelta(seconds=119)
+        assert parser.claim(*key, attempt=1) is None
+        time[0] = t0 + timedelta(seconds=121)
+        assert parser.claim(*key, attempt=1) == 2
+        assert not parser.finish(
+            *key, attempt=1, fields={"status": "failed", "error": "stale writer"}
+        )
+        assert parser.finish(
+            *key, attempt=2, fields={"status": "done", "text": "Only current owner"}
+        )
+
+
+def test_batch_embedding_failure_retries_one_row_at_a_time():
+    from types import SimpleNamespace
+
+    from review_accept_runtime import isolated_add
+
+    from memos.project_memory.add_runtime import EpisodeAddRuntime
+
+    with isolated_add() as (db, store, _):
+        attempts = []
+
+        def embed(texts):
+            attempts.append(tuple(texts))
+            if len(texts) > 1:
+                raise TimeoutError("Fixture rejects batch embeddings")
+            return [[0.3] + [0.0] * 1023]
+
+        runtime = EpisodeAddRuntime(store, Mock(), db, embedder=embed)
+        result = runtime.accept(
+            SimpleNamespace(
+                task_id="embed-retry",
+                user_id="fixture",
+                space_ids=["s"],
+                session_id="scope",
+                messages=[
+                    {"role": "user", "content": "first standalone body"},
+                    {"role": "assistant", "content": "second standalone body"},
+                ],
+            )
+        )
+        assert result["status"] == "running"
+        with store.transaction(readonly=True) as cur:
+            cur.execute("SELECT to_jsonb(m) AS raw FROM messages m ORDER BY message_seq")
+            values = require_raw_rows([row["raw"] for row in cur.fetchall()])
+        assert any(len(batch) >= 2 for batch in attempts)
+        assert len(values) == 2 and all(row["embedding"] is not None for row in values)
+        singles = [batch[0] for batch in attempts if len(batch) == 1]
+        assert all(
+            any(text in item for item in singles)
+            for text in ("first standalone body", "second standalone body")
+        )
+        assert values[0]["turn_embedding"] == values[1]["turn_embedding"] is not None
+
+
+@pytest.mark.parametrize("answer", ["yes", "no", "unsure", "outage"])
+def test_s1_switch_path_persists_boundaries_and_relinks_successor(answer):
+    from review_accept_runtime import accept, isolated_add, pair, snapshot, step_s1
+
+    from memos.project_memory.judge import Answer, ModelError
+
+    with isolated_add() as (db, store, acceptance):
+        accept(acceptance, "first", *pair("first"))
+        accept(
+            acceptance,
+            "second",
+            *pair(
+                "second",
+                question="用户" * 800,
+                answer="答复" * 250,
+            ),
+        )
+        [original] = acceptance.close_open("s", conversation_id="scope")
+        accept(acceptance, "successor", *pair("successor"))
+        before = snapshot(store)
+        successor = before[1]["episode"]["id"]
+
+        inputs = []
+
+        def judge(scope, state, questions):
+            assert scope == "episode.switch", scope
+            inputs.append(state)
+            if answer == "outage":
+                raise ModelError("Synthetic boundary classifier outage")
+            return {name: Answer(name, answer) for name in questions}
+
+        hub = Mock()
+        hub.judge.side_effect = judge
+        step_s1(db, store, hub)
+
+        assert inputs, "S1 did not exercise the boundary model"
+        payload = json.dumps(inputs, ensure_ascii=False)
+        assert "用户" * 800 not in payload and "答复" * 250 not in payload
+        snapshots = snapshot(store)
+        assert [row["job"]["stage"] for row in snapshots] == (
+            [2, 2, 0] if answer == "yes" else [2, 0]
+        )
+        [retained, *new, follower] = snapshots
+        assert retained["episode"]["id"] == original and follower["episode"]["id"] == successor
+        assert retained["episode"]["message_seq_end"] == (2 if answer == "yes" else 4)
+        assert "[turn 1]" in (retained["episode"].get("content") or ""), retained
+        assert "segmentation" in retained["job"]["organize_result"], retained
+        if new:
+            [split] = new
+            assert split["episode"]["message_seq_start"] == 3
+            assert split["episode"]["previous_episode_id"] == original
+            assert follower["episode"]["previous_episode_id"] == split["episode"]["id"]
+            assert "[turn 2]" in split["episode"]["content"]
+            assert "用户" * 800 in split["episode"]["content"]
+            assert split["job"]["organize_result"]["task_ranges"] == {"second": [3, 4]}
+        else:
+            assert follower["episode"]["previous_episode_id"] == original
+
+
+@pytest.mark.parametrize(
+    ("prior", "reply", "continues"),
+    [
+        pytest.param("none", "no", False, id="no-predecessor"),
+        pytest.param("summary", "yes", True, id="summary-continuation"),
+        pytest.param("summary", "no", False, id="different-work"),
+        pytest.param("skeleton", "unsure", True, id="fallback-uncertain"),
+    ],
+)
+def test_s1_continuation_precedence(prior, reply, continues):
+    from review_accept_runtime import accept, isolated_add, pair, snapshot, step_s1
+
+    from memos.project_memory.judge import Answer
+
+    with isolated_add() as (db, store, acceptance):
+        if prior != "none":
+            accept(acceptance, "predecessor", *pair("before"))
+            [prev_id] = acceptance.close_open("s", conversation_id="scope")
+            step_s1(db, store, Mock())
+            with store.transaction() as cur:
+                cur.execute(
+                    "SELECT to_jsonb(episodes) AS row FROM episodes WHERE id=%s", (prev_id,)
+                )
+                previous = cur.fetchone()["row"]
+                assert "content" in previous, "Missing S1 skeleton column in episodes"
+                cur.execute(
+                    "UPDATE episodes SET content=%s, episode_summary=%s WHERE id=%s",
+                    (
+                        "[turn 1]\nOld skeleton.\n[turn 2]\nLast fallback skeleton.",
+                        "Preferred trajectory summary" if prior == "summary" else None,
+                        prev_id,
+                    ),
+                )
+        accept(acceptance, "current", *pair("after"))
+        acceptance.close_open("s", conversation_id="scope")
+        captured = []
+
+        def judge(scope, state, questions):
+            assert scope == "episode.boundary"
+            captured.append(state)
+            return {"continues": Answer("continues", reply)}
+
+        hub = Mock()
+        hub.judge.side_effect = judge
+        step_s1(db, store, hub)
+
+        if prior == "none":
+            assert captured == []
+        else:
+            [state] = captured
+            material = json.dumps(state, ensure_ascii=False)
+            if prior == "summary":
+                assert (
+                    "Preferred trajectory summary" in material
+                    and "Last fallback skeleton" not in material
+                )
+            else:
+                assert "Last fallback skeleton" in material and "Old skeleton" not in material
+        after = snapshot(store)[-1]
+        assert after["job"]["stage"] == 2
+        assert after["job"]["organize_result"]["boundary"]["continues_previous"] is continues
+
+
+def test_s1_failed_continuation_retries_twice_and_falls_back_on_third():
+    from review_accept_runtime import accept, isolated_add, pair, snapshot, step_s1
+
+    from memos.project_memory.judge import ModelError
+
+    with isolated_add() as (db, store, acceptance):
+        accept(acceptance, "first", *pair("first"))
+        acceptance.close_open("s", conversation_id="scope")
+        step_s1(db, store, Mock())
+        accept(acceptance, "retry", *pair("retry"))
+        [retry_id] = acceptance.close_open("s", conversation_id="scope")
+        hub = Mock()
+        hub.judge.side_effect = ModelError("TEMPORARY continuation outage")
+        records = []
+        for attempt in range(3):
+            step_s1(db, store, hub)
+            records.append(snapshot(store)[-1]["job"])
+            if attempt < 2:
+                with store.transaction() as cursor:
+                    cursor.execute(
+                        "UPDATE add_jobs SET next_retry_time=clock_timestamp() - interval '1 second'"
+                        " WHERE episode_id=%s",
+                        (retry_id,),
+                    )
+        assert hub.judge.call_count == 3
+        for index, job in enumerate(records[:2], start=1):
+            assert (job["stage"], job["attempt"], job["lease_until"]) == (1, index, None)
+            assert job["next_retry_time"] is not None
+        final = records[-1]
+        assert final["stage"] == 2 and final["attempt"] == 0
+        assert final["organize_result"]["boundary"]["continues_previous"] is True
+        assert final["organize_result"]["warnings"], final
+
+
+def test_s1_checkpoint_skips_turns_already_judged():
+    from review_accept_runtime import accept, isolated_add, pair, snapshot, step_s1
+
+    from memos.project_memory.judge import Answer
+
+    with isolated_add() as (db, store, acceptance):
+        for name in ("first", "recorded", "unseen"):
+            accept(acceptance, name, *pair(name))
+        [episode] = acceptance.close_open("s", conversation_id="scope")
+        with store.transaction() as cursor:
+            cursor.execute(
+                """UPDATE add_jobs SET organize_result=
+                            organize_result || '{"segmentation":{"judged_turns":[1,2]}}'::jsonb
+                   WHERE episode_id=%s""",
+                (episode,),
+            )
+        questions_asked = []
+
+        def judge(scope, state, questions):
+            assert scope == "episode.switch"
+            material = state.get("turns", [])
+            for key in questions:
+                # Current judge adapter names comparable turns with their batch index.
+                if key.startswith("t") and key[1:].isdigit():
+                    questions_asked.append(material[int(key[1:])]["member"])
+                else:
+                    questions_asked.append(state.get("turn", {}).get("member", ""))
+            return {key: Answer(key, "no") for key in questions}
+
+        hub = Mock()
+        hub.judge.side_effect = judge
+        step_s1(db, store, hub)
+
+        assert questions_asked == ["Review unseen."]
+        [result] = snapshot(store)
+        assert result["job"]["stage"] == 2
+        assert 3 in result["job"]["organize_result"]["segmentation"]["judged_turns"]
+
+
+@pytest.mark.parametrize("mode", ["skeleton", "summary"])
+def test_fast_turn_embedding_mode_keeps_both_rows_equal(monkeypatch, mode):
+    from types import SimpleNamespace
+
+    from review_accept_runtime import isolated_add
+
+    from memos.project_memory.add_runtime import EpisodeAddRuntime
+
+    monkeypatch.setenv("PROJECT_MEMORY_TURN_EMBED_MODE", mode)
+    with isolated_add() as (db, store, _):
+        hub = Mock()
+        hub.write.return_value = {
+            "summary": "Synthetic turn summary for the provider.",
+            "turn_summary": "Synthetic turn summary for the provider.",
+        }
+        embedded = []
+
+        def embed(texts):
+            embedded.extend(texts)
+            return [[1.0] + [0.0] * 1023 for _ in texts]
+
+        runtime = EpisodeAddRuntime(store, hub, db, embedder=embed)
+        result = runtime.accept(
+            SimpleNamespace(
+                task_id="mode",
+                user_id="fixture",
+                space_ids=["s"],
+                session_id="scope",
+                messages=[
+                    {"role": "user", "content": "Inspect this deployment."},
+                    {"role": "assistant", "content": "There is one environment."},
+                    {"role": "assistant", "content": "Its final health check is green."},
+                ],
+            )
+        )
+        assert result["status"] == "running"
+        with store.transaction(readonly=True) as cur:
+            cur.execute("SELECT to_jsonb(m) AS raw FROM messages m ORDER BY message_seq")
+            values = require_raw_rows([row["raw"] for row in cur.fetchall()])
+        assert len(values) == 3 and len({row["turn_embedding"] for row in values}) == 1
+        assert values[0]["turn_embedding"] is not None
+        if mode == "skeleton":
+            hub.write.assert_not_called()
+            assert any(
+                all(
+                    text in entry
+                    for text in (
+                        "Inspect this deployment.",
+                        "There is one environment.",
+                        "Its final health check is green.",
+                    )
+                )
+                for entry in embedded
+            )
+        else:
+            hub.write.assert_called_once()
+            assert any("Synthetic turn summary for the provider." in entry for entry in embedded)
+
+
+@pytest.mark.parametrize("recovers", [True, False], ids=["recovers", "three-attempt-cap"])
+def test_timer_backfills_both_embedding_kinds_with_attempt_cap(recovers):
+    from types import SimpleNamespace
+
+    from review_accept_runtime import isolated_add
+
+    from memos.project_memory.add_runtime import EpisodeAddRuntime
+
+    with isolated_add() as (db, store, _):
+        ready = [False]
+
+        def embed(texts):
+            if not ready[0]:
+                raise TimeoutError("Synthetic model outage")
+            return [[1.0] + [0.0] * 1023 for _ in texts]
+
+        runtime = EpisodeAddRuntime(store, Mock(), db, embedder=embed)
+        result = runtime.accept(
+            SimpleNamespace(
+                task_id="backfill",
+                user_id="fixture",
+                space_ids=["s"],
+                session_id="scope",
+                messages=[{"role": "user", "content": "My accepted work is durable."}],
+            )
+        )
+        assert result["status"] == "running"
+        ready[0] = recovers
+        for _ in range(4):
+            runtime.chunks.backfill()
+        with store.transaction(readonly=True) as cur:
+            cur.execute("SELECT to_jsonb(m) AS raw FROM messages m WHERE task_id='backfill'")
+            [row] = require_raw_rows([row["raw"] for row in cur.fetchall()])
+        assert row["content"] == "My accepted work is durable."
+        expected = "done" if recovers else "failed"
+        assert (row["embed_status"], row["turn_embed_status"]) == (expected, expected)
+        assert (row["embedding"] is not None, row["turn_embedding"] is not None) == (
+            recovers,
+            recovers,
+        )
+        assert 1 <= row["embed_attempt"] <= 3 and 1 <= row["turn_embed_attempt"] <= 3
+        if not recovers:
+            assert row["embed_attempt"] == row["turn_embed_attempt"] == 3
+
+
+def test_s2_pending_attachment_defers_without_failure_or_model_call():
+    from review_accept_runtime import accept, isolated_add, snapshot, step_s1
+
+    from memos.project_memory.add_queue import Worker
+    from memos.project_memory.add_queue.steps import ExtractStep, StepContext
+
+    with isolated_add() as (db, store, acceptance):
+        accept(
+            acceptance,
+            "defer",
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "Please summarize my report."},
+                    file_part(media_url("review-delayed-file.md")),
+                ],
+            },
+        )
+        acceptance.close_open("s", conversation_id="scope")
+        step_s1(db, store, Mock())
+        hub = Mock()
+        step = ExtractStep(db, StepContext(store, hub))
+        lease = timedelta(seconds=60)
+        job = db.claim_job(step.stage, lease)
+        assert job is not None
+        before = datetime.now(timezone.utc)
+        Worker(db, step, 1, lease).run_job(job)
+        [result] = snapshot(store)
+        saved = result["job"]
+        hub.write.assert_not_called()
+        assert saved["stage"] == 2 and saved["attempt"] == 0
+        assert saved["lease_token"] is None and saved["lease_until"] is None
+        assert saved["next_retry_time"] is not None
+        delay = (datetime.fromisoformat(saved["next_retry_time"]) - before).total_seconds()
+        assert 20 <= delay <= 45, delay
+        assert saved["drafts"] == [] and result["episode"]["episode_summary"] is None
