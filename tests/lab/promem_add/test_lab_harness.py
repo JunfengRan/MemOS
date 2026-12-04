@@ -11,7 +11,11 @@ def load_lab_module(name):
     spec = importlib.util.spec_from_file_location(name, directory / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
-    spec.loader.exec_module(module)
+    sys.path.insert(0, str(directory))
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path.pop(0)
     return module
 
 
@@ -66,3 +70,67 @@ def test_fixture_can_fail_only_the_requested_model_call():
     failed, error = provider.chat_response({"messages": [{"content": "ADD_LAB_MODEL_UNAVAILABLE"}]})
     assert ok == 200 and data["choices"]
     assert failed == 503 and error["error"]["type"] == "fixture_unavailable"
+
+
+def test_review_judge_mounts_only_http_cases_and_results(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    lab = load_lab_module("run")
+    args = []
+
+    def run(command, **kwargs):
+        args.extend(command)
+        (tmp_path / "blackbox.junit.xml").write_text('<testsuite tests="1"/>')
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(lab.subprocess, "run", run)
+    docker = lab.DockerLab(["docker"], tmp_path, 10)
+    assert (
+        docker.run_tests("blackbox", "candidate", None, contract="review")["blackbox"]["counts"][
+            "passed"
+        ]
+        == 1
+    )
+    assert lab.JUDGE_IMAGE in args
+    assert "candidate" not in args
+    assert any("target=/judge,readonly" in arg for arg in args)
+    assert not any("DSN" in arg or "target=/private" in arg for arg in args)
+
+
+def test_review_report_requires_a_result_for_each_declared_probe(tmp_path):
+    coverage = load_lab_module("review_coverage")
+    xml = tmp_path / "stage.junit.xml"
+    xml.write_text(
+        '<testsuite><testcase classname="tests.test_case" name="test_example[yes]"/>'
+        '<testcase classname="tests.test_case" name="test_example[no]"><failure/>'
+        "</testcase></testsuite>"
+    )
+    manifest = tmp_path / "coverage.json"
+    manifest.write_text(
+        '[{"figure":"01","id":"a","branch":"accept","nodeids":["test_case.py::test_example[yes]"]},'
+        '{"figure":"02","id":"b","branch":"reject","nodeids":["test_case.py::test_example[no]"]},'
+        '{"figure":"03","id":"c","branch":"rollback","nodeids":["test_case.py::test_rollback"]}]'
+    )
+    report = coverage.coverage_report([manifest], coverage.junit_cases([xml]), require_figures=True)
+    assert report["counts"] == {"passed": 1, "failed": 1, "error": 0, "skipped": 0, "not_run": 1}
+    assert report["missing_figures"] == [f"{n:02d}" for n in range(4, 17)]
+
+
+def test_embedding_fixture_fault_is_searchable_by_lexical_fallback():
+    provider = load_lab_module("fixture_provider")
+    assert provider.embedding_response({"input": "ordinary source"})[0] == 200
+    assert provider.embedding_response({"input": ["ADD_LAB_EMBED_UNAVAILABLE"]})[0] == 503
+
+
+def test_projection_model_fixture_returns_the_supplied_evidence_id():
+    provider = load_lab_module("fixture_provider")
+    messages = [
+        {"role": "system", "content": "Return drafts."},
+        {
+            "role": "user",
+            "content": '{"episode":[{"id":"submitted","role":"user",'
+            '"content":"ReviewLedger export uses weekly snapshots."}]}',
+        },
+    ]
+    [draft] = provider.review_output(messages)["drafts"]
+    assert draft["message_id"] == "submitted"

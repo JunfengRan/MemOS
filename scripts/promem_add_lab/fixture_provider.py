@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import time
 
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -10,6 +11,12 @@ from urllib.parse import urlsplit
 
 
 EMBEDDING_DIMENSION = 1024
+MODEL_OUTAGE = "ADD_LAB_MODEL_UNAVAILABLE"
+EMBED_OUTAGE = "ADD_LAB_EMBED_UNAVAILABLE"
+SLOW_MODEL = "ADD_LAB_REVIEW_SLOW_MODEL"
+REVIEW_DELIVERABLE = "ReviewLedger export"
+REVIEW_UNMATCHED = "reviewunmatchedneedle"
+REVIEW_BAD_QUOTE = "reviewbadquoteneedle"
 
 
 def embeddings(body: dict) -> dict:
@@ -24,6 +31,107 @@ def embeddings(body: dict) -> dict:
     return {"object": "list", "data": rows, "model": body.get("model", "lab-embed")}
 
 
+def embedding_response(body: dict) -> tuple[HTTPStatus, dict]:
+    if EMBED_OUTAGE in json.dumps(body.get("input", [])):
+        return HTTPStatus.SERVICE_UNAVAILABLE, {
+            "error": {
+                "message": "Lab requested an embedding outage",
+                "type": "fixture_unavailable",
+            },
+        }
+    return HTTPStatus.OK, embeddings(body)
+
+
+def review_output(messages: list[dict]) -> dict | None:
+    """Script only explicit synthetic conversations, matching dynamic IDs from model inputs."""
+    system = next((m["content"] for m in messages if m.get("role") == "system"), "")
+    user = next((m["content"] for m in reversed(messages) if m.get("role") == "user"), "")
+    if not isinstance(system, str) or not isinstance(user, str):
+        return None
+    if not any(
+        marker in user for marker in (REVIEW_DELIVERABLE, REVIEW_UNMATCHED, REVIEW_BAD_QUOTE)
+    ):
+        return None
+    try:
+        inputs = json.loads(user)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(inputs, dict):
+        return None
+    if "drafts" in system and isinstance(inputs.get("episode"), list):
+        drafts = []
+        for row in inputs["episode"]:
+            content = row.get("content", "")
+            if not any(
+                marker in content
+                for marker in (REVIEW_DELIVERABLE, REVIEW_UNMATCHED, REVIEW_BAD_QUOTE)
+            ):
+                continue
+            kind, origin = (
+                ("decision", "member") if row.get("role") == "user" else ("timeline", "delegated")
+            )
+            drafts.append(
+                {
+                    "kind": kind,
+                    "origin": origin,
+                    "message_id": row.get("id", row.get("message_id")),
+                    "content": content,
+                    "quote": "different unsubmitted evidence"
+                    if REVIEW_BAD_QUOTE in content
+                    else content,
+                }
+            )
+        return {
+            "episode_summary": REVIEW_DELIVERABLE if REVIEW_DELIVERABLE in user else "",
+            "drafts": drafts,
+            "carry": "",
+        }
+    if "clusters" in system and "episodes" in inputs:
+        selected = [
+            ep["id"]
+            for ep in inputs["episodes"]
+            if REVIEW_DELIVERABLE in json.dumps(ep, ensure_ascii=False)
+        ]
+        return {
+            "clusters": [
+                {
+                    "episode_ids": selected,
+                    "name": REVIEW_DELIVERABLE,
+                    "deliverable": REVIEW_DELIVERABLE,
+                    "independently_deliverable": True,
+                    "affects_existing_decisions": False,
+                }
+            ]
+            if selected
+            else []
+        }
+    if "action" in system and "candidates" in inputs:
+        target = next(
+            (
+                candidate["id"]
+                for candidate in inputs["candidates"]
+                if REVIEW_DELIVERABLE in json.dumps(candidate)
+            ),
+            None,
+        )
+        if target:
+            return {
+                "action": "attach",
+                "topic_id": target,
+                "episode_deliverable": REVIEW_DELIVERABLE,
+                "topic_deliverable": REVIEW_DELIVERABLE,
+                "same_deliverable": True,
+                "relationship": "same_work",
+                "positive_basis": "same_goal",
+                "independently_deliverable": False,
+                "affects_existing_decisions": True,
+            }
+        return {"action": "stage"}
+    if "description" in system and "summary" in system and "drafts" not in system:
+        return {"summary": REVIEW_DELIVERABLE, "description": REVIEW_DELIVERABLE}
+    return None
+
+
 def completion(body: dict) -> dict:
     # Empty extraction is useful for lifecycle tests. Stage-specific model outputs
     # are supplied by white-box tests at the model boundary.
@@ -36,10 +144,16 @@ def completion(body: dict) -> dict:
         "memories": [],
         "items": [],
     }
-    if any(isinstance(message.get("content"), list) for message in body.get("messages", [])):
-        content = "Synthetic attachment showing a blue circle on a white background."
+    messages = body.get("messages", [])
+    if any(isinstance(message.get("content"), list) for message in messages):
+        content = json.dumps(
+            {
+                "summary": "Synthetic blue circle reviewimageproof on a white background.",
+                "memory list": [{"key": "circle", "value": "A blue circle", "tags": ["synthetic"]}],
+            }
+        )
     else:
-        content = json.dumps(result)
+        content = json.dumps(review_output(messages) or result)
     return {
         "id": "chatcmpl-lab",
         "object": "chat.completion",
@@ -57,10 +171,13 @@ def completion(body: dict) -> dict:
 
 
 def chat_response(body: dict) -> tuple[HTTPStatus, dict]:
-    if "ADD_LAB_MODEL_UNAVAILABLE" in json.dumps(body.get("messages", [])):
+    payload = json.dumps(body.get("messages", []))
+    if MODEL_OUTAGE in payload:
         return HTTPStatus.SERVICE_UNAVAILABLE, {
             "error": {"message": "Lab requested a model outage", "type": "fixture_unavailable"},
         }
+    if SLOW_MODEL in payload:
+        time.sleep(1.5)
     return HTTPStatus.OK, completion(body)
 
 
@@ -83,6 +200,20 @@ class ProviderHandler(BaseHTTPRequestHandler):
             self.reply_bytes(
                 HTTPStatus.OK, "text/plain", b"Synthetic note for the Add verification lab."
             )
+        elif path == "/review-delayed-file.md":
+            time.sleep(1.5)
+            self.reply_bytes(HTTPStatus.OK, "text/markdown", b"# Delayed\nreviewdelayedproof")
+        elif path == "/review-long-file.md":
+            text = (
+                "# Review\n\n"
+                + "\n".join(
+                    f"## Section {section}\n" + "distinct synthetic deployment evidence " * 130
+                    for section in range(10)
+                )
+                + "\n\n| metric | value |\n|---|---|\n| cache | on |\n\n"
+                + "```python\nresult = 42\n```\n"
+            )
+            self.reply_bytes(HTTPStatus.OK, "text/markdown", text.encode())
         elif path == "/image.png":
             png = base64.b64decode(
                 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII="
@@ -112,7 +243,7 @@ class ProviderHandler(BaseHTTPRequestHandler):
                 return
             body = json.loads(self.rfile.read(length))
             if path.endswith("/embeddings"):
-                self.reply(HTTPStatus.OK, embeddings(body))
+                self.reply(*embedding_response(body))
             elif path.endswith("/chat/completions"):
                 self.reply(*chat_response(body))
             else:

@@ -1,0 +1,154 @@
+[
+  {
+    "id": "DDL-01A",
+    "figure": "DDL",
+    "branch": "spaces · 列、类型、非空、缺省值与生成表达式",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_columns[spaces]"
+    ]
+  },
+  {
+    "id": "DDL-01B",
+    "figure": "DDL",
+    "branch": "spaces · 索引方法、键、排序和部分索引谓词",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_index_keys_and_predicates[spaces]"
+    ]
+  },
+  {
+    "id": "DDL-01C",
+    "figure": "DDL",
+    "branch": "spaces · 主键、关联约束、检查与级联",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_constraints[spaces]"
+    ]
+  },
+  {
+    "id": "DDL-02A",
+    "figure": "DDL",
+    "branch": "topics · 列、类型、非空、缺省值与生成表达式",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_columns[topics]"
+    ]
+  },
+  {
+    "id": "DDL-02B",
+    "figure": "DDL",
+    "branch": "topics · 索引方法、键、排序和部分索引谓词",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_index_keys_and_predicates[topics]"
+    ]
+  },
+  {
+    "id": "DDL-02C",
+    "figure": "DDL",
+    "branch": "topics · 主键、关联约束、检查与级联",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_constraints[topics]"
+    ]
+  },
+  {
+    "id": "DDL-03A",
+    "figure": "DDL",
+    "branch": "project_entries · 列、类型、非空、缺省值与生成表达式",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_columns[project_entries]"
+    ]
+  },
+  {
+    "id": "DDL-03B",
+    "figure": "DDL",
+    "branch": "project_entries · 索引方法、键、排序和部分索引谓词",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_index_keys_and_predicates[project_entries]"
+    ]
+  },
+  {
+    "id": "DDL-03C",
+    "figure": "DDL",
+    "branch": "project_entries · 主键、关联约束、检查与级联",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_constraints[project_entries]"
+    ]
+  },
+  {
+    "id": "DDL-04A",
+    "figure": "DDL",
+    "branch": "messages · 列、类型、非空、缺省值与生成表达式",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_columns[messages]"
+    ]
+  },
+  {
+    "id": "DDL-04B",
+    "figure": "DDL",
+    "branch": "messages · 索引方法、键、排序和部分索引谓词",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_index_keys_and_predicates[messages]"
+    ]
+  },
+  {
+    "id": "DDL-04C",
+    "figure": "DDL",
+    "branch": "messages · 主键、关联约束、检查与级联",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_constraints[messages]"
+    ]
+  },
+  {
+    "id": "DDL-05A",
+    "figure": "DDL",
+    "branch": "episodes · 列、类型、非空、缺省值与生成表达式",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_columns[episodes]"
+    ]
+  },
+  {
+    "id": "DDL-05B",
+    "figure": "DDL",
+    "branch": "episodes · 索引方法、键、排序和部分索引谓词",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_index_keys_and_predicates[episodes]"
+    ]
+  },
+  {
+    "id": "DDL-05C",
+    "figure": "DDL",
+    "branch": "episodes · 主键、关联约束、检查与级联",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_constraints[episodes]"
+    ]
+  },
+  {
+    "id": "DDL-06A",
+    "figure": "DDL",
+    "branch": "add_jobs · 列、类型、非空、缺省值与生成表达式",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_columns[add_jobs]"
+    ]
+  },
+  {
+    "id": "DDL-06B",
+    "figure": "DDL",
+    "branch": "add_jobs · 索引方法、键、排序和部分索引谓词",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_index_keys_and_predicates[add_jobs]"
+    ]
+  },
+  {
+    "id": "DDL-06C",
+    "figure": "DDL",
+    "branch": "add_jobs · 主键、关联约束、检查与级联",
+    "nodeids": [
+      "test_review_schema.py::test_reviewed_constraints[add_jobs]"
+    ]
+  },
+  {
+    "id": "DDL-07",
+    "figure": "DDL",
+    "branch": "移除四张旧运行表",
+    "nodeids": [
+      "test_review_schema.py::test_obsolete_live_tables_are_absent"
+    ]
+  }
+]
