@@ -726,5 +726,61 @@
     "nodeids": [
       "test_review_accept.py::test_s1_checkpoint_skips_turns_already_judged"
     ]
+  },
+  {
+    "id": "A092",
+    "figure": "05",
+    "branch": "解析遇到短暂失败后重新领取并成功",
+    "nodeids": [
+      "test_review_accept.py::test_attachment_failure_can_recover_on_second_claim"
+    ]
+  },
+  {
+    "id": "A093",
+    "figure": "04",
+    "branch": "按偏移去重叠恢复字段，按码点分页且每页重验空间",
+    "nodeids": [
+      "test_review_accept.py::test_read_original_merges_overlaps_paginates_code_points_and_rechecks_space"
+    ]
+  },
+  {
+    "id": "A094",
+    "figure": "04",
+    "branch": "grep 默认匹配区分大小写",
+    "nodeids": [
+      "test_review_accept.py::test_grep_filters_and_returns_original_code_point_offsets[case-sensitive]"
+    ]
+  },
+  {
+    "id": "A095",
+    "figure": "04",
+    "branch": "grep 忽略大小写并定位 Unicode 原字段范围",
+    "nodeids": [
+      "test_review_accept.py::test_grep_filters_and_returns_original_code_point_offsets[case-folded]"
+    ]
+  },
+  {
+    "id": "A096",
+    "figure": "04",
+    "branch": "grep 按角色过滤",
+    "nodeids": [
+      "test_review_accept.py::test_grep_filters_and_returns_original_code_point_offsets[role-filter]"
+    ]
+  },
+  {
+    "id": "A097",
+    "figure": "04",
+    "branch": "grep 按工具名过滤",
+    "nodeids": [
+      "test_review_accept.py::test_grep_filters_and_returns_original_code_point_offsets[tool-filter]"
+    ]
+  },
+  {
+    "id": "A098",
+    "figure": "04",
+    "branch": "grep 只匹配指定会话与空间可见区间",
+    "nodeids": [
+      "test_review_accept.py::test_grep_filters_and_returns_original_code_point_offsets[scope-filter]"
+    ]
   }
 ]

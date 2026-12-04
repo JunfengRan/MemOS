@@ -1392,3 +1392,130 @@ def test_s2_pending_attachment_defers_without_failure_or_model_call():
         delay = (datetime.fromisoformat(saved["next_retry_time"]) - before).total_seconds()
         assert 20 <= delay <= 45, delay
         assert saved["drafts"] == [] and result["episode"]["episode_summary"] is None
+
+
+def test_attachment_failure_can_recover_on_second_claim():
+    from review_accept_runtime import accept, isolated_add
+
+    from memos.project_memory.add_attachments import AttachmentParser
+
+    with isolated_add() as (_, store, acceptance):
+        accept(
+            acceptance,
+            "attachment-retry",
+            {
+                "role": "user",
+                "message_id": "pending-retry",
+                "content": [
+                    {"type": "text", "text": "Keep this original."},
+                    file_part(media_url("attachment.txt")),
+                ],
+            },
+        )
+        parser_impl = Mock(side_effect=[TimeoutError("synthetic transient"), "Parsed on retry."])
+        parser = AttachmentParser(store, image=None, file=parser_impl)
+        assert parser.parse_messages("p", "scope", ["pending-retry"], retry=True) == 1
+        assert parser_impl.call_count == 2
+        with store.transaction(readonly=True) as cursor:
+            cursor.execute(
+                "SELECT to_jsonb(m) AS raw FROM messages m WHERE message_id='pending-retry'"
+            )
+            all_rows = [row["raw"] for row in cursor.fetchall()]
+        # The test covers the retry protocol. The row-layout tests separately enforce new storage.
+        meta = [row["attachment"] for row in all_rows if row.get("attachment")]
+        if not meta:
+            meta = all_rows[0]["attachments"]
+        [parsed] = meta
+        assert (parsed["status"], parsed["attempt"]) == ("done", 2)
+        assert any(row["content"] == "Keep this original." for row in all_rows)
+
+
+def test_read_original_merges_overlaps_paginates_code_points_and_rechecks_space():
+    from review_accept_runtime import accept, isolated_add
+
+    from memos.project_memory.store import RetrievalStore, Scope
+
+    with isolated_add() as (db, store, acceptance):
+        original = "\n\n".join("𠮷 Cache row " * 60 for _ in range(35))
+        accept(acceptance, "read", {"role": "user", "message_id": "original", "content": original})
+        with store.transaction() as cur:
+            cur.execute(
+                "INSERT INTO spaces (id, project_id, space_name) VALUES ('other','p','empty')"
+            )
+        retrieval = RetrievalStore(db)
+        allowed = Scope("p", ("s",))
+        denied = Scope("p", ("other",))
+        start, limit = 1199, 769
+        page = retrieval.read_message(allowed, "scope", "original", "/content", start, limit)
+        assert page["content"] == original[start : start + limit]
+        assert page["next_start"] == start + limit
+        assert (
+            retrieval.read_message(denied, "scope", "original", "/content", page["next_start"])
+            is None
+        )
+        tail = retrieval.read_message(
+            allowed, "scope", "original", "/content", len(original) - 4, limit
+        )
+        assert tail["content"] == original[-4:] and tail["next_start"] is None
+        assert (
+            retrieval.read_message(allowed, "scope", "original", "/content", len(original) + 1)
+            is None
+        )
+        assert retrieval.read_message(allowed, "scope", "original", "/tool_calls/0/private") is None
+
+
+@pytest.mark.parametrize(
+    ("ignore_case", "role", "tool_name", "scope_id", "matches"),
+    [
+        pytest.param(False, "assistant", "trace_cache", "s", False, id="case-sensitive"),
+        pytest.param(True, "assistant", "trace_cache", "s", True, id="case-folded"),
+        pytest.param(True, "tool", "trace_cache", "s", False, id="role-filter"),
+        pytest.param(True, "assistant", "another_tool", "s", False, id="tool-filter"),
+        pytest.param(True, "assistant", "trace_cache", "other", False, id="scope-filter"),
+    ],
+)
+def test_grep_filters_and_returns_original_code_point_offsets(
+    ignore_case, role, tool_name, scope_id, matches
+):
+    from review_accept_runtime import accept, isolated_add
+
+    from memos.project_memory.store import RetrievalStore, Scope
+
+    with isolated_add() as (db, store, acceptance):
+        argument = '{"name":"🐣 ERR42"}'
+        accept(
+            acceptance,
+            "grep",
+            {"role": "assistant", "message_id": "invocation", "tool_calls": [call(argument)]},
+        )
+        accept(
+            acceptance,
+            "other",
+            {"role": "assistant", "message_id": "outside", "tool_calls": [call(argument)]},
+            session="another-session",
+        )
+        with store.transaction() as cur:
+            cur.execute(
+                "INSERT INTO spaces (id, project_id, space_name) VALUES ('other','p','empty')"
+            )
+        retrieval = RetrievalStore(db)
+        result = retrieval.grep_messages(
+            Scope("p", (scope_id,)),
+            "err42",
+            role=role,
+            tool_name=tool_name,
+            ignore_case=ignore_case,
+            conversation_id="scope",
+        )
+        if matches:
+            [row] = result["matches"]
+            ref = row["source_ref"]
+            start = argument.index("ERR42")
+            assert ref == {
+                "message_id": "invocation",
+                "source_path": "/tool_calls/0/function/arguments",
+                "start": start,
+                "end": start + 5,
+            }
+        else:
+            assert result["matches"] == []
