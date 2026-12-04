@@ -1,0 +1,450 @@
+[
+  {
+    "id": "B01",
+    "figure": "01",
+    "branch": "拒绝无效的写入范围或会话 · missing-user",
+    "nodeids": [
+      "test_review_http.py::test_add_rejects_bad_scope_or_session[missing-user]"
+    ]
+  },
+  {
+    "id": "B02",
+    "figure": "01",
+    "branch": "拒绝无效的写入范围或会话 · empty-user",
+    "nodeids": [
+      "test_review_http.py::test_add_rejects_bad_scope_or_session[empty-user]"
+    ]
+  },
+  {
+    "id": "B03",
+    "figure": "01",
+    "branch": "拒绝无效的写入范围或会话 · missing-spaces",
+    "nodeids": [
+      "test_review_http.py::test_add_rejects_bad_scope_or_session[missing-spaces]"
+    ]
+  },
+  {
+    "id": "B04",
+    "figure": "01",
+    "branch": "拒绝无效的写入范围或会话 · null-spaces",
+    "nodeids": [
+      "test_review_http.py::test_add_rejects_bad_scope_or_session[null-spaces]"
+    ]
+  },
+  {
+    "id": "B05",
+    "figure": "01",
+    "branch": "拒绝无效的写入范围或会话 · empty-spaces",
+    "nodeids": [
+      "test_review_http.py::test_add_rejects_bad_scope_or_session[empty-spaces]"
+    ]
+  },
+  {
+    "id": "B06",
+    "figure": "01",
+    "branch": "拒绝无效的写入范围或会话 · blank-space",
+    "nodeids": [
+      "test_review_http.py::test_add_rejects_bad_scope_or_session[blank-space]"
+    ]
+  },
+  {
+    "id": "B07",
+    "figure": "01",
+    "branch": "拒绝无效的写入范围或会话 · null-member",
+    "nodeids": [
+      "test_review_http.py::test_add_rejects_bad_scope_or_session[null-member]"
+    ]
+  },
+  {
+    "id": "B08",
+    "figure": "01",
+    "branch": "拒绝无效的写入范围或会话 · too-many",
+    "nodeids": [
+      "test_review_http.py::test_add_rejects_bad_scope_or_session[too-many]"
+    ]
+  },
+  {
+    "id": "B09",
+    "figure": "01",
+    "branch": "拒绝无效的写入范围或会话 · unknown-space",
+    "nodeids": [
+      "test_review_http.py::test_add_rejects_bad_scope_or_session[unknown-space]"
+    ]
+  },
+  {
+    "id": "B10",
+    "figure": "01",
+    "branch": "拒绝无效的写入范围或会话 · reserved-session",
+    "nodeids": [
+      "test_review_http.py::test_add_rejects_bad_scope_or_session[reserved-session]"
+    ]
+  },
+  {
+    "id": "B11",
+    "figure": "01",
+    "branch": "异步写入多个去重空间，外部空间看不到原文",
+    "nodeids": [
+      "test_review_http.py::test_add_writes_all_requested_spaces_once_and_search_excludes_others"
+    ]
+  },
+  {
+    "id": "B12",
+    "figure": "01",
+    "branch": "空间核对失败，原文与任务均不可见 · mixed-missing",
+    "nodeids": [
+      "test_review_http.py::test_mixed_invalid_space_is_atomic[mixed-missing]"
+    ]
+  },
+  {
+    "id": "B13",
+    "figure": "01",
+    "branch": "空间核对失败，原文与任务均不可见 · cross-project",
+    "nodeids": [
+      "test_review_http.py::test_mixed_invalid_space_is_atomic[cross-project]"
+    ]
+  },
+  {
+    "id": "B14",
+    "figure": "02",
+    "branch": "非法消息未受理 · empty",
+    "nodeids": [
+      "test_review_http.py::test_invalid_messages_do_not_create_task[empty]"
+    ]
+  },
+  {
+    "id": "B15",
+    "figure": "02",
+    "branch": "非法消息未受理 · string",
+    "nodeids": [
+      "test_review_http.py::test_invalid_messages_do_not_create_task[string]"
+    ]
+  },
+  {
+    "id": "B16",
+    "figure": "02",
+    "branch": "非法消息未受理 · bad-role",
+    "nodeids": [
+      "test_review_http.py::test_invalid_messages_do_not_create_task[bad-role]"
+    ]
+  },
+  {
+    "id": "B17",
+    "figure": "02",
+    "branch": "非法消息未受理 · system-only",
+    "nodeids": [
+      "test_review_http.py::test_invalid_messages_do_not_create_task[system-only]"
+    ]
+  },
+  {
+    "id": "B18",
+    "figure": "02",
+    "branch": "非法消息未受理 · missing-content",
+    "nodeids": [
+      "test_review_http.py::test_invalid_messages_do_not_create_task[missing-content]"
+    ]
+  },
+  {
+    "id": "B19",
+    "figure": "02",
+    "branch": "非法消息未受理 · all-unsupported-parts",
+    "nodeids": [
+      "test_review_http.py::test_invalid_messages_do_not_create_task[all-unsupported-parts]"
+    ]
+  },
+  {
+    "id": "B20",
+    "figure": "02",
+    "branch": "非法消息未受理 · missing-tool-id",
+    "nodeids": [
+      "test_review_http.py::test_invalid_messages_do_not_create_task[missing-tool-id]"
+    ]
+  },
+  {
+    "id": "B21",
+    "figure": "02",
+    "branch": "非法消息未受理 · duplicate-id",
+    "nodeids": [
+      "test_review_http.py::test_invalid_messages_do_not_create_task[duplicate-id]"
+    ]
+  },
+  {
+    "id": "B22",
+    "figure": "02",
+    "branch": "非法消息未受理 · blank-id",
+    "nodeids": [
+      "test_review_http.py::test_invalid_messages_do_not_create_task[blank-id]"
+    ]
+  },
+  {
+    "id": "B23",
+    "figure": "02",
+    "branch": "末条日期不合法时整批未受理 · relative",
+    "nodeids": [
+      "test_review_http.py::test_invalid_last_date_leaves_no_partial_source[relative]"
+    ]
+  },
+  {
+    "id": "B24",
+    "figure": "02",
+    "branch": "末条日期不合法时整批未受理 · date-only",
+    "nodeids": [
+      "test_review_http.py::test_invalid_last_date_leaves_no_partial_source[date-only]"
+    ]
+  },
+  {
+    "id": "B25",
+    "figure": "02",
+    "branch": "末条日期不合法时整批未受理 · time-only",
+    "nodeids": [
+      "test_review_http.py::test_invalid_last_date_leaves_no_partial_source[time-only]"
+    ]
+  },
+  {
+    "id": "B26",
+    "figure": "02",
+    "branch": "末条日期不合法时整批未受理 · missing-seconds",
+    "nodeids": [
+      "test_review_http.py::test_invalid_last_date_leaves_no_partial_source[missing-seconds]"
+    ]
+  },
+  {
+    "id": "B27",
+    "figure": "02",
+    "branch": "末条日期不合法时整批未受理 · leap-second",
+    "nodeids": [
+      "test_review_http.py::test_invalid_last_date_leaves_no_partial_source[leap-second]"
+    ]
+  },
+  {
+    "id": "B28",
+    "figure": "02",
+    "branch": "末条日期不合法时整批未受理 · bad-offset",
+    "nodeids": [
+      "test_review_http.py::test_invalid_last_date_leaves_no_partial_source[bad-offset]"
+    ]
+  },
+  {
+    "id": "B29",
+    "figure": "02",
+    "branch": "合法时间格式可受理并检索 · missing",
+    "nodeids": [
+      "test_review_http.py::test_valid_times_keep_raw_text_recallable[missing]"
+    ]
+  },
+  {
+    "id": "B30",
+    "figure": "02",
+    "branch": "合法时间格式可受理并检索 · rfc-z",
+    "nodeids": [
+      "test_review_http.py::test_valid_times_keep_raw_text_recallable[rfc-z]"
+    ]
+  },
+  {
+    "id": "B31",
+    "figure": "02",
+    "branch": "合法时间格式可受理并检索 · comma-compact",
+    "nodeids": [
+      "test_review_http.py::test_valid_times_keep_raw_text_recallable[comma-compact]"
+    ]
+  },
+  {
+    "id": "B32",
+    "figure": "02",
+    "branch": "合法时间格式可受理并检索 · colon-offset",
+    "nodeids": [
+      "test_review_http.py::test_valid_times_keep_raw_text_recallable[colon-offset]"
+    ]
+  },
+  {
+    "id": "B33",
+    "figure": "02",
+    "branch": "合法时间格式可受理并检索 · deployment-zone",
+    "nodeids": [
+      "test_review_http.py::test_valid_times_keep_raw_text_recallable[deployment-zone]"
+    ]
+  },
+  {
+    "id": "B34",
+    "figure": "03",
+    "branch": "缺省会话触发关闭且无开放消息 · empty",
+    "nodeids": [
+      "test_review_http.py::test_absent_session_closes_and_completes[empty]"
+    ]
+  },
+  {
+    "id": "B35",
+    "figure": "03",
+    "branch": "缺省会话触发关闭且无开放消息 · default",
+    "nodeids": [
+      "test_review_http.py::test_absent_session_closes_and_completes[default]"
+    ]
+  },
+  {
+    "id": "B36",
+    "figure": "03",
+    "branch": "缺省会话触发关闭且无开放消息 · omitted",
+    "nodeids": [
+      "test_review_http.py::test_absent_session_closes_and_completes[omitted]"
+    ]
+  },
+  {
+    "id": "B37",
+    "figure": "16",
+    "branch": "关闭段处理中 running，处理后 completed",
+    "nodeids": [
+      "test_review_http.py::test_task_status_running_then_completed_for_closed_episode"
+    ]
+  },
+  {
+    "id": "B38",
+    "figure": "16",
+    "branch": "找不到任务与缺少查询参数",
+    "nodeids": [
+      "test_review_http.py::test_task_status_unknown_and_missing_are_distinct"
+    ]
+  },
+  {
+    "id": "B39",
+    "figure": "03",
+    "branch": "7 个 turn 开放，第 8 个 turn 关闭",
+    "nodeids": [
+      "test_review_http.py::test_eighth_user_turn_closes_an_open_episode"
+    ]
+  },
+  {
+    "id": "B40",
+    "figure": "03",
+    "branch": "达到原文字数时关闭",
+    "nodeids": [
+      "test_review_http.py::test_character_budget_can_close_before_eight_turns"
+    ]
+  },
+  {
+    "id": "B41",
+    "figure": "08",
+    "branch": "模型持续失败，任务 failed，原文仍可召回",
+    "nodeids": [
+      "test_review_http.py::test_provider_outage_reaches_failed_and_keeps_original"
+    ]
+  },
+  {
+    "id": "B42",
+    "figure": "01",
+    "branch": "只有个人记忆内容，项目路径为空操作",
+    "nodeids": [
+      "test_review_http.py::test_no_role_personal_source_leaves_no_project_task"
+    ]
+  },
+  {
+    "id": "B43",
+    "figure": "03",
+    "branch": "跨任务重复 message_id 继续追加",
+    "nodeids": [
+      "test_review_http.py::test_repeated_message_id_appends_when_delivered_under_a_new_task"
+    ]
+  },
+  {
+    "id": "B44",
+    "figure": "04",
+    "branch": "原文立即可查，Unicode 与换行准确，注入文本未召回",
+    "nodeids": [
+      "test_review_http.py::test_exact_unicode_text_before_episode_closes_and_injection_is_hidden"
+    ]
+  },
+  {
+    "id": "B45",
+    "figure": "04",
+    "branch": "向量服务不可用时仍可作全文召回",
+    "nodeids": [
+      "test_review_http.py::test_fulltext_source_survives_embedding_outage"
+    ]
+  },
+  {
+    "id": "B46",
+    "figure": "05",
+    "branch": "解析附件后可查原文与附件 · inline-file",
+    "nodeids": [
+      "test_review_http.py::test_attachment_text_becomes_searchable_in_open_episode[inline-file]"
+    ]
+  },
+  {
+    "id": "B47",
+    "figure": "05",
+    "branch": "解析附件后可查原文与附件 · download-file",
+    "nodeids": [
+      "test_review_http.py::test_attachment_text_becomes_searchable_in_open_episode[download-file]"
+    ]
+  },
+  {
+    "id": "B48",
+    "figure": "05",
+    "branch": "解析附件后可查原文与附件 · vision-image",
+    "nodeids": [
+      "test_review_http.py::test_attachment_text_becomes_searchable_in_open_episode[vision-image]"
+    ]
+  },
+  {
+    "id": "B49",
+    "figure": "05",
+    "branch": "不可解析附件不会阻塞任务 · unsupported-audio",
+    "nodeids": [
+      "test_review_http.py::test_unsupported_or_failed_media_preserves_text_and_finishes[unsupported-audio]"
+    ]
+  },
+  {
+    "id": "B50",
+    "figure": "05",
+    "branch": "不可解析附件不会阻塞任务 · unsupported-file-id",
+    "nodeids": [
+      "test_review_http.py::test_unsupported_or_failed_media_preserves_text_and_finishes[unsupported-file-id]"
+    ]
+  },
+  {
+    "id": "B51",
+    "figure": "05",
+    "branch": "不可解析附件不会阻塞任务 · failed-download",
+    "nodeids": [
+      "test_review_http.py::test_unsupported_or_failed_media_preserves_text_and_finishes[failed-download]"
+    ]
+  },
+  {
+    "id": "B52",
+    "figure": "15",
+    "branch": "清空本空间后，保留其他空间的原文可见范围",
+    "nodeids": [
+      "test_review_http.py::test_space_clear_drops_only_its_raw_access"
+    ]
+  },
+  {
+    "id": "B53",
+    "figure": "10",
+    "branch": "无归属草稿保持暂存，原文可查，主题列表为空",
+    "nodeids": [
+      "test_review_http.py::test_unmatched_episode_keeps_raw_source_without_publishing_a_topic"
+    ]
+  },
+  {
+    "id": "B54",
+    "figure": "08",
+    "branch": "模型捏造引文不发布为条目",
+    "nodeids": [
+      "test_review_http.py::test_unverified_quote_cannot_publish"
+    ]
+  },
+  {
+    "id": "B55",
+    "figure": "11",
+    "branch": "显式 Formation 成功后可读主题摘要、条目和出处",
+    "nodeids": [
+      "test_review_http.py::test_formation_publishes_topic_overview_and_entries_in_the_selected_space"
+    ]
+  },
+  {
+    "id": "B56",
+    "figure": "10",
+    "branch": "按 space_id 列出主题，未知空间返回 404",
+    "nodeids": [
+      "test_review_http.py::test_topic_list_uses_space_id_and_unknown_space_is_not_an_empty_page"
+    ]
+  }
+]
