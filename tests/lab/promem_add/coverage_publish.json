@@ -300,7 +300,7 @@
     "figure": "15",
     "branch": "清空水位处置任务为完成且不回写或重试，早于水位",
     "nodeids": [
-      "test_review_queue.py::test_s4_clear_fence_completes_without_writing_or_spending_retry[before-clear]"
+      "test_review_queue.py::test_s4_publication_receipt_and_clear_fence[before-clear]"
     ]
   },
   {
@@ -308,7 +308,7 @@
     "figure": "15",
     "branch": "清空水位处置任务为完成且不回写或重试，等于水位",
     "nodeids": [
-      "test_review_queue.py::test_s4_clear_fence_completes_without_writing_or_spending_retry[equals-clear]"
+      "test_review_queue.py::test_s4_publication_receipt_and_clear_fence[equals-clear]"
     ]
   },
   {
@@ -674,7 +674,7 @@
   {
     "id": "P85",
     "figure": "15",
-    "branch": "标题变化单独递增版本，独立合并来源与时间范围",
+    "branch": "标题变化单独递增版本，独立合并来源、Anchor 及最近时间",
     "nodeids": [
       "test_review_publish.py::test_topic_header_changes_version_while_sources_and_time_merge_independently"
     ]
@@ -701,6 +701,14 @@
     "branch": "按消息字符量归属模型用量，起止时间取首尾事件",
     "nodeids": [
       "test_review_publish.py::test_task_metrics_attribute_usage_by_turn_characters_and_finish_time"
+    ]
+  },
+  {
+    "id": "P89",
+    "figure": "15",
+    "branch": "清空水位后成功提交，stage 5 与通道收据及 Topic 关联一起持久化",
+    "nodeids": [
+      "test_review_queue.py::test_s4_publication_receipt_and_clear_fence[after-clear]"
     ]
   }
 ]

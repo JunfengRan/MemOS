@@ -567,8 +567,8 @@ def test_internal_status_does_not_expose_unowned_or_unknown_task(already_known):
     assert AddAcceptance(_MetricStore(), db=db).status("review-task", "other-caller") is None
 
 
-@pytest.mark.parametrize("offset", [-1, 0], ids=["before-clear", "equals-clear"])
-def test_s4_clear_fence_completes_without_writing_or_spending_retry(
+@pytest.mark.parametrize("offset", [-1, 0, 1], ids=["before-clear", "equals-clear", "after-clear"])
+def test_s4_publication_receipt_and_clear_fence(
     connection,
     queue_scope,
     store,
@@ -589,6 +589,8 @@ def test_s4_clear_fence_completes_without_writing_or_spending_retry(
     )
     connection.commit()
 
+    planned_lanes = {"decision": "skipped", "experience": "skipped", "timeline": "committed"}
+
     class PreparedStep(EntryStep):
         def work(self, job):
             # Simulate a previously prepared result reaching the real write fence.
@@ -598,14 +600,31 @@ def test_s4_clear_fence_completes_without_writing_or_spending_retry(
                     "changeset": {
                         "episode_id": job.episode_id,
                         "space_id": job.space_id,
-                        "topics": [],
+                        "topics": [
+                            {
+                                "topic": {
+                                    "id": "new-topic",
+                                    "space_id": job.space_id,
+                                    "topic_name": "Synthetic clear fence",
+                                    "topic_summary": "Verify a delayed publication.",
+                                    "topic_description": "Synthetic publication state.",
+                                    "first_chat_time": REFERENCE_TIME.isoformat(),
+                                    "last_chat_time": REFERENCE_TIME.isoformat(),
+                                    "timeline": [
+                                        {"id": "new-entry", "content": "Verified a recovery."},
+                                    ],
+                                },
+                                "expected_version": None,
+                                "episode_ids": [job.episode_id],
+                            },
+                        ],
                         "formation": None,
                         "staged_updates": [],
                         "staging": None,
                         "warnings": [],
-                        "linked_topic_ids": [],
-                        "created_topic_ids": [],
-                        "lanes": {},
+                        "linked_topic_ids": ["new-topic"],
+                        "created_topic_ids": ["new-topic"],
+                        "lanes": planned_lanes,
                     }
                 },
             )
@@ -614,14 +633,24 @@ def test_s4_clear_fence_completes_without_writing_or_spending_retry(
     step = PreparedStep(store, StepContext(store=add_store, hub=None))
     Worker(store, step, threads=1, lease=LEASE).run_job(store.claim_job(4, LEASE))
 
-    assert rows(
+    [(stage, attempt, error, retry, topic_ids, episode_topic, lane_receipt)] = rows(
         connection,
-        """SELECT stage,attempt,error,next_retry_time,topic_ids FROM project_memory.add_jobs
-           WHERE episode_id=%s""",
+        """SELECT j.stage,j.attempt,j.error,j.next_retry_time,j.topic_ids,e.topic_id,
+                  j.organize_result->'lanes'
+           FROM project_memory.add_jobs j JOIN project_memory.episodes e ON e.id=j.episode_id
+           WHERE j.episode_id=%s""",
         (episode_id,),
-    ) == [(5, 0, None, None, [])]
-    assert rows(
+    )
+    stored = rows(
         connection,
-        "SELECT count(*) FROM project_memory.topics WHERE space_id=%s",
+        """SELECT t.id,e.entry_type,e.content FROM project_memory.topics t
+           LEFT JOIN project_memory.project_entries e ON e.topic_id=t.id WHERE t.space_id=%s""",
         (queue_scope.primary,),
-    ) == [(0,)]
+    )
+    assert (stage, attempt, error, retry) == (5, 0, None, None)
+    if offset > 0:
+        [topic_id] = topic_ids
+        assert stored == [(topic_id, "timeline", "Verified a recovery.")]
+        assert episode_topic == topic_id and lane_receipt == planned_lanes
+    else:
+        assert not topic_ids and episode_topic is None and not lane_receipt and not stored

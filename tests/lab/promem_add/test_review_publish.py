@@ -702,15 +702,34 @@ def test_topic_header_changes_version_while_sources_and_time_merge_independently
     first = writer.change([_timeline(writer)], source_session="session-new", last_chat_time=newer)
     first.updates[0].topic_summary = "Restore checked."
     first.updates[0].topic_description = "Published after verification."
+    first.updates[0].anchors = [
+        writer.models.JsonPart.model_validate(
+            {"key": "backup", "observation_id": "observed-new", "source_refs": [{"id": "new"}]}
+        )
+    ]
     _write(writer, first)
     assert writer.topic_row()["version"] == writer.topic_version + 1
     second = writer.change([_timeline(writer)], source_session="session-old", last_chat_time=TIME)
+    second.updates[0].anchors = [
+        writer.models.JsonPart.model_validate(
+            {"key": "backup", "observation_id": "observed-old", "source_refs": [{"id": "old"}]}
+        ),
+        writer.models.JsonPart.model_validate({"key": "restore", "observation_id": "restore"}),
+    ]
     _write(writer, second)
     assert writer.topic_row() == {
         "conversation_ids": ["session-new", "session-old"],
         "last_chat_time": newer,
         "version": writer.topic_version + 1,
     }
+    [topic] = writer.db.query(
+        "SELECT anchors, anchor_keys FROM project_memory.topics WHERE id=%s", (writer.topic_id,)
+    )
+    assert set(topic["anchor_keys"]) == {"backup", "restore"}
+    anchors = {anchor["key"]: anchor for anchor in topic["anchors"]}
+    assert set(anchors) == {"backup", "restore"}
+    assert set(anchors["backup"]["observation_ids"]) == {"observed-new", "observed-old"}
+    assert {ref["id"] for ref in anchors["backup"]["source_refs"]} == {"new", "old"}
 
 
 def test_experience_below_threshold_is_not_a_merge_candidate():
