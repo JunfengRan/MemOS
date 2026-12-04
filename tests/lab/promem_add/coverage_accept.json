@@ -1,0 +1,786 @@
+[
+  {
+    "id": "A001",
+    "figure": "01",
+    "branch": "未选择 project 时只走个人 Add",
+    "nodeids": [
+      "test_review_accept.py::test_personal_only_add_bypasses_project_plugin"
+    ]
+  },
+  {
+    "id": "A002",
+    "figure": "01",
+    "branch": "已选择 project 但插件未启用",
+    "nodeids": [
+      "test_review_accept.py::test_project_plugin_disabled"
+    ]
+  },
+  {
+    "id": "A003",
+    "figure": "01",
+    "branch": "只有 memory_content 且没有角色消息时直接完成",
+    "nodeids": [
+      "test_review_accept.py::test_personal_fields_are_noop_for_project[memory_content]"
+    ]
+  },
+  {
+    "id": "A004",
+    "figure": "01",
+    "branch": "只有 doc_path 且没有角色消息时直接完成",
+    "nodeids": [
+      "test_review_accept.py::test_personal_fields_are_noop_for_project[doc_path]"
+    ]
+  },
+  {
+    "id": "A005",
+    "figure": "01",
+    "branch": "缺少 space_ids 时拒绝",
+    "nodeids": [
+      "test_review_accept.py::test_scope_validation_is_atomic[no-spaces]"
+    ]
+  },
+  {
+    "id": "A006",
+    "figure": "01",
+    "branch": "空 space_ids 时拒绝",
+    "nodeids": [
+      "test_review_accept.py::test_scope_validation_is_atomic[empty-spaces]"
+    ]
+  },
+  {
+    "id": "A007",
+    "figure": "01",
+    "branch": "超过 20 个 space 时拒绝",
+    "nodeids": [
+      "test_review_accept.py::test_scope_validation_is_atomic[twenty-one-spaces]"
+    ]
+  },
+  {
+    "id": "A008",
+    "figure": "01",
+    "branch": "任一 space 不存在时不产生部分写入",
+    "nodeids": [
+      "test_review_accept.py::test_scope_validation_is_atomic[unknown-space]"
+    ]
+  },
+  {
+    "id": "A009",
+    "figure": "01",
+    "branch": "跨项目 space 时不产生部分写入",
+    "nodeids": [
+      "test_review_accept.py::test_scope_validation_is_atomic[mixed-projects]"
+    ]
+  },
+  {
+    "id": "A010",
+    "figure": "01",
+    "branch": "拒绝 task: 保留前缀",
+    "nodeids": [
+      "test_review_accept.py::test_scope_validation_is_atomic[reserved-session]"
+    ]
+  },
+  {
+    "id": "A011",
+    "figure": "01",
+    "branch": "缺少有效 user_id 时拒绝",
+    "nodeids": [
+      "test_review_accept.py::test_scope_validation_is_atomic[no-user]"
+    ]
+  },
+  {
+    "id": "A012",
+    "figure": "01",
+    "branch": "单个 space 字符串与异步模式",
+    "nodeids": [
+      "test_review_accept.py::test_space_selection_and_fixed_async_dispatch[scalar-async]"
+    ]
+  },
+  {
+    "id": "A013",
+    "figure": "01",
+    "branch": "重复 space 去重，同步 fast 请求仍异步写入两个空间",
+    "nodeids": [
+      "test_review_accept.py::test_space_selection_and_fixed_async_dispatch[dedupe-sync]"
+    ]
+  },
+  {
+    "id": "A014",
+    "figure": "01",
+    "branch": "20 个空间均受理，一份原文与每空间独立的任务范围",
+    "nodeids": [
+      "test_review_accept.py::test_space_selection_and_fixed_async_dispatch[twenty-spaces]"
+    ]
+  },
+  {
+    "id": "A015",
+    "figure": "01",
+    "branch": "缺省 session 时用独立会话并关闭 Episode",
+    "nodeids": [
+      "test_review_accept.py::test_isolated_session_closes_the_episode[missing]"
+    ]
+  },
+  {
+    "id": "A016",
+    "figure": "01",
+    "branch": "空 session 时用独立会话并关闭 Episode",
+    "nodeids": [
+      "test_review_accept.py::test_isolated_session_closes_the_episode[empty]"
+    ]
+  },
+  {
+    "id": "A017",
+    "figure": "01",
+    "branch": "default_session 时用独立会话并关闭 Episode",
+    "nodeids": [
+      "test_review_accept.py::test_isolated_session_closes_the_episode[default]"
+    ]
+  },
+  {
+    "id": "A018",
+    "figure": "02",
+    "branch": "拒绝空消息数组",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[empty-array]"
+    ]
+  },
+  {
+    "id": "A019",
+    "figure": "02",
+    "branch": "拒绝非数组消息",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[not-array]"
+    ]
+  },
+  {
+    "id": "A020",
+    "figure": "02",
+    "branch": "拒绝不受支持的角色",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[unknown-role]"
+    ]
+  },
+  {
+    "id": "A021",
+    "figure": "02",
+    "branch": "拒绝仅 system 的批次",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[system-only]"
+    ]
+  },
+  {
+    "id": "A022",
+    "figure": "02",
+    "branch": "拒绝无文本、附件或工具调用的消息",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[no-content]"
+    ]
+  },
+  {
+    "id": "A023",
+    "figure": "02",
+    "branch": "跳过未知内容块后无剩余内容时拒绝",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[unknown-only]"
+    ]
+  },
+  {
+    "id": "A024",
+    "figure": "02",
+    "branch": "工具结果缺工具调用 ID 时拒绝",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[tool-call-id]"
+    ]
+  },
+  {
+    "id": "A025",
+    "figure": "02",
+    "branch": "工具参数非字符串时拒绝",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[tool-argument-type]"
+    ]
+  },
+  {
+    "id": "A026",
+    "figure": "02",
+    "branch": "缺工具名称时拒绝",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[tool-name]"
+    ]
+  },
+  {
+    "id": "A027",
+    "figure": "02",
+    "branch": "空工具调用 ID 时拒绝",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[blank-invocation-id]"
+    ]
+  },
+  {
+    "id": "A028",
+    "figure": "02",
+    "branch": "拒绝空白消息 ID",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[blank-message-id]"
+    ]
+  },
+  {
+    "id": "A029",
+    "figure": "02",
+    "branch": "拒绝批次内重复消息 ID",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[duplicate-message-id]"
+    ]
+  },
+  {
+    "id": "A030",
+    "figure": "02",
+    "branch": "拒绝相对时间",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[relative-time]"
+    ]
+  },
+  {
+    "id": "A031",
+    "figure": "02",
+    "branch": "拒绝只有日期",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[date-only]"
+    ]
+  },
+  {
+    "id": "A032",
+    "figure": "02",
+    "branch": "拒绝只有时分秒",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[time-only]"
+    ]
+  },
+  {
+    "id": "A033",
+    "figure": "02",
+    "branch": "拒绝缺秒时间",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[missing-seconds]"
+    ]
+  },
+  {
+    "id": "A034",
+    "figure": "02",
+    "branch": "拒绝秒数 60",
+    "nodeids": [
+      "test_review_accept.py::test_invalid_messages_do_not_leave_writes[leap-second]"
+    ]
+  },
+  {
+    "id": "A035",
+    "figure": "02",
+    "branch": "Z 时区与小数秒",
+    "nodeids": [
+      "test_review_accept.py::test_chat_time_normalizes_to_utc[z-millis]"
+    ]
+  },
+  {
+    "id": "A036",
+    "figure": "02",
+    "branch": "空格、正偏移与微秒",
+    "nodeids": [
+      "test_review_accept.py::test_chat_time_normalizes_to_utc[micros]"
+    ]
+  },
+  {
+    "id": "A037",
+    "figure": "02",
+    "branch": "逗号小数与紧凑偏移，超过微秒截断",
+    "nodeids": [
+      "test_review_accept.py::test_chat_time_normalizes_to_utc[truncate]"
+    ]
+  },
+  {
+    "id": "A038",
+    "figure": "02",
+    "branch": "负时区偏移",
+    "nodeids": [
+      "test_review_accept.py::test_chat_time_normalizes_to_utc[negative-offset]"
+    ]
+  },
+  {
+    "id": "A039",
+    "figure": "02",
+    "branch": "无时区时间按部署默认时区",
+    "nodeids": [
+      "test_review_accept.py::test_chat_time_normalizes_to_utc[deployment-zone]"
+    ]
+  },
+  {
+    "id": "A040",
+    "figure": "02",
+    "branch": "缺省发生时间取受理时间",
+    "nodeids": [
+      "test_review_accept.py::test_chat_time_normalizes_to_utc[acceptance-clock]"
+    ]
+  },
+  {
+    "id": "A041",
+    "figure": "02",
+    "branch": "保留调用方消息 ID，缺省时生成 ID",
+    "nodeids": [
+      "test_review_accept.py::test_explicit_and_generated_message_identifiers"
+    ]
+  },
+  {
+    "id": "A042",
+    "figure": "02",
+    "branch": "按原顺序拼接文本块并忽略未知类型",
+    "nodeids": [
+      "test_review_accept.py::test_dialog_and_tool_fields_have_independent_source_rows"
+    ]
+  },
+  {
+    "id": "A043",
+    "figure": "03",
+    "branch": "按发生时间排序，旧消息追加，空内容和 system 留序号洞，连续 user 各开新 turn，跨请求不延续",
+    "nodeids": [
+      "test_review_accept.py::test_acceptance_turns_are_role_split_with_holes_and_request_fences"
+    ]
+  },
+  {
+    "id": "A044",
+    "figure": "03",
+    "branch": "同一时刻保持原上传顺序",
+    "nodeids": [
+      "test_review_accept.py::test_equal_chat_times_preserve_upload_order"
+    ]
+  },
+  {
+    "id": "A045",
+    "figure": "03",
+    "branch": "不同任务重复提交同一消息 ID 仍追加",
+    "nodeids": [
+      "test_review_accept.py::test_distinct_add_jobs_append_repeated_source_ids"
+    ]
+  },
+  {
+    "id": "A046",
+    "figure": "03",
+    "branch": "受理提交失败整批回滚并返回 503",
+    "nodeids": [
+      "test_review_accept.py::test_rollback_on_a_deferred_commit_failure"
+    ]
+  },
+  {
+    "id": "A047",
+    "figure": "03",
+    "branch": "7 个有效 user 未关段",
+    "nodeids": [
+      "test_review_accept.py::test_acceptance_closes_at_turn_and_raw_character_thresholds[seven-turns]"
+    ]
+  },
+  {
+    "id": "A048",
+    "figure": "03",
+    "branch": "8 个有效 user 关段",
+    "nodeids": [
+      "test_review_accept.py::test_acceptance_closes_at_turn_and_raw_character_thresholds[eight-turns]"
+    ]
+  },
+  {
+    "id": "A049",
+    "figure": "03",
+    "branch": "24,000 字阈值下继续开放",
+    "nodeids": [
+      "test_review_accept.py::test_acceptance_closes_at_turn_and_raw_character_thresholds[under-raw-limit]"
+    ]
+  },
+  {
+    "id": "A050",
+    "figure": "03",
+    "branch": "到 24,000 字关段",
+    "nodeids": [
+      "test_review_accept.py::test_acceptance_closes_at_turn_and_raw_character_thresholds[at-raw-limit]"
+    ]
+  },
+  {
+    "id": "A051",
+    "figure": "03",
+    "branch": "工具参数进入原文关段体量",
+    "nodeids": [
+      "test_review_accept.py::test_tool_arguments_contribute_to_close_boundary"
+    ]
+  },
+  {
+    "id": "A052",
+    "figure": "03",
+    "branch": "间插其他空间消息使会话区间不相接并关段",
+    "nodeids": [
+      "test_review_accept.py::test_interleaved_space_ends_the_previous_episode"
+    ]
+  },
+  {
+    "id": "A053",
+    "figure": "03",
+    "branch": "首次受理设置 15 分钟空闲截止",
+    "nodeids": [
+      "test_review_accept.py::test_close_due_uses_earlier_idle_and_max_wait[0-900]"
+    ]
+  },
+  {
+    "id": "A054",
+    "figure": "03",
+    "branch": "再次写入前的空闲截止仍早于最长等待",
+    "nodeids": [
+      "test_review_accept.py::test_close_due_uses_earlier_idle_and_max_wait[600-900]"
+    ]
+  },
+  {
+    "id": "A055",
+    "figure": "03",
+    "branch": "首次受理满 30 分钟截断空闲期限",
+    "nodeids": [
+      "test_review_accept.py::test_close_due_uses_earlier_idle_and_max_wait[1200-600]"
+    ]
+  },
+  {
+    "id": "A056",
+    "figure": "03",
+    "branch": "定时器关闭空闲 Episode",
+    "nodeids": [
+      "test_review_accept.py::test_open_episode_clock_and_explicit_flush[idle]"
+    ]
+  },
+  {
+    "id": "A057",
+    "figure": "03",
+    "branch": "定时器关闭最长等待 Episode",
+    "nodeids": [
+      "test_review_accept.py::test_open_episode_clock_and_explicit_flush[max_wait]"
+    ]
+  },
+  {
+    "id": "A058",
+    "figure": "03",
+    "branch": "显式 flush 立即关段",
+    "nodeids": [
+      "test_review_accept.py::test_open_episode_clock_and_explicit_flush[flush]"
+    ]
+  },
+  {
+    "id": "A059",
+    "figure": "04",
+    "branch": "新 messages 行表和两个向量索引，独立 turns 与 message_chunks 退役",
+    "nodeids": [
+      "test_review_accept.py::test_messages_catalog_uses_one_table_and_two_vector_indexes"
+    ]
+  },
+  {
+    "id": "A060",
+    "figure": "04",
+    "branch": "短正文、工具参和返回分行，闭合注入清洗、未闭合标签和 ANSI 保留、Unicode 切片精确",
+    "nodeids": [
+      "test_review_accept.py::test_dialog_and_tool_fields_have_independent_source_rows"
+    ]
+  },
+  {
+    "id": "A061",
+    "figure": "04",
+    "branch": "长对话按段落切分并保留重叠",
+    "nodeids": [
+      "test_review_accept.py::test_long_dialog_chunks_keep_overlapping_original_slices"
+    ]
+  },
+  {
+    "id": "A062",
+    "figure": "04",
+    "branch": "长日志首尾和含错误片段生成向量，其余仅全文",
+    "nodeids": [
+      "test_review_accept.py::test_long_log_embeds_edges_and_error_windows_only"
+    ]
+  },
+  {
+    "id": "A063",
+    "figure": "04",
+    "branch": "按文件及变更片段拆分 diff",
+    "nodeids": [
+      "test_review_accept.py::test_diff_chunks_do_not_join_different_files"
+    ]
+  },
+  {
+    "id": "A064",
+    "figure": "04",
+    "branch": "向量失败时原文已提交并可用全文匹配",
+    "nodeids": [
+      "test_review_accept.py::test_embedding_outage_leaves_committed_lexical_rows"
+    ]
+  },
+  {
+    "id": "A065",
+    "figure": "04",
+    "branch": "向量批量计算失败后逐行重试",
+    "nodeids": [
+      "test_review_accept.py::test_batch_embedding_failure_retries_one_row_at_a_time"
+    ]
+  },
+  {
+    "id": "A066",
+    "figure": "04",
+    "branch": "turn 骨架默认模式包含本轮全部 Agent 正文且无模型摘要",
+    "nodeids": [
+      "test_review_accept.py::test_fast_turn_embedding_mode_keeps_both_rows_equal[skeleton]"
+    ]
+  },
+  {
+    "id": "A067",
+    "figure": "04",
+    "branch": "turn 摘要模式调用一次模型并向量化摘要",
+    "nodeids": [
+      "test_review_accept.py::test_fast_turn_embedding_mode_keeps_both_rows_equal[summary]"
+    ]
+  },
+  {
+    "id": "A068",
+    "figure": "04",
+    "branch": "后台补齐行向量及 turn 向量",
+    "nodeids": [
+      "test_review_accept.py::test_timer_backfills_both_embedding_kinds_with_attempt_cap[recovers]"
+    ]
+  },
+  {
+    "id": "A069",
+    "figure": "04",
+    "branch": "行与 turn 向量失败达到三次停止重试",
+    "nodeids": [
+      "test_review_accept.py::test_timer_backfills_both_embedding_kinds_with_attempt_cap[three-attempt-cap]"
+    ]
+  },
+  {
+    "id": "A070",
+    "figure": "05",
+    "branch": "URL 文件先提交占位再下载解析并原地更新",
+    "nodeids": [
+      "test_review_accept.py::test_attachment_placeholder_is_accepted_before_remote_parser"
+    ]
+  },
+  {
+    "id": "A071",
+    "figure": "05",
+    "branch": "网关内联 Markdown 已解析",
+    "nodeids": [
+      "test_review_accept.py::test_inline_and_unsupported_attachments_are_distinguished[gateway-markdown]"
+    ]
+  },
+  {
+    "id": "A072",
+    "figure": "05",
+    "branch": "只有 file_id 记为 unsupported",
+    "nodeids": [
+      "test_review_accept.py::test_inline_and_unsupported_attachments_are_distinguished[file-id]"
+    ]
+  },
+  {
+    "id": "A073",
+    "figure": "05",
+    "branch": "文件 Base64 记为 unsupported",
+    "nodeids": [
+      "test_review_accept.py::test_inline_and_unsupported_attachments_are_distinguished[base64-file]"
+    ]
+  },
+  {
+    "id": "A074",
+    "figure": "05",
+    "branch": "不可发送图片地址记为 unsupported",
+    "nodeids": [
+      "test_review_accept.py::test_inline_and_unsupported_attachments_are_distinguished[local-image]"
+    ]
+  },
+  {
+    "id": "A075",
+    "figure": "05",
+    "branch": "音频占位且记为 unsupported",
+    "nodeids": [
+      "test_review_accept.py::test_inline_and_unsupported_attachments_are_distinguished[input-audio]"
+    ]
+  },
+  {
+    "id": "A076",
+    "figure": "05",
+    "branch": "HTTP 图片生成单行描述",
+    "nodeids": [
+      "test_review_accept.py::test_vision_description_is_one_source_row[remote]"
+    ]
+  },
+  {
+    "id": "A077",
+    "figure": "05",
+    "branch": "data:image 图片生成单行描述",
+    "nodeids": [
+      "test_review_accept.py::test_vision_description_is_one_source_row[data]"
+    ]
+  },
+  {
+    "id": "A078",
+    "figure": "05",
+    "branch": "Markdown 按节拆分，表格和代码块保持，复制原 turn 向量",
+    "nodeids": [
+      "test_review_accept.py::test_markdown_attachments_split_and_copy_turn_vector"
+    ]
+  },
+  {
+    "id": "A079",
+    "figure": "05",
+    "branch": "三次失败后标记附件失败且无解析文本",
+    "nodeids": [
+      "test_review_accept.py::test_attachment_stops_after_three_failed_parses"
+    ]
+  },
+  {
+    "id": "A080",
+    "figure": "05",
+    "branch": "120 秒之前拒绝重复领取，过期资产可重领，旧结果被拒绝",
+    "nodeids": [
+      "test_review_accept.py::test_attachment_claim_is_stolen_only_after_timeout"
+    ]
+  },
+  {
+    "id": "A081",
+    "figure": "05",
+    "branch": "待解析时 S2 释放租约并延后领取，不增加失败次数",
+    "nodeids": [
+      "test_review_accept.py::test_s2_pending_attachment_defers_without_failure_or_model_call"
+    ]
+  },
+  {
+    "id": "A082",
+    "figure": "06",
+    "branch": "模型判定转向时按 turn 起点拆段并改接后继",
+    "nodeids": [
+      "test_review_accept.py::test_s1_switch_path_persists_boundaries_and_relinks_successor[yes]"
+    ]
+  },
+  {
+    "id": "A083",
+    "figure": "06",
+    "branch": "模型判定同一工作时保持区间",
+    "nodeids": [
+      "test_review_accept.py::test_s1_switch_path_persists_boundaries_and_relinks_successor[no]"
+    ]
+  },
+  {
+    "id": "A084",
+    "figure": "06",
+    "branch": "模型无法确定工作转向时保持区间",
+    "nodeids": [
+      "test_review_accept.py::test_s1_switch_path_persists_boundaries_and_relinks_successor[unsure]"
+    ]
+  },
+  {
+    "id": "A085",
+    "figure": "06",
+    "branch": "转向模型不可用时保持区间",
+    "nodeids": [
+      "test_review_accept.py::test_s1_switch_path_persists_boundaries_and_relinks_successor[outage]"
+    ]
+  },
+  {
+    "id": "A086",
+    "figure": "06",
+    "branch": "没有前段时跳过接续模型",
+    "nodeids": [
+      "test_review_accept.py::test_s1_continuation_precedence[no-predecessor]"
+    ]
+  },
+  {
+    "id": "A087",
+    "figure": "06",
+    "branch": "用前段轨迹摘要判定接续",
+    "nodeids": [
+      "test_review_accept.py::test_s1_continuation_precedence[summary-continuation]"
+    ]
+  },
+  {
+    "id": "A088",
+    "figure": "06",
+    "branch": "接续模型明确判定新工作",
+    "nodeids": [
+      "test_review_accept.py::test_s1_continuation_precedence[different-work]"
+    ]
+  },
+  {
+    "id": "A089",
+    "figure": "06",
+    "branch": "没有摘要时用前段最后一个 turn 骨架，不确定时接续",
+    "nodeids": [
+      "test_review_accept.py::test_s1_continuation_precedence[fallback-uncertain]"
+    ]
+  },
+  {
+    "id": "A090",
+    "figure": "06",
+    "branch": "接续判断失败前两次调度重试，第 3 次按接续处理并记警告",
+    "nodeids": [
+      "test_review_accept.py::test_s1_failed_continuation_retries_twice_and_falls_back_on_third"
+    ]
+  },
+  {
+    "id": "A091",
+    "figure": "06",
+    "branch": "S1 从已持久化判段断点继续",
+    "nodeids": [
+      "test_review_accept.py::test_s1_checkpoint_skips_turns_already_judged"
+    ]
+  },
+  {
+    "id": "A092",
+    "figure": "05",
+    "branch": "解析遇到短暂失败后重新领取并成功",
+    "nodeids": [
+      "test_review_accept.py::test_attachment_failure_can_recover_on_second_claim"
+    ]
+  },
+  {
+    "id": "A093",
+    "figure": "04",
+    "branch": "按偏移去重叠恢复字段，按码点分页且每页重验空间",
+    "nodeids": [
+      "test_review_accept.py::test_read_original_merges_overlaps_paginates_code_points_and_rechecks_space"
+    ]
+  },
+  {
+    "id": "A094",
+    "figure": "04",
+    "branch": "grep 默认匹配区分大小写",
+    "nodeids": [
+      "test_review_accept.py::test_grep_filters_and_returns_original_code_point_offsets[case-sensitive]"
+    ]
+  },
+  {
+    "id": "A095",
+    "figure": "04",
+    "branch": "grep 忽略大小写并定位 Unicode 原字段范围",
+    "nodeids": [
+      "test_review_accept.py::test_grep_filters_and_returns_original_code_point_offsets[case-folded]"
+    ]
+  },
+  {
+    "id": "A096",
+    "figure": "04",
+    "branch": "grep 按角色过滤",
+    "nodeids": [
+      "test_review_accept.py::test_grep_filters_and_returns_original_code_point_offsets[role-filter]"
+    ]
+  },
+  {
+    "id": "A097",
+    "figure": "04",
+    "branch": "grep 按工具名过滤",
+    "nodeids": [
+      "test_review_accept.py::test_grep_filters_and_returns_original_code_point_offsets[tool-filter]"
+    ]
+  },
+  {
+    "id": "A098",
+    "figure": "04",
+    "branch": "grep 只匹配指定会话与空间可见区间",
+    "nodeids": [
+      "test_review_accept.py::test_grep_filters_and_returns_original_code_point_offsets[scope-filter]"
+    ]
+  }
+]
