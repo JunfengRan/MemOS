@@ -1,0 +1,746 @@
+[
+  {
+    "id": "E07.01",
+    "figure": "07 识别 anchor",
+    "branch": "正文文件、API 与符号为弱证据，工具操作为强证据，保留行号、哈希、分支、提交及原文坐标",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e07_anchor_sources_strength_hash_and_ref"
+    ]
+  },
+  {
+    "id": "E07.02",
+    "figure": "07 识别 anchor",
+    "branch": "登记资源零匹配，保留路径键",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e07_anchor_binding[unresolved]"
+    ]
+  },
+  {
+    "id": "E07.03",
+    "figure": "07 识别 anchor",
+    "branch": "登记资源唯一匹配，生成资源键与归属",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e07_anchor_binding[resolved]"
+    ]
+  },
+  {
+    "id": "E07.04",
+    "figure": "07 识别 anchor",
+    "branch": "登记资源多匹配，保留路径键，无唯一归属",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e07_anchor_binding[ambiguous]"
+    ]
+  },
+  {
+    "id": "E07.05",
+    "figure": "07 识别 anchor",
+    "branch": "同键合并保留各观测 ID 与出处，重复合并幂等",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e07_anchor_key_union_keeps_all_observations"
+    ]
+  },
+  {
+    "id": "E08.01",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "纯寒暄不调用模型且不生成草稿",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_greeting_bypasses_the_model"
+    ]
+  },
+  {
+    "id": "E08.02",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "启用经验时将助手经验札记单列并保留引文，过滤未启用的 Timeline",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_agent_note_and_entry_type_filter[experience-enabled]"
+    ]
+  },
+  {
+    "id": "E08.03",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "关闭经验时札记留在原话中并过滤 Experience 草稿",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_agent_note_and_entry_type_filter[experience-disabled]"
+    ]
+  },
+  {
+    "id": "E08.04",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "User 原话精确匹配后保留 Unicode 码点坐标",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_quote_and_authorization[exact]"
+    ]
+  },
+  {
+    "id": "E08.05",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "指定字段无匹配时退回正文，空白归一唯一匹配后仍保留原始引文",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_quote_and_authorization[whitespace-fallback]"
+    ]
+  },
+  {
+    "id": "E08.06",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "无主引文佐证，反馈模型后仍无佐证则丢弃",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_quote_and_authorization[missing-quote]"
+    ]
+  },
+  {
+    "id": "E08.07",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "前段原文不能充当本段草稿主引文",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_quote_and_authorization[prior-episode]"
+    ]
+  },
+  {
+    "id": "E08.08",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "助手单方面建议不能授权 Decision",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_quote_and_authorization[assistant-only]"
+    ]
+  },
+  {
+    "id": "E08.09",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "已解析附件按独立字段与码点区间保留引文",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_quote_and_authorization[attachment-citation]"
+    ]
+  },
+  {
+    "id": "E08.10",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "成员同意且有更早助手提案，保留采纳证据",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_adoption_requires_an_earlier_assistant_proposal[earlier]"
+    ]
+  },
+  {
+    "id": "E08.11",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "晚于成员同意的提案不能授权采纳",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_adoption_requires_an_earlier_assistant_proposal[future]"
+    ]
+  },
+  {
+    "id": "E08.12",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "工具正文不能充当助手提案",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_adoption_requires_an_earlier_assistant_proposal[tool]"
+    ]
+  },
+  {
+    "id": "E08.13",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "没有更早提案的采纳项被丢弃",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_adoption_requires_an_earlier_assistant_proposal[absent]"
+    ]
+  },
+  {
+    "id": "E08.14",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "未知 citation 丢弃，有效 citation 保留，虚构数字及路径退回主引文，无来源理由清除",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_unknown_citation_and_unwitnessed_tokens_are_removed"
+    ]
+  },
+  {
+    "id": "E08.15",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "摘要含无来源路径或数字时反馈重试，修复后保留有效摘要",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_invalid_summary_and_model_shape[success]"
+    ]
+  },
+  {
+    "id": "E08.16",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "三轮摘要修复仍失败时不写入无依据摘要",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_invalid_summary_and_model_shape[exhausted]"
+    ]
+  },
+  {
+    "id": "E08.17",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "模型缺少结构字段时抛出阶段错误",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_invalid_summary_and_model_shape[bad-shape]"
+    ]
+  },
+  {
+    "id": "E08.18",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "没有有效内容且无核验异常，直接结束抽取",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_clean_empty_result_does_not_retry"
+    ]
+  },
+  {
+    "id": "E08.19",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "超预算依次压缩前段、工具输出、附件、助手、用户，保留原文供回查",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_compression_preserves_sources[trim-priority]"
+    ]
+  },
+  {
+    "id": "E08.20",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "优先级压缩仍过长时移除最早输入，记录截断且原文保持完整",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_compression_preserves_sources[remove-oldest]"
+    ]
+  },
+  {
+    "id": "E09.01",
+    "figure": "09 长 Episode 分窗口与上下文传递",
+    "branch": "不超过四条消息时保留一个窗口并压缩超预算内容",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e09_four_messages_use_one_window_even_when_over_budget"
+    ]
+  },
+  {
+    "id": "E09.02",
+    "figure": "09 长 Episode 分窗口与上下文传递",
+    "branch": "长片段按 Turn 边界分窗，前段原文只在首窗，后续继承 carry 和累计摘要，carry 无法充当证据",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e09_windows_keep_turns_and_pass_only_prior_then_carry"
+    ]
+  },
+  {
+    "id": "E08.21",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "附件 pending 时释放租约、短延迟重投、不调用模型、不计失败",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_pending_attachment_releases_the_lease_without_consuming_attempt"
+    ]
+  },
+  {
+    "id": "E08.22",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "附件失败时跳过附件但继续正常抽取",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_failed_and_unsupported_attachments_do_not_delay_extraction[failed]"
+    ]
+  },
+  {
+    "id": "E08.23",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "附件不支持时跳过附件但继续正常抽取",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_failed_and_unsupported_attachments_do_not_delay_extraction[unsupported]"
+    ]
+  },
+  {
+    "id": "E08.24",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "已核验草稿、摘要与向量、Anchor 随阶段推进提交",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_valid_handoff_persists_drafts_summary_vector_and_anchors"
+    ]
+  },
+  {
+    "id": "E08.25",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "模型超时后释放租约且遵守下次领取时间",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_retries_set_future_gate_then_terminal_stage[backoff-timeout]"
+    ]
+  },
+  {
+    "id": "E08.26",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "模型 429后释放租约且遵守下次领取时间",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_retries_set_future_gate_then_terminal_stage[backoff-http-429]"
+    ]
+  },
+  {
+    "id": "E08.27",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "模型 503后释放租约且遵守下次领取时间",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_retries_set_future_gate_then_terminal_stage[backoff-http-503]"
+    ]
+  },
+  {
+    "id": "E08.28",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "模型超时累计三次转为 stage 6 并保留最终错误",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_retries_set_future_gate_then_terminal_stage[terminal-timeout]"
+    ]
+  },
+  {
+    "id": "E08.29",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "模型 429累计三次转为 stage 6 并保留最终错误",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_retries_set_future_gate_then_terminal_stage[terminal-http-429]"
+    ]
+  },
+  {
+    "id": "E08.30",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "模型 503累计三次转为 stage 6 并保留最终错误",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_retries_set_future_gate_then_terminal_stage[terminal-http-503]"
+    ]
+  },
+  {
+    "id": "E09.03",
+    "figure": "09 长 Episode 分窗口与上下文传递",
+    "branch": "窗口间故障保留已完成窗口、carry 和草稿，重新领取从故障窗口继续",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e09_model_failure_resumes_from_the_persisted_window"
+    ]
+  },
+  {
+    "id": "E07.06",
+    "figure": "07 识别 anchor",
+    "branch": "从工具命令定位路径与工具参数坐标",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e07_detects_paths_from_commands_and_diff[command]"
+    ]
+  },
+  {
+    "id": "E07.07",
+    "figure": "07 识别 anchor",
+    "branch": "从 diff 定位路径及正文坐标",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e07_detects_paths_from_commands_and_diff[diff]"
+    ]
+  },
+  {
+    "id": "E07.08",
+    "figure": "07 识别 anchor",
+    "branch": "无路径、接口或符号线索时不生成 Anchor",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e07_detects_paths_from_commands_and_diff[unrecognized]"
+    ]
+  },
+  {
+    "id": "E08.31",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "空白归一后匹配不唯一时拒绝引用",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_quote_does_not_guess_between_two_whitespace_matches"
+    ]
+  },
+  {
+    "id": "E08.32",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "摘要向量失败时保留原阶段、无局部发布，按重投时间限制领取，向量恢复后推进",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_embedding_errors_requeue_and_do_not_publish_a_partial_summary"
+    ]
+  },
+  {
+    "id": "E08.33",
+    "figure": "08 抽取 draft 与核验引文",
+    "branch": "S2 摘要写入后的异常回滚摘要、草稿及阶段推进",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_extract.py::test_e08_summary_write_failure_rolls_back_job_and_drafts"
+    ]
+  },
+  {
+    "id": "E10.01",
+    "figure": "10 召回与匹配 topic",
+    "branch": "六路权重、同分顺序、外 Space 排除与普通上限外保留明确候选",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_rank_fuses_six_lanes_and_preserves_must_consider_hits"
+    ]
+  },
+  {
+    "id": "E10.02",
+    "figure": "10 召回与匹配 topic",
+    "branch": "高频 Anchor 去噪，跨通道命中按名次融合累加",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_common_anchor_loses_priority_and_index_hits_add_to_text"
+    ]
+  },
+  {
+    "id": "E10.03",
+    "figure": "10 召回与匹配 topic",
+    "branch": "当前 Space 以全文和向量两路实际查索引",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_index_recall_uses_real_fulltext_and_optional_vector[hybrid]"
+    ]
+  },
+  {
+    "id": "E10.04",
+    "figure": "10 召回与匹配 topic",
+    "branch": "向量服务不可用时保留 scoped 全文结果",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_index_recall_uses_real_fulltext_and_optional_vector[lexical-fallback]"
+    ]
+  },
+  {
+    "id": "E10.05",
+    "figure": "10 召回与匹配 topic",
+    "branch": "交付物一致且有归属依据，选现有 Topic",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_assignment_requires_scope_deliverable_and_evidence[same-deliverable]"
+    ]
+  },
+  {
+    "id": "E10.06",
+    "figure": "10 召回与匹配 topic",
+    "branch": "交付物不同则暂存",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_assignment_requires_scope_deliverable_and_evidence[different-deliverable]"
+    ]
+  },
+  {
+    "id": "E10.07",
+    "figure": "10 召回与匹配 topic",
+    "branch": "工作可独立验收时不沿用无关 Topic",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_assignment_requires_scope_deliverable_and_evidence[independent]"
+    ]
+  },
+  {
+    "id": "E10.08",
+    "figure": "10 召回与匹配 topic",
+    "branch": "弱或无充分 Anchor 佐证时不归入",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_assignment_requires_scope_deliverable_and_evidence[unsupported-basis]"
+    ]
+  },
+  {
+    "id": "E10.09",
+    "figure": "10 召回与匹配 topic",
+    "branch": "显式引用有原文佐证，归入已有 Topic",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_assignment_requires_scope_deliverable_and_evidence[witnessed-reference]"
+    ]
+  },
+  {
+    "id": "E10.10",
+    "figure": "10 召回与匹配 topic",
+    "branch": "虚构显式引用不得归入",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_assignment_requires_scope_deliverable_and_evidence[unwitnessed-reference]"
+    ]
+  },
+  {
+    "id": "E10.11",
+    "figure": "10 召回与匹配 topic",
+    "branch": "模型返回候选域外 ID 时拒绝",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_assignment_requires_scope_deliverable_and_evidence[foreign-topic]"
+    ]
+  },
+  {
+    "id": "E10.12",
+    "figure": "10 召回与匹配 topic",
+    "branch": "模型无法确认时保留暂存去向",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_assignment_requires_scope_deliverable_and_evidence[uncertain]"
+    ]
+  },
+  {
+    "id": "E10.13",
+    "figure": "10 召回与匹配 topic",
+    "branch": "无候选时直接暂存，无归类模型调用",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e10_assignment_requires_scope_deliverable_and_evidence[no-candidate]"
+    ]
+  },
+  {
+    "id": "E11.01",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "没有暂存片段时不触发 Formation",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_triggers_at_count_or_age[no-staged-jobs]"
+    ]
+  },
+  {
+    "id": "E11.02",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "暂存数量和存续均低于阈值时继续等待",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_triggers_at_count_or_age[below-both]"
+    ]
+  },
+  {
+    "id": "E11.03",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "新增满 10 个触发 Formation",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_triggers_at_count_or_age[count-boundary]"
+    ]
+  },
+  {
+    "id": "E11.04",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "等待满两小时触发 Formation",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_triggers_at_count_or_age[elapsed-boundary]"
+    ]
+  },
+  {
+    "id": "E11.05",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "合格名称、独立交付与有效证据：提出新建",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_validates_groups_targets_and_names[new]"
+    ]
+  },
+  {
+    "id": "E11.06",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "分组的所有片段均可确认已有 Topic：提出归入",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_validates_groups_targets_and_names[reuse]"
+    ]
+  },
+  {
+    "id": "E11.07",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "日期式非法名称不得新建",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_validates_groups_targets_and_names[bad-name]"
+    ]
+  },
+  {
+    "id": "E11.08",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "同轮名称冲突不合并不同批次、不重复新建",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_validates_groups_targets_and_names[one-topic-for-name-collision]"
+    ]
+  },
+  {
+    "id": "E11.09",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "模型引用当前批以外的片段则拒绝 Formation 响应",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_formation_validates_groups_targets_and_names[episode-outside-batch]"
+    ]
+  },
+  {
+    "id": "E11.10",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "已启用 Decision、成员明确表态可单轮形成 Topic",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_new_topic_requires_enabled_facts_and_verified_work[decision]"
+    ]
+  },
+  {
+    "id": "E11.11",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "仅有一条 Timeline 且无额外证据，保留暂存",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_new_topic_requires_enabled_facts_and_verified_work[insufficient]"
+    ]
+  },
+  {
+    "id": "E11.12",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "已启用 Experience 加多轮证据可形成 Topic",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_new_topic_requires_enabled_facts_and_verified_work[experience-plus-turns]"
+    ]
+  },
+  {
+    "id": "E11.13",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "两条 Timeline 来自不同响应，满足最低执行证据",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_new_topic_requires_enabled_facts_and_verified_work[multiple-results]"
+    ]
+  },
+  {
+    "id": "E11.14",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "关闭的 Decision 不计入形成 Topic 条件",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_new_topic_requires_enabled_facts_and_verified_work[disabled]"
+    ]
+  },
+  {
+    "id": "E11.15",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "分组不通过后按片段重新匹配，找到既有 Topic",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_rejected_formation_groups_use_per_episode_fallback[attach]"
+    ]
+  },
+  {
+    "id": "E11.16",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "分组不通过且逐段仍无明确归属时继续暂存",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_rejected_formation_groups_use_per_episode_fallback[keep-staging]"
+    ]
+  },
+  {
+    "id": "E11.17",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "三个尝试未归属的 Decision 保留为长期未归属",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_staging_expiration_by_age_or_attempt[three-runs]"
+    ]
+  },
+  {
+    "id": "E11.18",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "暂存满七天未归属的 Experience 保留为长期未归属",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_staging_expiration_by_age_or_attempt[seven-days]"
+    ]
+  },
+  {
+    "id": "E11.19",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "只有 Timeline 的超期片段归档",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_staging_expiration_by_age_or_attempt[timeline-archives]"
+    ]
+  },
+  {
+    "id": "E11.20",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "尚未达到年龄或尝试上限时继续暂存计次",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_staging_expiration_by_age_or_attempt[keep-waiting]"
+    ]
+  },
+  {
+    "id": "E11.21",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "强制 flush 不增加归属尝试次数",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_staging_expiration_by_age_or_attempt[flush-does-not-age]"
+    ]
+  },
+  {
+    "id": "E11.22",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "单次 Formation 读取至多 50 个片段及 24 个候选 Topic",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_limits_formation_batch_and_recalled_topics"
+    ]
+  },
+  {
+    "id": "E11.23",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "当前 Space 的进程锁拒绝第二个 Formation，不阻塞其他 Space",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_same_space_formation_lock_does_not_lock_other_spaces"
+    ]
+  },
+  {
+    "id": "E12.01",
+    "figure": "12 更新 topic summary",
+    "branch": "内容和长度有效时生成摘要和描述",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_metadata_validation_repair_truncate_and_fallback[valid]"
+    ]
+  },
+  {
+    "id": "E12.02",
+    "figure": "12 更新 topic summary",
+    "branch": "路径或数字不受支持时重写一次",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_metadata_validation_repair_truncate_and_fallback[invalid-then-repair]"
+    ]
+  },
+  {
+    "id": "E12.03",
+    "figure": "12 更新 topic summary",
+    "branch": "两次仍超长时按句截断并记录警告",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_metadata_validation_repair_truncate_and_fallback[too-long]"
+    ]
+  },
+  {
+    "id": "E12.04",
+    "figure": "12 更新 topic summary",
+    "branch": "两次均无可用结果时以输入事实拼接并记录警告",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_metadata_validation_repair_truncate_and_fallback[fallback]"
+    ]
+  },
+  {
+    "id": "E12.05",
+    "figure": "12 更新 topic summary",
+    "branch": "S3 同步生成摘要和描述，随 stage 4 和归属写入 topic_plan，此时 Topic 可见头未提前变更",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_topic_plan_commit_obeys_snapshot_fences[valid]"
+    ]
+  },
+  {
+    "id": "E12.06",
+    "figure": "12 更新 topic summary",
+    "branch": "Formation 版本变化时丢弃过期归类，释放租约且不计失败",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_topic_plan_commit_obeys_snapshot_fences[formation-race]"
+    ]
+  },
+  {
+    "id": "E12.07",
+    "figure": "12 更新 topic summary",
+    "branch": "Space 清空后旧快照直接完成且不写回目标",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_topic_plan_commit_obeys_snapshot_fences[cleared]"
+    ]
+  },
+  {
+    "id": "E12.08",
+    "figure": "12 更新 topic summary",
+    "branch": "Topic 生成后提交前已被删除，不发布旧归属计划",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_topic_plan_commit_obeys_snapshot_fences[deleted]"
+    ]
+  },
+  {
+    "id": "E11.24",
+    "figure": "11 暂存 episode 的 topic formation",
+    "branch": "定时扫描未到阈值无调度，显式 flush 触发，满两小时后后台扫描可触发",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e11_quiet_formation_runs_on_timer_and_explicit_flush"
+    ]
+  },
+  {
+    "id": "E12.09",
+    "figure": "12 更新 topic summary",
+    "branch": "摘要材料包含有效历史结论，近期 Timeline 最多五条",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_metadata_reads_history_and_only_five_recent_timelines"
+    ]
+  },
+  {
+    "id": "E12.10",
+    "figure": "12 更新 topic summary",
+    "branch": "摘要 160 字，描述从 800 起按有效条目和草稿各加 80",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_metadata_limits_count_only_enabled_entries_and_drafts[per-entry-and-draft]"
+    ]
+  },
+  {
+    "id": "E12.11",
+    "figure": "12 更新 topic summary",
+    "branch": "描述使用 3000 字上限",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_metadata_limits_count_only_enabled_entries_and_drafts[description-cap]"
+    ]
+  },
+  {
+    "id": "E12.12",
+    "figure": "12 更新 topic summary",
+    "branch": "关闭类型不提供摘要事实且不增加描述预算",
+    "nodeids": [
+      "tests/lab/promem_add/test_review_topics.py::test_e12_metadata_limits_count_only_enabled_entries_and_drafts[disabled-types-dont-add-room]"
+    ]
+  }
+]
