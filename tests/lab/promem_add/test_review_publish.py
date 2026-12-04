@@ -339,12 +339,14 @@ def test_conflict_is_durable_and_replaced_statement_is_archived(existing):
     (conflict,) = current["conflicts"]
     assert conflict["content"] == draft["quote"]
     assert conflict["user_ids"] == ["dissenter"]
-    assert conflict["source"]["message_id"] == "now"
+    conflict_sources = conflict.get("sources") or [conflict.get("source", {})]
+    assert any(source.get("message_id") == "now" for source in conflict_sources)
     if existing:
         assert conflict["id"] == "conflict-hourly"
         (archived,) = current["history"]
         assert archived["content"] == "Take one backup hourly."
-        assert archived["source"]["message_id"] == "original-hourly"
+        archived_sources = archived.get("sources") or [archived.get("source", {})]
+        assert any(source.get("message_id") == "original-hourly" for source in archived_sources)
 
 
 def test_history_is_visible_for_matching_only():
@@ -683,6 +685,7 @@ def test_writer_revises_existing_conflict_and_keeps_old_content_in_history(write
     assert after["content"] == "Daily backup"
     assert revised["id"] == ident and revised["content"] == "Backup every two hours"
     assert archived["id"] != ident and archived["content"] == "Hourly backup"
+    assert revised["extra"].get("source", {}).get("message_id") == "two-hours"
 
 
 def test_writer_rejects_same_member_in_current_and_conflict(writer):
