@@ -1,66 +1,88 @@
-# Project memory Add verification
+# Project memory Add review experiments
 
-The default revision is `bf98a62b2723a1c53a6f8da49fe89a87dbeec2ed`.
-The lab builds that tree from Git and runs the open-source ASGI app with a fresh
-PostgreSQL 17, Neo4j, and Qdrant. The PostgreSQL image includes pgvector, btree_gist, and
-zhparser. Candidate containers use an internal network and a read-only root
-filesystem. The fixture provider supplies deterministic embeddings and a small,
-fixed set of model and attachment responses. Results apply to this controlled
-provider configuration.
+The default contract is the December 4 review. The default candidate is
+`e6f2eaaad12e1fbfc32610523ec4597019351fb6`, the development snapshot at the start
+of the experiment redesign. Choose a later commit with `--revision`. The
+candidate comes from that Git tree, even when the harness is in a separate
+worktree. The runner uses a fresh PostgreSQL 17, Neo4j, Qdrant and synthetic
+provider for each suite.
 
 ## Run
 
-From the repository root, with Docker, Git, Python 3.12+, and the lab's
-dependency images available:
+From the root of the debug worktree, with Python 3.12+, Git and Docker:
 
 ```sh
-python3 scripts/promem_add_lab/run.py --suite whitebox
-python3 scripts/promem_add_lab/run.py --suite all --private-cases /absolute/controller/cases
+python3 scripts/promem_add_lab/run.py --suite all
+python3 scripts/promem_add_lab/run.py --suite whitebox --revision <candidate>
+python3 scripts/promem_add_lab/run.py --suite blackbox --revision <candidate>
 ```
 
-Use `--context` to select a Docker context and `--revision` to test a Git commit.
-The public unit checks can also run directly:
+Use `--context` for the Docker context, `--reuse-images` to use provisioned
+images, and `--spec-dir` for the directory containing these review sources:
 
-```sh
-PROMEM_ADD_LAB=1 python -m pytest -q tests/lab/promem_add --tb=no
-```
+- `review/Add 算法实现评审.md`
+- `review/Add 算法实现设计.md`
+- `review/项目记忆MemOS表结构文档(评审版).md`
+- `review/drawio/Add 算法实现评审.drawio`
 
-The direct command requires `PROMEM_ADD_LAB_DSN` for storage and
-`PROMEM_ADD_LAB_BASE_URL` for live stage checks. Use a disposable database
-initialized by the candidate. The runner pauses the candidate during direct
-queue tests so its workers cannot claim their fixtures.
+The manifest records the revision, harness commit, image digests and hashes of
+all four sources. The white-box suite builds a separate reference schema
+transactionally from the PostgreSQL blocks in the reviewed table document.
+This allows PostgreSQL to resolve defaults, index predicates, generated
+expressions and constraints on both sides of the comparison.
 
-## What is measured
+## Coverage
 
-| Contract | Public checks |
+| Review | Where exercised |
 | --- | --- |
-| Add review, acceptance and stages 1–2 | Raw write and per-space episode receipt, Unicode source coordinates, sanitization, attachment outcomes, turn construction, greeting skip, provider outage retry |
-| Add review, stages 3–4 | Unmatched draft staging, persisted decision provenance, timeline retry and topic metadata, version-conflict rollback |
-| Confirmed storage interface and PostgreSQL queue design | Worker transaction order, failure accounting, claim gates, lease recovery, close and split, ordering, turn upsert, raw/chunk deletion |
-| Revised table design | Semantic catalog, generated search and indexes, scoped keys, interval and cross-space constraints, cascades, decision child rows |
-| Field alignment and product requirements | The private HTTP judge covers open-source Add, task status and public reads |
+| 01–06 acceptance, source rows and S1 | HTTP input/scope and fast readback, white-box field and turn boundaries, close, split, checkpoints, attachment and embedding paths |
+| 07–09 S2 | White-box anchors, citation and authorization checks, attachment deferral, budgets, carry, summary and resume; HTTP terminal behavior and unverified evidence |
+| 10–12 S3 | White-box recall lanes and scores, assignment, Formation triggers and guards, narrative validation and publish handoff; HTTP staged versus published evidence |
+| 13–15 S4 | White-box per-entry-type decisions, version and lease fences, savepoints, rollback, visibility and clear; HTTP topic and entry reads |
+| 16 status and queue | White-box stage combinations, stage 6, ordering, lease, retry and metrics; HTTP receipt, active, completed, failure and absent status |
 
-Physical layout follows the revised table design. Public endpoints use the
-open-source request and response contract. Cloud gateway mapping, exact
-cross-request replay with the same supplied message ID, and competing episode
-capacity units require separate interpretation. The lab uses scripted outputs to
-test deterministic processing and persistence.
+Every inventory entry names runnable pytest cases. The white-box inventory is
+in `tests/lab/promem_add/coverage_*.json`. The HTTP judge inventory is in
+`tests/lab/promem_add_judge/coverage_http.json`. The report joins those exact
+parameterized node IDs against JUnit. A missing required probe or review figure
+blocks the score. A failed assertion records a difference from the review.
+Fixture/setup errors are reported separately.
 
-## Reports and private cases
+The white-box container uses the candidate package and a disposable database.
+The runner pauses candidate workers during the catalog and direct queue tests.
+The HTTP suite runs in a separate judge image, with a read-only case mount, the
+candidate HTTP URL and a writable results directory. It does not use database
+state, internal Python interfaces or private cases. Its model and file fixtures
+are synthetic, and model quality or production-gateway behavior is outside this
+isolation experiment. Lease ownership, internal checkpoints, CAS, savepoints
+and model input validation are white-box assertions. The gateway-generated
+conversation ID, engineering-side replay and caller authorization are upstream
+contracts.
 
-Public results are written to `.lab-results/promem-add/<run-id>/`, which Git
-ignores. The summary pins the candidate commit, harness commit, and available
-specification hashes. Each public group writes JUnit and pytest output.
-Exit codes are 0 for success, 1 for an executed suite with failures, and 2 for a
-blocked prerequisite or missing result. Review skipped checks alongside the totals.
+Where the old branch and new review differ, review cases follow the reviewed
+table and the relevant written rule. Figure 03 still shows a fingerprint box,
+while the table omits a fingerprint and leaves replay to the gateway. Tests
+check append semantics and the reviewed layout. Raw retrieval is checked at the
+existing public Search boundary because the review promises post-acceptance
+readability. The three storage lanes and the Topic header's visibility are
+checked using the reviewed S3 plan / S4 publish timing. A provisional maximum
+attachment wait has no numeric acceptance threshold.
 
-The black-box case pack is provided separately by the evaluator. It lives
-outside Git in a directory with mode 0700 and runs in the independent judge
-image. Private requests, full responses, and JUnit go to that directory's
-`results/<run-id>/`. Only its filtered `feedback.json` is suitable for automated
-repair-agent feedback. The candidate image is built from the selected Git tree
-and runs without access to the case or result mounts.
+## Reports and historical mode
 
-Run repair agents in a separate sandbox with access to the public checkout and
-the filtered feedback. A shell running as the controller account can read its
-private case files.
+Results live in `.lab-results/promem-add/<run-id>/`. Each suite writes pytest
+logs, JUnit and `coverage.json`. The runner reports exit 0 for a matching
+candidate, exit 1 for executed conformance failures and exit 2 for incomplete
+or blocked execution. New assertions can score lower on the previous
+implementation even when the harness is working correctly.
+
+The previous suite remains reproducible through the historical contract:
+
+```sh
+python3 scripts/promem_add_lab/run.py --contract legacy --suite whitebox --revision 7758fb02
+python3 scripts/promem_add_lab/run.py --contract legacy --suite blackbox --private-cases /absolute/controller/cases
+```
+
+The historical sealed cases are a separate directory outside Git with mode
+0700. Only their filtered feedback is intended for repair agents. The new
+review suite reads its own synthetic HTTP cases.
