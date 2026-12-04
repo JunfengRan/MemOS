@@ -75,3 +75,71 @@ def coverage_report(
         for state in ("passed", "failed", "error", "skipped", "not_run")
     }
     return {"counts": counts, "missing_figures": missing_figures, "branches": branches}
+
+
+def diagram_coverage(
+    source: bytes, mappings: list[Path], branches: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Check that each labelled exit from an actual draw.io decision has a mapped probe."""
+    statuses = {row["id"]: row["status"] for row in branches}
+    declared: dict[str, dict] = {}
+    for path in sorted(mappings):
+        entries = json.loads(path.read_text())
+        if overlap := declared.keys() & entries.keys():
+            raise ValueError(f"Duplicate diagram decision maps: {sorted(overlap)}")
+        declared.update(entries)
+    root = ET.fromstring(source)
+    outlets = []
+    exercised: set[tuple[str, str]] = set()
+    for page in root.findall("diagram"):
+        number = (page.get("name") or "")[:2]
+        if not re.fullmatch(r"0[1-9]|1[0-6]", number):
+            continue
+        cells = list(page.iter("mxCell"))
+        for cell in cells:
+            if "rhombus" not in cell.get("style", ""):
+                continue
+            key = f"{number}/{cell.get('id')}"
+            labels = [
+                edge.get("value", "").strip()
+                for edge in cells
+                if edge.get("edge") == "1" and edge.get("source") == cell.get("id")
+            ]
+            if not labels or "" in labels or len(set(labels)) != len(labels):
+                raise ValueError(f"Review decision {key} needs distinct labelled exits")
+            for label in labels:
+                exercised.add((key, label))
+                ids = declared.get(key, {}).get(label, [])
+                if isinstance(ids, str):
+                    ids = [ids]
+                probes = {ident: statuses.get(ident, "not_run") for ident in ids}
+                status = next(
+                    (
+                        state
+                        for state in ("not_run", "skipped", "error", "failed")
+                        if state in probes.values()
+                    ),
+                    "passed" if ids else "not_run",
+                )
+                outlets.append(
+                    {
+                        "decision_id": key,
+                        "question": cell.get("value"),
+                        "outlet": label,
+                        "branches": probes,
+                        "status": status,
+                    }
+                )
+    stale = sorted(
+        f"{key} {label}"
+        for key, labels in declared.items()
+        for label in labels
+        if (key, label) not in exercised
+    )
+    if not outlets:
+        raise ValueError("No review decisions found in the draw.io source")
+    counts = {
+        state: sum(outlet["status"] == state for outlet in outlets)
+        for state in ("passed", "failed", "error", "skipped", "not_run")
+    }
+    return {"counts": counts, "stale_mappings": stale, "outlets": outlets}

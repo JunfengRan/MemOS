@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.request import urlopen
 
-from review_coverage import coverage_report, junit_cases, reference_ddl
+from review_coverage import coverage_report, diagram_coverage, junit_cases, reference_ddl
 
 
 HERE = Path(__file__).resolve().parent
@@ -49,11 +49,12 @@ SPECS = (
     "review/drawio/Add 算法实现评审.drawio",
 )
 REVIEW_TABLES = "review/项目记忆MemOS表结构文档(评审版).md"
+REVIEW_DIAGRAM = "review/drawio/Add 算法实现评审.drawio"
 REVIEW_SPECS = (
     "review/Add 算法实现评审.md",
     "review/Add 算法实现设计.md",
     REVIEW_TABLES,
-    "review/drawio/Add 算法实现评审.drawio",
+    REVIEW_DIAGRAM,
 )
 
 
@@ -529,6 +530,7 @@ def main() -> int:
     pinned = None
     try:
         ddl = None
+        diagram = None
         if review:
             missing = sorted(set(REVIEW_SPECS) - report["spec_sha256"].keys())
             if missing:
@@ -537,6 +539,9 @@ def main() -> int:
                 table_bytes = (args.spec_dir / REVIEW_TABLES).read_bytes()
                 if hashlib.sha256(table_bytes).hexdigest() != report["spec_sha256"][REVIEW_TABLES]:
                     raise LabError("Table review changed while snapshotting specifications")
+                diagram = (args.spec_dir / REVIEW_DIAGRAM).read_bytes()
+                if hashlib.sha256(diagram).hexdigest() != report["spec_sha256"][REVIEW_DIAGRAM]:
+                    raise LabError("Review diagram changed while snapshotting specifications")
                 try:
                     ddl = reference_ddl(table_bytes.decode())
                 except (UnicodeError, ValueError) as error:
@@ -594,6 +599,14 @@ def main() -> int:
                         junit_cases(list(artifacts.glob("*.junit.xml"))),
                         require_figures=suite == "whitebox",
                     )
+                    if diagram is not None and suite == "whitebox":
+                        flow = diagram_coverage(
+                            diagram, list(TESTS.glob("edges_*.json")), coverage["branches"]
+                        )
+                        coverage["diagram"] = flow
+                        status["diagram_counts"] = flow["counts"]
+                        if flow["counts"]["not_run"] or flow["stale_mappings"]:
+                            status["blocked"] = "Some review decision exits have no current probe"
                     (artifacts / "coverage.json").write_text(
                         json.dumps(coverage, ensure_ascii=False, indent=2) + "\n"
                     )

@@ -9,7 +9,7 @@ provider for each suite.
 
 ## Run
 
-From the root of the debug worktree, with Python 3.12+, Git and Docker:
+Use Python 3.12+, Git and Docker from the root of the debug worktree.
 
 ```sh
 python3 scripts/promem_add_lab/run.py --suite all
@@ -18,7 +18,7 @@ python3 scripts/promem_add_lab/run.py --suite blackbox --revision <candidate>
 ```
 
 Use `--context` for the Docker context, `--reuse-images` to use provisioned
-images, and `--spec-dir` for the directory containing these review sources:
+images, and `--spec-dir` for the directory containing these review sources.
 
 - `review/Add 算法实现评审.md`
 - `review/Add 算法实现设计.md`
@@ -36,17 +36,17 @@ expressions and constraints on both sides of the comparison.
 | Review | Where exercised |
 | --- | --- |
 | 01–06 acceptance, source rows and S1 | HTTP input/scope and fast readback, white-box field and turn boundaries, close, split, checkpoints, attachment and embedding paths |
-| 07–09 S2 | White-box anchors, citation and authorization checks, attachment deferral, budgets, carry, summary and resume; HTTP terminal behavior and unverified evidence |
-| 10–12 S3 | White-box recall lanes and scores, assignment, Formation triggers and guards, narrative validation and publish handoff; HTTP staged versus published evidence |
-| 13–15 S4 | White-box per-entry-type decisions, version and lease fences, savepoints, rollback, visibility and clear; HTTP topic and entry reads |
-| 16 status and queue | White-box stage combinations, stage 6, ordering, lease, retry and metrics; HTTP receipt, active, completed, failure and absent status |
+| 07–09 S2 | White-box anchors, evidence checks, attachment deferral, window budgets, carry and resume. HTTP terminal behavior and unverified evidence. |
+| 10–12 S3 | White-box recall scores, assignment, Formation triggers and guards, narrative validation and publish handoff. HTTP staged and published visibility. |
+| 13–15 S4 | White-box entry-type decisions, version and lease fences, savepoints, rollback, visibility and clear. HTTP topic and entry reads. |
+| 16 status and queue | White-box stage combinations, stage 6, ordering, leases, retry and metrics. HTTP receipt, active, completed, failure and absent status. |
 
 Every inventory entry names runnable pytest cases. The white-box inventory is
 in `tests/lab/promem_add/coverage_*.json`. The HTTP judge inventory is in
 `tests/lab/promem_add_judge/coverage_http.json`. The report joins those exact
-parameterized node IDs against JUnit. A missing required probe or review figure
-blocks the score. A failed assertion records a difference from the review.
-Fixture/setup errors are reported separately.
+parameterized node IDs against JUnit. The `edges_*.json` maps bind each labelled
+draw.io decision exit to those probe IDs. A missing probe, figure or decision
+exit blocks the result. Failed assertions and setup errors have separate counts.
 
 The white-box container uses the candidate package and a disposable database.
 The runner pauses candidate workers during the catalog and direct queue tests.
@@ -76,7 +76,7 @@ candidate, exit 1 for executed conformance failures and exit 2 for incomplete
 or blocked execution. New assertions can score lower on the previous
 implementation even when the harness is working correctly.
 
-The previous suite remains reproducible through the historical contract:
+The historical contract retains the previous suite.
 
 ```sh
 python3 scripts/promem_add_lab/run.py --contract legacy --suite whitebox --revision 7758fb02

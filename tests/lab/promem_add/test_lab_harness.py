@@ -116,6 +116,20 @@ def test_review_report_requires_a_result_for_each_declared_probe(tmp_path):
     assert report["missing_figures"] == [f"{n:02d}" for n in range(4, 17)]
 
 
+def test_review_report_requires_every_diagram_exit(tmp_path):
+    coverage = load_lab_module("review_coverage")
+    source = b"""<mxfile><diagram name="01 intake"><mxGraphModel><root>
+      <mxCell id="gate" style="rhombus" value="valid?"/>
+      <mxCell id="a" edge="1" source="gate" value="yes"/>
+      <mxCell id="b" edge="1" source="gate" value="no"/>
+    </root></mxGraphModel></diagram></mxfile>"""
+    mapping = tmp_path / "edges.json"
+    mapping.write_text('{"01/gate":{"yes":"accepted","obsolete":"unknown"}}')
+    report = coverage.diagram_coverage(source, [mapping], [{"id": "accepted", "status": "passed"}])
+    assert report["counts"]["passed"] == report["counts"]["not_run"] == 1
+    assert report["stale_mappings"] == ["01/gate obsolete"]
+
+
 def test_embedding_fixture_fault_is_searchable_by_lexical_fallback():
     provider = load_lab_module("fixture_provider")
     assert provider.embedding_response({"input": "ordinary source"})[0] == 200
