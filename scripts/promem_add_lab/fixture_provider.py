@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import os
 import time
 
 from http import HTTPStatus
@@ -146,12 +147,17 @@ def completion(body: dict) -> dict:
     }
     messages = body.get("messages", [])
     if any(isinstance(message.get("content"), list) for message in messages):
-        content = json.dumps(
-            {
-                "summary": "Synthetic blue circle reviewimageproof on a white background.",
-                "memory list": [{"key": "circle", "value": "A blue circle", "tags": ["synthetic"]}],
-            }
-        )
+        if os.getenv("PROMEM_ADD_LAB_REVIEW") == "1":
+            content = json.dumps(
+                {
+                    "summary": "Synthetic blue circle reviewimageproof on a white background.",
+                    "memory list": [
+                        {"key": "circle", "value": "A blue circle", "tags": ["synthetic"]}
+                    ],
+                }
+            )
+        else:
+            content = "Synthetic attachment showing a blue circle on a white background."
     else:
         content = json.dumps(review_output(messages) or result)
     return {

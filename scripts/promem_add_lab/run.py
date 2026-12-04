@@ -221,6 +221,7 @@ class DockerLab:
             "--cap-drop=ALL",
             "--user",
             "65532:65532",
+            *flags({"PROMEM_ADD_LAB_REVIEW": "1"} if review else {}),
             *mount(HERE / "fixture_provider.py", "/provider.py"),
             PROVIDER_IMAGE,
             "python",

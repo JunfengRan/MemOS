@@ -60,7 +60,13 @@ def coverage_report(
             ids.add(ident)
             figure = str(branch["figure"]).split(maxsplit=1)[0].zfill(2)
             figures.add(figure)
-            probes = {Path(node).name: results.get(Path(node).name, "not_run") for node in nodes}
+            normalized = []
+            for node in nodes:
+                file, separator, case = node.partition("::")
+                if not separator or not case:
+                    raise ValueError(f"Expected a pytest case ID for {ident}: {node}")
+                normalized.append(f"{Path(file).name}::{case}")
+            probes = {node: results.get(node, "not_run") for node in normalized}
             states = set(probes.values())
             status = next(
                 (state for state in ("not_run", "skipped", "error", "failed") if state in states),
