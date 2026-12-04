@@ -290,9 +290,9 @@
   {
     "id": "B37",
     "figure": "16",
-    "branch": "关闭段处理中 running，处理后 completed",
+    "branch": "关闭段处理中的公开状态为 running",
     "nodeids": [
-      "test_review_http.py::test_task_status_running_then_completed_for_closed_episode"
+      "test_review_http.py::test_task_status_of_closed_episode[running]"
     ]
   },
   {
@@ -306,9 +306,9 @@
   {
     "id": "B39",
     "figure": "03",
-    "branch": "7 个 turn 开放，第 8 个 turn 关闭",
+    "branch": "7 个 turn 仍开放，计入 7 条消息",
     "nodeids": [
-      "test_review_http.py::test_eighth_user_turn_closes_an_open_episode"
+      "test_review_http.py::test_eighth_user_turn_closes_an_open_episode[before-close]"
     ]
   },
   {
@@ -322,9 +322,9 @@
   {
     "id": "B41",
     "figure": "08",
-    "branch": "模型持续失败，任务 failed，原文仍可召回",
+    "branch": "模型持续失败，任务 failed，回执提供错误且不含记忆 ID",
     "nodeids": [
-      "test_review_http.py::test_provider_outage_reaches_failed_and_keeps_original"
+      "test_review_http.py::test_provider_outage_reaches_failed_and_keeps_original[failed-receipt]"
     ]
   },
   {
@@ -412,7 +412,7 @@
     "figure": "15",
     "branch": "清空本空间后，保留其他空间的原文可见范围",
     "nodeids": [
-      "test_review_http.py::test_space_clear_drops_only_its_raw_access"
+      "test_review_http.py::test_space_clear_drops_only_its_raw_access[raw-access]"
     ]
   },
   {
@@ -445,6 +445,70 @@
     "branch": "按 space_id 列出主题，未知空间返回 404",
     "nodeids": [
       "test_review_http.py::test_topic_list_uses_space_id_and_unknown_space_is_not_an_empty_page"
+    ]
+  },
+  {
+    "id": "B57",
+    "figure": "16",
+    "branch": "仅有开放段时公开状态为 completed",
+    "nodeids": [
+      "test_review_http.py::test_open_episode_status_projection[status]"
+    ]
+  },
+  {
+    "id": "B58",
+    "figure": "16",
+    "branch": "仅有开放段时回执记录开放消息数",
+    "nodeids": [
+      "test_review_http.py::test_open_episode_status_projection[open-count]"
+    ]
+  },
+  {
+    "id": "B59",
+    "figure": "16",
+    "branch": "仅有开放段时完成时间为空",
+    "nodeids": [
+      "test_review_http.py::test_open_episode_status_projection[completed-at]"
+    ]
+  },
+  {
+    "id": "B60",
+    "figure": "16",
+    "branch": "关闭段处理后公开状态为 completed",
+    "nodeids": [
+      "test_review_http.py::test_task_status_of_closed_episode[completed]"
+    ]
+  },
+  {
+    "id": "B61",
+    "figure": "03",
+    "branch": "第 8 个 turn 使同一段的两次 Add 都不再有开放消息",
+    "nodeids": [
+      "test_review_http.py::test_eighth_user_turn_closes_an_open_episode[after-close]"
+    ]
+  },
+  {
+    "id": "B62",
+    "figure": "03",
+    "branch": "第 8 个 turn 触发后台处理，同一段的两次 Add 随后完成",
+    "nodeids": [
+      "test_review_http.py::test_eighth_user_turn_closes_an_open_episode[terminal-siblings]"
+    ]
+  },
+  {
+    "id": "B63",
+    "figure": "08",
+    "branch": "模型持续失败并结束后，公开 Search 仍召回提交的原文",
+    "nodeids": [
+      "test_review_http.py::test_provider_outage_reaches_failed_and_keeps_original[raw-access]"
+    ]
+  },
+  {
+    "id": "B64",
+    "figure": "15",
+    "branch": "单空间清空后，其他空间仍可用的开放消息计数一次",
+    "nodeids": [
+      "test_review_http.py::test_space_clear_drops_only_its_raw_access[remaining-count]"
     ]
   }
 ]

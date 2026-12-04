@@ -58,15 +58,24 @@ def test_add_writes_all_requested_spaces_once_and_search_excludes_others(judge):
         async_mode="sync",
         mode="fine",
     )
-    task = judge.add(payload)
+    judge.add(payload)
     for space in selected:
         [hit] = judge.search(space, marker)["messages"]
         assert hit["message_id"] == message_id and marker in hit["content"]
     for space in outside:
         assert judge.search(space, marker)["messages"] == []
+
+
+@pytest.mark.parametrize("field", ["status", "open-count", "completed-at"])
+def test_open_episode_status_projection(judge, field):
+    task = judge.add(judge.add_payload(judge.space(), [user("Open episode audit.")]))
     status = judge.status(task)
-    assert status["status"] == "completed"
-    assert status["memory_views"]["project"]["open_episode_messages"] == 1
+    if field == "status":
+        assert status["status"] == "completed"
+    elif field == "open-count":
+        assert status["memory_views"]["project"]["open_episode_messages"] == 1
+    else:
+        assert status["memory_views"]["project"]["metrics"]["completed_at"] is None
 
 
 @pytest.mark.parametrize(
@@ -172,17 +181,18 @@ def test_absent_session_closes_and_completes(judge, session):
     task = judge.add(payload)
     terminal = judge.wait_terminal(task)
     assert terminal["status"] == "completed"
-    assert terminal["memory_views"]["project"]["open_episode_messages"] == 0
-    assert terminal["memory_views"]["project"]["memory_ids"] == []
+    project = terminal["memory_views"]["project"]
+    assert (project.get("open_episode_messages"), project.get("memory_ids")) == (0, [])
 
 
-def test_task_status_running_then_completed_for_closed_episode(judge):
+@pytest.mark.parametrize("state", ["running", "completed"])
+def test_task_status_of_closed_episode(judge, state):
     payload = judge.add_payload(
         judge.space(), [user("ADD_LAB_REVIEW_SLOW_MODEL report audit")], session_id=None
     )
     task = judge.add(payload)
-    assert judge.status(task)["status"] == "running"
-    assert judge.wait_terminal(task)["status"] == "completed"
+    status = judge.status(task) if state == "running" else judge.wait_terminal(task)
+    assert status["status"] == state
 
 
 def test_task_status_unknown_and_missing_are_distinct(judge):
@@ -190,16 +200,32 @@ def test_task_status_unknown_and_missing_are_distinct(judge):
     assert judge.request("scheduler/status")[0] == 422
 
 
-def test_eighth_user_turn_closes_an_open_episode(judge):
+@pytest.mark.parametrize("check", ["before-close", "after-close", "terminal-siblings"])
+def test_eighth_user_turn_closes_an_open_episode(judge, check):
     space = judge.space()
     session = identifier("capacity-session-")
     seven = judge.add(
         judge.add_payload(space, [user("你好") for _ in range(7)], session_id=session)
     )
-    assert judge.status(seven)["memory_views"]["project"]["open_episode_messages"] == 7
-    eighth = judge.add(judge.add_payload(space, [user("你好")], session_id=session))
-    assert judge.wait_terminal(eighth)["memory_views"]["project"]["open_episode_messages"] == 0
-    assert judge.wait_terminal(seven)["memory_views"]["project"]["open_episode_messages"] == 0
+    if check == "before-close":
+        assert judge.status(seven)["memory_views"]["project"]["open_episode_messages"] == 7
+        return
+    eighth = judge.add(
+        judge.add_payload(
+            space, [user("ADD_LAB_REVIEW_SLOW_MODEL report audit")], session_id=session
+        )
+    )
+    active = judge.status(eighth)["status"]
+    statuses = [judge.wait_terminal(task) for task in (seven, eighth)]
+    if check == "terminal-siblings":
+        assert (active, [status["status"] for status in statuses]) == (
+            "running",
+            ["completed", "completed"],
+        )
+    else:
+        assert [
+            status["memory_views"]["project"].get("open_episode_messages") for status in statuses
+        ] == [0, 0]
 
 
 def test_character_budget_can_close_before_eight_turns(judge):
@@ -210,7 +236,8 @@ def test_character_budget_can_close_before_eight_turns(judge):
     assert terminal["memory_views"]["project"]["open_episode_messages"] == 0
 
 
-def test_provider_outage_reaches_failed_and_keeps_original(judge):
+@pytest.mark.parametrize("check", ["failed-receipt", "raw-access"])
+def test_provider_outage_reaches_failed_and_keeps_original(judge, check):
     space = judge.space()
     task = judge.add(
         judge.add_payload(
@@ -218,10 +245,15 @@ def test_provider_outage_reaches_failed_and_keeps_original(judge):
         )
     )
     terminal = judge.wait_terminal(task, timeout=60)
-    assert terminal["status"] == "failed"
-    project = terminal["memory_views"]["project"]
-    assert project["memory_ids"] == [] and project["error"]
-    assert judge.search(space, "recoveryneedle")["messages"]
+    if check == "raw-access":
+        assert any(
+            "recoveryneedle" in hit["content"]
+            for hit in judge.search(space, "recoveryneedle")["messages"]
+        )
+    else:
+        assert terminal["status"] == "failed"
+        project = terminal["memory_views"]["project"]
+        assert project["memory_ids"] == [] and project["error"]
 
 
 def test_no_role_personal_source_leaves_no_project_task(judge):
@@ -301,7 +333,7 @@ def test_fulltext_source_survives_embedding_outage(judge):
 )
 def test_attachment_text_becomes_searchable_in_open_episode(judge, block, query):
     space = judge.space()
-    task = judge.add(
+    judge.add(
         judge.add_payload(
             space, [user([{"type": "text", "text": "originalattachmentneedle"}, block])]
         )
@@ -309,7 +341,6 @@ def test_attachment_text_becomes_searchable_in_open_episode(judge, block, query)
     hits = judge.wait_for_raw(space, query)
     assert any(query in hit["content"] for hit in hits), hits
     assert judge.search(space, "originalattachmentneedle")["messages"]
-    assert judge.status(task)["status"] == "completed"
 
 
 @pytest.mark.parametrize(
@@ -345,15 +376,18 @@ def test_unsupported_or_failed_media_preserves_text_and_finishes(judge, block):
     assert judge.search(space, "mediafallbackneedle")["messages"]
 
 
-def test_space_clear_drops_only_its_raw_access(judge):
+@pytest.mark.parametrize("check", ["raw-access", "remaining-count"])
+def test_space_clear_drops_only_its_raw_access(judge, check):
     left, right = judge.space(), judge.space()
     task = judge.add(judge.add_payload([left, right], [user("spacesharedclearneedle")]))
     assert judge.search(left, "spacesharedclearneedle")["messages"]
     assert judge.search(right, "spacesharedclearneedle")["messages"]
     judge.data("delete_memory", {"space_id": left})
-    assert judge.search(left, "spacesharedclearneedle")["messages"] == []
-    assert judge.search(right, "spacesharedclearneedle")["messages"]
-    assert judge.status(task)["memory_views"]["project"]["open_episode_messages"] == 1
+    if check == "raw-access":
+        assert judge.search(left, "spacesharedclearneedle")["messages"] == []
+        assert judge.search(right, "spacesharedclearneedle")["messages"]
+    else:
+        assert judge.status(task)["memory_views"]["project"]["open_episode_messages"] == 1
 
 
 def test_unmatched_episode_keeps_raw_source_without_publishing_a_topic(judge):
