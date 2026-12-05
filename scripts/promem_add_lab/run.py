@@ -330,6 +330,7 @@ class DockerLab:
                         "/verification/test_review_extract.py",
                         "/verification/test_review_topics.py",
                         "/verification/test_review_publish.py",
+                        "/verification/test_review_add_lifecycle.py",
                     ],
                 }
             report_dir = "/results"

@@ -41,6 +41,13 @@ expressions and constraints on both sides of the comparison.
 | 13–15 S4 | White-box entry-type decisions, version and lease fences, savepoints, rollback, visibility and clear. HTTP topic and entry reads. |
 | 16 status and queue | White-box stage combinations, stage 6, ordering, leases, retry and metrics. HTTP receipt, active, completed, failure and absent status. |
 
+The lifecycle probes follow the same task IDs from Add to scheduler status and
+then to project Search and Get Memory. They check per-request counts, timing,
+and published IDs across shared conversations and Spaces. The completed
+project-only response has zero added/deleted counts and an updated count equal
+to the number of committed Topic IDs. Gateway authentication and gateway
+response filtering are outside this direct API experiment.
+
 Every inventory entry names runnable pytest cases. The white-box inventory is
 in `tests/lab/promem_add/coverage_*.json`. The HTTP judge inventory is in
 `tests/lab/promem_add_judge/coverage_http.json`. The report joins those exact
