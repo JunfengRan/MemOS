@@ -121,7 +121,7 @@ def _decision_topic(*, conflict=False, historical=False):
                 "content": "Take one backup hourly.",
                 "time": TIME.isoformat(),
                 "user_ids": ["dissenter"],
-                "source": {"message_id": "original-hourly", "quote": "Take one backup hourly."},
+                "sources": [{"message_id": "original-hourly", "quote": "Take one backup hourly."}],
             }
         )
     if historical:
@@ -132,10 +132,9 @@ def _decision_topic(*, conflict=False, historical=False):
                 "content": "Take one backup quarterly.",
                 "time": TIME.isoformat(),
                 "user_ids": ["owner"],
-                "source": {
-                    "message_id": "original-quarterly",
-                    "quote": "Take one backup quarterly.",
-                },
+                "sources": [
+                    {"message_id": "original-quarterly", "quote": "Take one backup quarterly."}
+                ],
             }
         )
     topic["decisions"] = [entry]
@@ -279,7 +278,7 @@ def test_switching_support_archives_the_empty_conclusion():
     (archived,) = decision["history"]
     assert archived["content"] == "Take one backup hourly."
     assert archived["user_ids"] == ["dissenter"]
-    assert archived["source"]["message_id"] == "original-hourly"
+    assert any(source["message_id"] == "original-hourly" for source in archived["sources"])
 
 
 @pytest.mark.parametrize(
@@ -633,8 +632,8 @@ def _history_card(*, ident=None, content="Daily backup", user="owner", message="
         "chat_time": TIME,
         "user_ids": [user],
         "reason": "Decision was replaced.",
-        "source": {"message_id": message, "quote": content},
-        "change_source": {"message_id": "weekly", "quote": "Weekly backup"},
+        "sources": [{"message_id": message, "quote": content}],
+        "change_sources": [{"message_id": "weekly", "quote": "Weekly backup"}],
     }
 
 
@@ -676,7 +675,7 @@ def test_writer_revises_existing_conflict_and_keeps_old_content_in_history(write
                 "content": "Backup every two hours",
                 "chat_time": TIME + timedelta(hours=1),
                 "user_ids": ["dissenter"],
-                "source": {"message_id": "two-hours", "quote": "Backup every two hours"},
+                "sources": [{"message_id": "two-hours", "quote": "Backup every two hours"}],
             }
         ],
     )
