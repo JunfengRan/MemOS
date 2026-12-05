@@ -7,8 +7,10 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from json import dumps
 from types import SimpleNamespace
+from unittest.mock import Mock
 from uuid import uuid4
 
+import httpx
 import pytest
 
 from storage_fixtures import LAB_ENABLED, require_dsn
@@ -16,12 +18,13 @@ from storage_fixtures import LAB_ENABLED, require_dsn
 from memos.project_dbs.item import AddStage
 from memos.project_dbs.postgres_writer import merge_anchors
 from memos.project_memory.add_acceptance import AddAcceptance
+from memos.project_memory.add_attachments import AttachmentParser
 from memos.project_memory.add_evidence import collect_anchors, text_at
 from memos.project_memory.add_extraction import extract_episode
 from memos.project_memory.add_queue.steps import ExtractStep, StepContext
 from memos.project_memory.add_queue.worker import Worker
 from memos.project_memory.add_store import PostgresAddStore
-from memos.project_memory.judge import ModelError
+from memos.project_memory.judge import ModelError, ModelHub
 
 
 pytestmark = LAB_ENABLED
@@ -531,7 +534,9 @@ def release_retry_gate(review_db, eid):
         )
 
 
-def test_e08_pending_attachment_releases_the_lease_without_consuming_attempt(review_db):
+def test_e08_pending_attachment_releases_the_lease_without_consuming_attempt(
+    review_db, monkeypatch
+):
     identifier = accept_for_extraction(
         review_db,
         [
@@ -551,9 +556,13 @@ def test_e08_pending_attachment_releases_the_lease_without_consuming_attempt(rev
             }
         ],
     )
+    _, store = review_db
+    parser = AttachmentParser(store, image=None, file=None)
+    # An existing parser owns the attachment and has yet to finish it.
+    monkeypatch.setattr(parser, "ensure_episode", lambda _episode_id: 0)
     hub = Script(EMPTY_EXTRACT)
     start = datetime.now(timezone.utc)
-    run_stage(review_db, ExtractStep, AddStage.EXTRACT, hub)
+    run_stage(review_db, ExtractStep, AddStage.EXTRACT, hub, attachments=parser)
     state = stage_state(review_db, identifier)
     assert hub.calls == [], "Pending attachment should defer extraction before invoking the model"
     assert (state["stage"], state["attempt"], state["lease_token"], state["lease_until"]) == (
@@ -636,19 +645,26 @@ def test_e08_valid_handoff_persists_drafts_summary_vector_and_anchors(review_db)
 
 
 @pytest.mark.parametrize(
-    "failure",
+    "status",
     [
-        pytest.param(TimeoutError("synthetic timeout"), id="timeout"),
-        pytest.param(ModelError("synthetic HTTP 429"), id="http-429"),
-        pytest.param(ModelError("synthetic HTTP 503"), id="http-503"),
+        pytest.param(None, id="timeout"),
+        pytest.param(429, id="http-429"),
+        pytest.param(503, id="http-503"),
     ],
 )
 @pytest.mark.parametrize("check", ["backoff", "terminal"])
-def test_e08_retries_set_future_gate_then_terminal_stage(review_db, failure, check):
+def test_e08_retries_set_future_gate_then_terminal_stage(review_db, status, check):
     identifier = accept_for_extraction(
         review_db, [{"role": "user", "content": "Keep the synthetic report"}]
     )
-    hub = Script(failure, failure, failure)
+    request = httpx.Request("POST", "http://provider:8080/v1/chat/completions")
+    if status is None:
+        failure = httpx.ReadTimeout("synthetic timeout", request=request)
+    else:
+        failure = httpx.HTTPStatusError(
+            f"synthetic HTTP {status}", request=request, response=httpx.Response(status)
+        )
+    hub = ModelHub(llm=SimpleNamespace(generate=Mock(side_effect=failure)))
     observations = []
     for _ in range(3):
         run_stage(review_db, ExtractStep, AddStage.EXTRACT, hub)
