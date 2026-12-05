@@ -1,0 +1,90 @@
+[
+  {
+    "id": "L01",
+    "figure": "16 表 add_jobs",
+    "branch": "不同发起人的 Task 合并到同一 Episode，开放计数按 Task 切分，跨 Space 去重且支持部分关闭",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_merged_episode_status_counts_only_each_tasks_messages"
+    ]
+  },
+  {
+    "id": "L02",
+    "figure": "16 表 add_jobs",
+    "branch": "开放消息计数跳过未入库的 system 消息",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_open_message_count_excludes_filtered_system_rows"
+    ]
+  },
+  {
+    "id": "L03",
+    "figure": "16 表 add_jobs",
+    "branch": "S1 切分后同一 Task 等待全部 Episode，聚合时间和归属 Turn 数",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_split_task_status_stays_running_until_both_episodes_finish"
+    ]
+  },
+  {
+    "id": "L04",
+    "figure": "16 表 add_jobs",
+    "branch": "S3 暂未产生 status 回执，S4 提交后最终时间线可读且同一 Task 跨 Episode 回执去重",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_split_topic_receipt_uses_only_committed_topics_and_deduplicates"
+    ]
+  },
+  {
+    "id": "L05",
+    "figure": "16 表 add_jobs",
+    "branch": "公开 status 的写入计数与实际已提交的唯一 Topic 回执一致",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_public_counters_match_the_unique_committed_topic_receipt"
+    ]
+  },
+  {
+    "id": "L06",
+    "figure": "16 表 add_jobs",
+    "branch": "重试耗尽后的失败原因等其它 Space 的整理结束才对外可见",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_failed_episode_is_reported_after_other_space_finishes"
+    ]
+  },
+  {
+    "id": "L07",
+    "figure": "16 表 add_jobs",
+    "branch": "个人和项目任务都完成时，状态完成并保留两侧回执",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_combined_status_and_receipts_fit_the_response_contract[complete]"
+    ]
+  },
+  {
+    "id": "L08",
+    "figure": "16 表 add_jobs",
+    "branch": "个人任务失败且项目任务完成时，聚合为失败并保留回执",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_combined_status_and_receipts_fit_the_response_contract[failure]"
+    ]
+  },
+  {
+    "id": "L09",
+    "figure": "16 表 add_jobs",
+    "branch": "个人任务排队优先于项目失败，挂起时的合并状态必须通过公开响应校验",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_combined_status_and_receipts_fit_the_response_contract[waiting-priority]"
+    ]
+  },
+  {
+    "id": "L10",
+    "figure": "16 表 add_jobs",
+    "branch": "项目仍在运行、个人已完成时，合并状态必须通过公开响应校验",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_combined_status_and_receipts_fit_the_response_contract[running-project]"
+    ]
+  },
+  {
+    "id": "L11",
+    "figure": "12 更新 topic summary",
+    "branch": "仅 S4 提交之后 List 和 Get 才能读到新建 Topic 和正式摘要",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_get_hides_new_topic_until_publish"
+    ]
+  }
+]
