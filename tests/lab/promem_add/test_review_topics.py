@@ -289,28 +289,28 @@ def test_e11_new_topic_requires_enabled_facts_and_verified_work(monkeypatch, mod
     monkeypatch.setattr(config, "ENTRY_TYPES", frozenset(types))
     rows = {
         "member-decision": [
-            {"kind": "decision", "origin": "member", "source": {"turn_ids": ["t"]}}
+            {"kind": "decision", "origin": "member", "sources": [{"turn_ids": ["t"]}]}
         ],
         "one-timeline": [
             {
                 "kind": "timeline",
                 "origin": "delegated",
-                "source": {"turn_ids": ["t"], "message_ids": ["a"]},
+                "sources": [{"turn_ids": ["t"], "message_ids": ["a"]}],
             }
         ],
         "experience-two-turns": [
-            {"kind": "experience", "origin": "delegated", "source": {"turn_ids": ["t", "v"]}}
+            {"kind": "experience", "origin": "delegated", "sources": [{"turn_ids": ["t", "v"]}]}
         ],
         "two-response-timeline": [
             {
                 "kind": "timeline",
                 "origin": "delegated",
-                "source": {"turn_ids": ["t"], "message_ids": [mid]},
+                "sources": [{"turn_ids": ["t"], "message_ids": [mid]}],
             }
             for mid in ["a", "b"]
         ],
         "disabled-decision": [
-            {"kind": "decision", "origin": "member", "source": {"turn_ids": ["t"]}}
+            {"kind": "decision", "origin": "member", "sources": [{"turn_ids": ["t"]}]}
         ],
     }
     hub = Script({"clusters": [formation_cluster(["chosen"])]})
