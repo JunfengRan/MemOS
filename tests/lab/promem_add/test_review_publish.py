@@ -306,21 +306,82 @@ def test_update_keeps_decision_id_and_archives_all_superseded_conclusions(
     model = MergeModel(
         decision=_reply("resolve" if adopt else "rewrite", same_as="c1" if adopt else None)
     )
-    draft = _draft(new, user=user)
+    final = user != "owner"
+    quote = f"We have settled on this policy: {new}" if final else new
+    draft = _draft(quote, user=user, content=new, final=final)
     (current,) = _result_topic(
         prepare_merge(model, _plan(_episode("episode", draft), topic=basis))
     )["decisions"]
     assert current["id"] == "decision-backup"
-    assert current["content"] == new, (
-        "Model update applies to the same matter, independent of author"
-    )
+    assert current["content"] == new
     assert set(current["user_ids"]) == ({user, "dissenter"} if adopt else {user})
     assert current["conflicts"] == []
-    assert {h["content"] for h in current["history"]} == {
+    history = {row["content"]: row for row in current["history"]}
+    assert len(current["history"]) == 1 + has_conflict
+    assert history.keys() == {
         *(["Take one backup hourly."] if has_conflict else []),
         "Take one backup daily.",
     }
+    if has_conflict:
+        archived = history["Take one backup hourly."]
+        assert archived["id"] == "conflict-hourly"
+        assert archived["user_ids"] == ["dissenter"]
+        assert archived["source"]["message_id"] == "original-hourly"
+        assert archived["change_source"]["message_id"] == "now"
+        assert archived["reason"]
     assert any(source["message_id"] == "now" for source in current["sources"])
+
+
+@pytest.mark.parametrize("has_conflict", [False, True], ids=["no-conflict", "has-conflict"])
+def test_ordinary_non_owner_statement_keeps_the_current_conclusion(has_conflict):
+    basis = _decision_topic(conflict=has_conflict)
+    draft = _draft("Take one backup weekly.", user="different-member")
+    model = MergeModel(decision=_reply("rewrite"))
+    (current,) = _result_topic(
+        prepare_merge(model, _plan(_episode("episode", draft), topic=basis))
+    )["decisions"]
+    assert current["id"] == "decision-backup"
+    assert (current["content"], current["user_ids"]) == ("Take one backup daily.", ["owner"])
+    assert current["history"] == []
+    conflicts = {row["content"]: row["user_ids"] for row in current["conflicts"]}
+    expected = {draft["quote"]: ["different-member"]}
+    if has_conflict:
+        expected["Take one backup hourly."] = ["dissenter"]
+    assert conflicts == expected
+
+
+def test_ordinary_support_for_another_option_does_not_settle_the_disagreement():
+    basis = _decision_topic(conflict=True)
+    draft = _draft("Take one backup hourly.", user="different-member", final=False)
+    model = MergeModel(decision=_reply("resolve", same_as="c1"))
+    (current,) = _result_topic(
+        prepare_merge(model, _plan(_episode("episode", draft), topic=basis))
+    )["decisions"]
+    assert (current["content"], current["user_ids"]) == ("Take one backup daily.", ["owner"])
+    assert current["history"] == []
+    (conflict,) = current["conflicts"]
+    assert conflict["id"] == "conflict-hourly"
+    assert set(conflict["user_ids"]) == {"dissenter", "different-member"}
+
+
+def test_explicit_rewrite_archives_the_conflict_it_absorbs():
+    basis = _decision_topic(conflict=True)
+    draft = _draft(
+        "We have settled on hourly backups with verification.", user="different-member", final=True
+    )
+    model = MergeModel(decision={**_reply("rewrite"), "adopts": "c1"})
+    (current,) = _result_topic(
+        prepare_merge(model, _plan(_episode("episode", draft), topic=basis))
+    )["decisions"]
+    assert (current["id"], current["content"]) == ("decision-backup", draft["content"])
+    assert current["conflicts"] == []
+    assert set(current["user_ids"]) == {"different-member", "dissenter"}
+    old, absorbed = current["history"]
+    assert old["content"] == "Take one backup daily."
+    assert (absorbed["id"], absorbed["content"]) == ("conflict-hourly", "Take one backup hourly.")
+    assert absorbed["source"]["message_id"] == "original-hourly"
+    assert absorbed["change_source"]["message_id"] == "now"
+    assert absorbed["reason"]
 
 
 @pytest.mark.parametrize(
@@ -619,21 +680,26 @@ def _conflict(writer):
         """INSERT INTO project_memory.project_entries
            (id,topic_id,space_id,entry_type,status,parent_decision_id,content,chat_time,user_ids,extra)
            VALUES (%s,%s,%s,'decision',2,%s,'Hourly backup',%s,ARRAY['dissenter'],
-                   '{"source":{"message_id":"hourly","quote":"Hourly backup"}}')""",
+                   '{"source":{"message_id":"hourly","quote":"Hourly backup","user_ids":["dissenter"]}}')""",
         (ident, writer.topic_id, writer.db.space, writer.decision_id, TIME),
     )
     return ident
 
 
-def _history_card(*, ident=None, content="Daily backup", user="owner", message="daily"):
+def _history_card(writer, *, ident=None, content="Daily backup", user="owner", message="daily"):
+    source = {"message_id": message, "quote": content, "user_ids": [user]}
+    change_source = {"message_id": "weekly", "quote": "Weekly backup"}
+    if "change_source" in writer.models.DecisionCard.model_fields:
+        provenance = {"source": source, "change_source": change_source}
+    else:
+        provenance = {"sources": [source], "change_sources": [change_source]}
     return {
         "id": ident,
         "content": content,
         "chat_time": TIME,
         "user_ids": [user],
         "reason": "Decision was replaced.",
-        "sources": [{"message_id": message, "quote": content}],
-        "change_sources": [{"message_id": "weekly", "quote": "Weekly backup"}],
+        **provenance,
     }
 
 
@@ -644,8 +710,10 @@ def test_writer_archives_resolved_conflict_in_place(writer):
     change = _stored_decision(
         writer,
         history=[
-            _history_card(),
-            _history_card(ident=ident, content="Hourly backup", user="dissenter", message="hourly"),
+            _history_card(writer),
+            _history_card(
+                writer, ident=ident, content="Hourly backup", user="dissenter", message="hourly"
+            ),
         ],
     )
     _write(writer, writer.change([change]))
@@ -654,7 +722,9 @@ def test_writer_archives_resolved_conflict_in_place(writer):
     assert rows[ident]["status"] == 1 and rows[ident]["parent_decision_id"] == writer.decision_id
     assert rows[ident]["content"] == before["content"]
     assert rows[ident]["user_ids"] == before["user_ids"]
+    assert rows[ident]["extra"]["source"] == before["extra"]["source"]
     assert rows[ident]["extra"]["change_source"]["message_id"] == "weekly"
+    assert rows[ident]["extra"]["reason"] == "Decision was replaced."
     assert len(rows) == 3
 
 
@@ -662,20 +732,27 @@ def test_writer_revises_existing_conflict_and_keeps_old_content_in_history(write
     writer.seed_decision("Daily backup", TIME)
     ident = _conflict(writer)
     current, _ = writer.entries()
+    source = {"message_id": "two-hours", "quote": "Backup every two hours"}
+    if "source" in writer.models.ConflictCard.model_fields:
+        provenance = {"source": source}
+    else:
+        provenance = {"sources": [source]}
     change = writer.models.Decision(
         id=writer.decision_id,
         content=current["content"],
         chat_time=TIME,
         user_ids=["owner"],
         version=current["version"],
-        history=[_history_card(content="Hourly backup", user="dissenter", message="hourly")],
+        history=[
+            _history_card(writer, content="Hourly backup", user="dissenter", message="hourly")
+        ],
         conflicts=[
             {
                 "id": ident,
                 "content": "Backup every two hours",
                 "chat_time": TIME + timedelta(hours=1),
                 "user_ids": ["dissenter"],
-                "sources": [{"message_id": "two-hours", "quote": "Backup every two hours"}],
+                **provenance,
             }
         ],
     )

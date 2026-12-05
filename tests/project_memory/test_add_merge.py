@@ -706,7 +706,7 @@ def test_one_member_keeps_one_conflict_item_when_they_restate_it():
     assert conflict["user_ids"] == ["bob"]
 
 
-def test_resolving_a_disagreement_moves_the_other_options_to_history():
+def test_resolving_a_disagreement_archives_the_old_and_adopted_rows():
     topic = statement(None, "Export daily.", 1, "add")
     topic = statement(topic, "Export hourly.", 3, "conflict", author="bob")
     topic = statement(topic, "Export every hour.", 7, "resolve", same_as="c1")
@@ -715,5 +715,9 @@ def test_resolving_a_disagreement_moves_the_other_options_to_history():
     assert decision["user_ids"] == ["bob", "alice"]
     assert decision["time"] == "2026-11-19T07:00:00+00:00"
     assert decision["conflicts"] == []
-    assert [h["content"] for h in decision["history"]] == ["Export daily."]
-    assert decision["history"][0]["source"]["message_id"] == "alice-1"
+    old, adopted = decision["history"]
+    assert [old["content"], adopted["content"]] == ["Export daily.", "Export hourly."]
+    assert old["source"]["message_id"] == "alice-1"
+    assert adopted["source"]["message_id"] == "bob-3"
+    assert adopted["change_source"]["message_id"] == "alice-7"
+    assert adopted["reason"] == old["reason"]

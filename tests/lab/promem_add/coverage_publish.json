@@ -442,7 +442,7 @@
   {
     "id": "P56",
     "figure": "14",
-    "branch": "更新当前结论保留决策 ID 并归档被取代结论，采用已有异议",
+    "branch": "明确定案采用已有异议，当前 ID 不变，旧当前行及被采纳异议归档并保留原出处",
     "nodeids": [
       "test_review_publish.py::test_update_keeps_decision_id_and_archives_all_superseded_conclusions[adopt]"
     ]
@@ -709,6 +709,38 @@
     "branch": "清空水位后成功提交，stage 5 与通道收据及 Topic 关联一起持久化",
     "nodeids": [
       "test_review_queue.py::test_s4_publication_receipt_and_clear_fence[after-clear]"
+    ]
+  },
+  {
+    "id": "P90",
+    "figure": "14",
+    "branch": "另一成员普通表述与当前结论不同，即使模型建议改写也只新增异议",
+    "nodeids": [
+      "test_review_publish.py::test_ordinary_non_owner_statement_keeps_the_current_conclusion[no-conflict]"
+    ]
+  },
+  {
+    "id": "P91",
+    "figure": "14",
+    "branch": "另一成员普通表述不改写当前结论，也保留其他成员原有异议",
+    "nodeids": [
+      "test_review_publish.py::test_ordinary_non_owner_statement_keeps_the_current_conclusion[has-conflict]"
+    ]
+  },
+  {
+    "id": "P92",
+    "figure": "14",
+    "branch": "明确定案改写时被吸收的异议按原 ID 归档并保留变更出处",
+    "nodeids": [
+      "test_review_publish.py::test_explicit_rewrite_archives_the_conflict_it_absorbs"
+    ]
+  },
+  {
+    "id": "P93",
+    "figure": "14",
+    "branch": "另一成员普通支持已有异议，只并入支持人，模型误判拍板也不替换当前结论",
+    "nodeids": [
+      "test_review_publish.py::test_ordinary_support_for_another_option_does_not_settle_the_disagreement"
     ]
   }
 ]
