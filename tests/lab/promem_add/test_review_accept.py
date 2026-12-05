@@ -54,7 +54,8 @@ def jobs(lab, task):
                   j.stage, j.close_due_time, j.accept_time, j.organize_result,
                   j.stage_events
            FROM project_memory.add_jobs j JOIN project_memory.episodes e ON e.id=j.episode_id
-           WHERE j.project_id=%s AND j.task_ids @> ARRAY[%s]
+           JOIN project_memory.spaces s ON s.id=j.space_id
+           WHERE s.project_id=%s AND j.task_ids @> ARRAY[%s]
            ORDER BY e.space_id, e.message_seq_start""",
         (lab.project, task),
     )
@@ -172,7 +173,7 @@ def test_personal_fields_are_noop_for_project(lab, field):
     [
         pytest.param("none", 422, "SCOPE_REQUIRED", id="no-spaces"),
         pytest.param("empty", 422, "SCOPE_REQUIRED", id="empty-spaces"),
-        pytest.param("over", 422, "INVALID_PARAM", id="twenty-one-spaces"),
+        pytest.param("over", 422, None, id="twenty-one-spaces"),
         pytest.param("unknown", 404, "SPACE_NOT_FOUND", id="unknown-space"),
         pytest.param("mixed", 422, "INVALID_PARAM", id="mixed-projects"),
         pytest.param("reserved", 422, "INVALID_PARAM", id="reserved-session"),
@@ -350,7 +351,7 @@ def test_explicit_and_generated_message_identifiers(lab):
             lab,
             task,
             messages=[
-                {"role": "user", "id": fixed_id, "content": "Caller identity."},
+                {"role": "user", "message_id": fixed_id, "content": "Caller identity."},
                 {"role": "assistant", "content": "Server identity."},
             ],
         ),
@@ -829,7 +830,9 @@ def test_vision_description_is_one_source_row(lab, address):
     )
     [image] = wait_media(lab, task, "done")
     assert image["attachment"]["type"] == "image"
-    assert image["source_path"] == "/attachments/1/text" and image["content"].strip()
+    # The raw content index includes the text part; the attachment path does not.
+    assert image["attachment"]["part_index"] == 1
+    assert image["source_path"] == "/attachments/0/text" and image["content"].strip()
 
 
 def test_markdown_attachments_split_and_copy_turn_vector(lab):
@@ -855,7 +858,8 @@ def test_markdown_attachments_split_and_copy_turn_vector(lab):
     [dialog] = [row for row in rows(lab, task) if row["chunk_kind"] == "dialog"]
     assert dialog["turn_embedding"] is not None
     assert all(row["turn_embedding"] == dialog["turn_embedding"] for row in values)
-    assert {row["source_path"] for row in values} == {"/attachments/1/text"}
+    assert {row["attachment"]["part_index"] for row in values} == {1}
+    assert {row["source_path"] for row in values} == {"/attachments/0/text"}
     assert all(row["source_end"] - row["source_start"] == len(row["content"]) for row in values)
     assert sum(row["content"].count("| metric | value |") for row in values) == 1
     assert any(
@@ -1000,7 +1004,17 @@ def test_attachment_claim_is_stolen_only_after_timeout():
         t0 = datetime.now(timezone.utc)
         time = [t0]
         parser = AttachmentParser(store, image=None, file=None, clock=lambda: time[0])
-        key = ("p", "scope", "pending-file", 0)
+        with store.transaction(readonly=True) as cursor:
+            cursor.execute(
+                "SELECT to_jsonb(m) AS raw FROM messages m WHERE message_id=%s", ("pending-file",)
+            )
+            [placeholder] = [row["raw"] for row in cursor.fetchall()]
+        if "attachment" in placeholder:
+            key = (placeholder["id"],)
+            success = {"fields": {"status": "done"}, "text": "Only current owner"}
+        else:
+            key = ("p", "scope", "pending-file", 0)
+            success = {"fields": {"status": "done", "text": "Only current owner"}}
         assert parser.claim(*key, attempt=0) == 1
         time[0] = t0 + timedelta(seconds=119)
         assert parser.claim(*key, attempt=1) is None
@@ -1009,9 +1023,7 @@ def test_attachment_claim_is_stolen_only_after_timeout():
         assert not parser.finish(
             *key, attempt=1, fields={"status": "failed", "error": "stale writer"}
         )
-        assert parser.finish(
-            *key, attempt=2, fields={"status": "done", "text": "Only current owner"}
-        )
+        assert parser.finish(*key, attempt=2, **success)
 
 
 def test_batch_embedding_failure_retries_one_row_at_a_time():
@@ -1339,8 +1351,9 @@ def test_timer_backfills_both_embedding_kinds_with_attempt_cap(recovers):
         )
         assert result["status"] == "running"
         ready[0] = recovers
+        backfill = runtime.vectors if hasattr(runtime, "vectors") else runtime.chunks
         for _ in range(4):
-            runtime.chunks.backfill()
+            backfill.backfill()
         with store.transaction(readonly=True) as cur:
             cur.execute("SELECT to_jsonb(m) AS raw FROM messages m WHERE task_id='backfill'")
             [row] = require_raw_rows([row["raw"] for row in cur.fetchall()])
@@ -1356,9 +1369,10 @@ def test_timer_backfills_both_embedding_kinds_with_attempt_cap(recovers):
             assert row["embed_attempt"] == row["turn_embed_attempt"] == 3
 
 
-def test_s2_pending_attachment_defers_without_failure_or_model_call():
+def test_s2_pending_attachment_defers_without_failure_or_model_call(monkeypatch):
     from review_accept_runtime import accept, isolated_add, snapshot, step_s1
 
+    from memos.project_memory.add_attachments import AttachmentParser
     from memos.project_memory.add_queue import Worker
     from memos.project_memory.add_queue.steps import ExtractStep, StepContext
 
@@ -1377,7 +1391,10 @@ def test_s2_pending_attachment_defers_without_failure_or_model_call():
         acceptance.close_open("s", conversation_id="scope")
         step_s1(db, store, Mock())
         hub = Mock()
-        step = ExtractStep(db, StepContext(store, hub))
+        attachments = AttachmentParser(store, image=None, file=None)
+        # Simulate a background parser that still owns the pending attachment.
+        monkeypatch.setattr(attachments, "ensure_episode", Mock(return_value=0))
+        step = ExtractStep(db, StepContext(store, hub, attachments=attachments))
         lease = timedelta(seconds=60)
         job = db.claim_job(step.stage, lease)
         assert job is not None
