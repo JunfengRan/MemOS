@@ -338,9 +338,9 @@
   {
     "id": "B43",
     "figure": "03",
-    "branch": "跨任务重复 message_id 继续追加",
+    "branch": "相同消息原样重投后可查到一条或两条，独立新消息仍可追加",
     "nodeids": [
-      "test_review_http.py::test_repeated_message_id_appends_when_delivered_under_a_new_task"
+      "test_review_http.py::test_identical_delivery_may_return_one_or_two_source_rows"
     ]
   },
   {

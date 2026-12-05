@@ -62,7 +62,9 @@ contracts.
 Where the old branch and new review differ, review cases follow the reviewed
 table and the relevant written rule. Figure 03 still shows a fingerprint box,
 while the table omits a fingerprint and leaves replay to the gateway. Tests
-check append semantics and the reviewed layout. Figure 09 and the table describe
+check append semantics and the reviewed layout. The HTTP replay case accepts
+one or two search results for two identical submissions and separately checks
+that a distinct message is visible. Figure 09 and the table describe
 window order by `chat_time`. The detailed implementation design specifies stored
 `message_seq` order, which the late-batch probe uses to keep the reviewed append
 order when timestamps differ across batches. Raw retrieval is checked at the

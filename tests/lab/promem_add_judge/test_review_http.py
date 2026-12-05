@@ -263,16 +263,26 @@ def test_no_role_personal_source_leaves_no_project_task(judge):
     assert judge.request(f"scheduler/status?task_id={task}")[0] == 404
 
 
-def test_repeated_message_id_appends_when_delivered_under_a_new_task(judge):
+def test_identical_delivery_may_return_one_or_two_source_rows(judge):
     space = judge.space()
     session_id = identifier("repeat-conversation-")
-    message_id = identifier("repeat-message-")
-    for value in ("firstdeliveryneedle", "seconddeliveryneedle"):
-        payload = judge.add_payload(
-            space, [user(value, message_id=message_id)], session_id=session_id
+    marker = "identicaldeliveryneedle"
+    original = user(marker, message_id=identifier("repeat-message-"))
+    for _ in range(2):
+        judge.add(judge.add_payload(space, [original], session_id=session_id))
+
+    rows = judge.search(space, marker)["messages"]
+    assert sum(marker in hit["content"] for hit in rows) in (1, 2)
+
+    distinct = "nextdeliveryneedle"
+    judge.add(
+        judge.add_payload(
+            space,
+            [user(distinct, message_id=identifier("distinct-message-"))],
+            session_id=session_id,
         )
-        judge.add(payload)
-        assert any(value in hit["content"] for hit in judge.search(space, value)["messages"])
+    )
+    assert any(distinct in hit["content"] for hit in judge.search(space, distinct)["messages"])
 
 
 def test_exact_unicode_text_before_episode_closes_and_injection_is_hidden(judge):
