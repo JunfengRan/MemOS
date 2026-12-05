@@ -2,6 +2,8 @@
 
 import os
 
+from datetime import datetime
+
 import pytest
 
 from http_driver import HTTPJudge, identifier
@@ -253,7 +255,11 @@ def test_provider_outage_reaches_failed_and_keeps_original(judge, check):
     else:
         assert terminal["status"] == "failed"
         project = terminal["memory_views"]["project"]
-        assert project["memory_ids"] == [] and project["error"]
+        assert project["memory_ids"] == [] and project["open_episode_messages"] == 0
+        assert project["error"]["message"]
+        metrics = project["metrics"]
+        assert metrics["accepted_at"] <= metrics["closed_at"] <= metrics["completed_at"]
+        assert judge.status(task, user_id=judge.user) == terminal
 
 
 def test_no_role_personal_source_leaves_no_project_task(judge):
@@ -468,3 +474,114 @@ def test_topic_list_uses_space_id_and_unknown_space_is_not_an_empty_page(judge):
     existing = judge.space()
     assert judge.topics(existing) == {"total": 0, "topic_detail_list": []}
     assert judge.request("get_memory", {"space_id": "missing-review-space"})[0] == 404
+
+
+def test_open_receipts_and_sources_stay_scoped_to_each_add_request(judge):
+    left, right, outside = judge.space(), judge.space(), judge.space()
+    session = identifier("receipt-session-")
+    first_id, second_id = identifier("first-source-"), identifier("second-source-")
+    first_marker, second_marker = "receiptamberneedle", "receiptcedarneedle"
+    first = judge.add(
+        judge.add_payload(
+            [left, right, left],
+            [user(first_marker, message_id=first_id), {"role": "assistant", "content": "Noted."}],
+            session_id=session,
+        )
+    )
+    second = judge.add(
+        judge.add_payload(left, [user(second_marker, message_id=second_id)], session_id=session)
+    )
+    for task, count in ((first, 2), (second, 1)):
+        receipt = judge.status(task)
+        assert judge.status(task, user_id=judge.user) == receipt
+        project = receipt["memory_views"]["project"]
+        assert receipt["status"] == "completed"
+        assert (project["open_episode_messages"], project["memory_ids"]) == (count, [])
+        assert project["metrics"]["accepted_at"]
+        assert project["metrics"]["closed_at"] is None
+        assert project["metrics"]["completed_at"] is None
+
+    for marker, source, scopes in (
+        (first_marker, first_id, (left, right)),
+        (second_marker, second_id, (left,)),
+    ):
+        for space in (left, right, outside):
+            hits = judge.search(space, marker)["messages"]
+            found = [row for row in hits if marker in row["content"]]
+            assert [row["message_id"] for row in found] == ([source] if space in scopes else [])
+            assert all(row["conversation_id"] == session for row in found)
+
+
+def test_status_times_survive_open_running_and_completed_under_same_task(judge):
+    space, session = judge.space(), identifier("receipt-timing-session-")
+    first = judge.add(
+        judge.add_payload(space, [user("你好") for _ in range(7)], session_id=session)
+    )
+    opened = judge.status(first)
+    opened_metrics = opened["memory_views"]["project"]["metrics"]
+    assert opened["status"] == "completed" and opened_metrics["completed_at"] is None
+    second = judge.add(
+        judge.add_payload(
+            space, [user("ADD_LAB_REVIEW_SLOW_MODEL receipt timing")], session_id=session
+        )
+    )
+    running = judge.status(first)
+    running_metrics = running["memory_views"]["project"]["metrics"]
+    assert running["status"] == "running" and running_metrics["completed_at"] is None
+    assert running_metrics["accepted_at"] == opened_metrics["accepted_at"]
+
+    first_terminal = judge.wait_terminal(first)
+    second_terminal = judge.wait_terminal(second)
+    times = []
+    for receipt in (first_terminal, second_terminal):
+        project = receipt["memory_views"]["project"]
+        assert receipt["status"] == "completed" and project["open_episode_messages"] == 0
+        metrics = project["metrics"]
+        stamp = tuple(
+            datetime.fromisoformat(metrics[name])
+            for name in ("accepted_at", "closed_at", "completed_at")
+        )
+        assert stamp[0] <= stamp[1] <= stamp[2]
+        assert metrics["latency_ms"] >= metrics["processing_ms"] >= 0
+        times.append(stamp)
+    assert (
+        first_terminal["memory_views"]["project"]["metrics"]["accepted_at"]
+        == (opened_metrics["accepted_at"])
+    )
+    assert times[0][1:] == times[1][1:]
+
+
+@pytest.mark.parametrize("check", ["readback", "counters"])
+def test_completed_receipt_resolves_published_topic_and_entries(judge, check):
+    space = judge.space()
+    source_id = identifier("receipt-decision-source-")
+    decision = "ReviewLedger export uses the verified weekly snapshot."
+    task = judge.add(
+        judge.add_payload(space, [user(decision, message_id=source_id)], session_id=None)
+    )
+    staged = judge.wait_terminal(task)
+    staged_project = staged["memory_views"]["project"]
+    assert staged["status"] == "completed" and staged_project["memory_ids"] == []
+    judge.flush(space)
+    completed = judge.status(task, user_id=judge.user)
+    assert judge.status(task) == completed
+    assert completed["status"] == "completed"
+    views = completed["memory_views"]
+    [topic_id] = views["project"]["memory_ids"]
+    if check == "counters":
+        keys = ("added", "updated", "deleted")
+        before = tuple(staged["memory_views"].get(key) for key in keys)
+        after = tuple(views.get(key) for key in keys)
+        assert (before, after) == ((0, 0, 0), (0, 1, 0))
+        return
+
+    topic = judge.data(f"get_memory/{topic_id}")
+    assert (topic["id"], topic["space_id"]) == (topic_id, space)
+    [row] = judge.data("get_memory", {"topic_id": topic_id, "type": "decision"})[
+        "entry_detail_list"
+    ]
+    entry = judge.data(f"get_memory/{row['id']}")
+    assert (entry["id"], entry["content"]) == (row["id"], decision)
+    assert source_id in {source["message_id"] for source in entry["sources"]}
+    hits = judge.search(space, "ReviewLedger export weekly snapshot")["messages"]
+    assert any(hit["message_id"] == source_id and hit["content"] == decision for hit in hits)

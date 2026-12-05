@@ -83,8 +83,11 @@ class HTTPJudge:
             },
         )["project_mem"]
 
-    def status(self, task: str) -> dict:
-        [row] = self.data(f"scheduler/status?{urlencode({'task_id': task})}")
+    def status(self, task: str, *, user_id: str | None = None) -> dict:
+        params = {"task_id": task}
+        if user_id is not None:
+            params["user_id"] = user_id
+        [row] = self.data(f"scheduler/status?{urlencode(params)}")
         assert row["task_id"] == task
         return row
 

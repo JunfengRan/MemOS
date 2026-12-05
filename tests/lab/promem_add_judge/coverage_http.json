@@ -322,7 +322,7 @@
   {
     "id": "B41",
     "figure": "08",
-    "branch": "模型持续失败，任务 failed，回执提供错误且不含记忆 ID",
+    "branch": "模型持续失败，任务 failed，回执保留错误、关闭与完成时间，且不含开放消息或记忆 ID",
     "nodeids": [
       "test_review_http.py::test_provider_outage_reaches_failed_and_keeps_original[failed-receipt]"
     ]
@@ -509,6 +509,38 @@
     "branch": "单空间清空后，其他空间仍可用的开放消息计数一次",
     "nodeids": [
       "test_review_http.py::test_space_clear_drops_only_its_raw_access[remaining-count]"
+    ]
+  },
+  {
+    "id": "B65",
+    "figure": "16",
+    "branch": "同会话多次 Add 分开查询开放计数；按请求 Space 召回原文",
+    "nodeids": [
+      "test_review_http.py::test_open_receipts_and_sources_stay_scoped_to_each_add_request"
+    ]
+  },
+  {
+    "id": "B66",
+    "figure": "16",
+    "branch": "同一任务从开放到运行再到完成，保留受理时间并补齐关闭、完成时间",
+    "nodeids": [
+      "test_review_http.py::test_status_times_survive_open_running_and_completed_under_same_task"
+    ]
+  },
+  {
+    "id": "B67",
+    "figure": "16",
+    "branch": "暂存回执没有 Topic；提交回执 ID 可读取 Topic、条目及其原始证据",
+    "nodeids": [
+      "test_review_http.py::test_completed_receipt_resolves_published_topic_and_entries[readback]"
+    ]
+  },
+  {
+    "id": "B68",
+    "figure": "16",
+    "branch": "项目任务完成回执的 added、updated、deleted 与已提交 Topic 数一致",
+    "nodeids": [
+      "test_review_http.py::test_completed_receipt_resolves_published_topic_and_entries[counters]"
     ]
   }
 ]
