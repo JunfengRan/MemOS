@@ -86,5 +86,21 @@
     "nodeids": [
       "test_review_add_lifecycle.py::test_get_hides_new_topic_until_publish"
     ]
+  },
+  {
+    "id": "L12",
+    "figure": "16 表 add_jobs",
+    "branch": "S1 在两笔 Add 之间切分后，四个已受理任务仍可通过 Status 查询",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_status_keeps_all_four_accepted_tasks_after_episode_split[between-adds]"
+    ]
+  },
+  {
+    "id": "L13",
+    "figure": "16 表 add_jobs",
+    "branch": "S1 在第二笔 Add 内部切分后，后两笔任务的编号仍登记在右侧 Episode 且可通过 Status 查询",
+    "nodeids": [
+      "test_review_add_lifecycle.py::test_status_keeps_all_four_accepted_tasks_after_episode_split[inside-second-add]"
+    ]
   }
 ]

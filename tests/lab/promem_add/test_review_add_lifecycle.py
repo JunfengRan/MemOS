@@ -95,6 +95,56 @@ def test_open_message_count_excludes_filtered_system_rows():
         assert_status(db, store, "task", "completed", 2)
 
 
+@pytest.mark.parametrize(
+    ("switch_turn", "expected_ranges"),
+    [
+        pytest.param(
+            "t1", [{"A": [1, 1]}, {"B": [2, 3], "C": [4, 4], "D": [5, 5]}], id="between-adds"
+        ),
+        pytest.param(
+            "t2",
+            [{"A": [1, 1], "B": [2, 2]}, {"B": [3, 3], "C": [4, 4], "D": [5, 5]}],
+            id="inside-second-add",
+        ),
+    ],
+)
+def test_status_keeps_all_four_accepted_tasks_after_episode_split(switch_turn, expected_ranges):
+    tasks = {
+        "A": ("Start the export.",),
+        "B": ("Retry the export.", "Switch to the migration."),
+        "C": ("Verify the migration.",),
+        "D": ("Record the migration result.",),
+    }
+
+    def judge(scope, state, questions):
+        assert scope == "episode.switch"
+        return {key: Answer(key, "yes" if key == switch_turn else "no") for key in questions}
+
+    with isolated_add() as (db, store, acceptance):
+        for task, contents in tasks.items():
+            messages = [
+                pair(f"{task}-{index}", question=text)[0] for index, text in enumerate(contents)
+            ]
+            assert accept(acceptance, task, *messages).task_id == task
+        for task, contents in tasks.items():
+            assert_status(db, store, task, "completed", len(contents))
+
+        [original] = acceptance.close_open("s", conversation_id="scope")
+        step_s1(db, store, SimpleNamespace(judge=judge))
+        jobs = [row["job"] for row in snapshot(store)]
+        assert jobs[0]["episode_id"] == original
+        assert [job["organize_result"]["task_ranges"] for job in jobs] == expected_ranges
+
+        service = ProjectMemoryService(RelationalProjectView(store), db)
+        statuses = {task: service.task_status(task) for task in tasks}
+        missing = [task for task, result in statuses.items() if result is None]
+        assert missing == [], f"Accepted task IDs missing from Status after S1 split: {missing}"
+        assert [(result["task_id"], result["status"]) for result in statuses.values()] == [
+            (task, "running") for task in tasks
+        ]
+        assert [set(job["task_ids"]) for job in jobs] == [set(ranges) for ranges in expected_ranges]
+
+
 def split_task(db, store, acceptance):
     first = pair("initial", question="Quartz cache migration finished the backend check.")
     second = pair("next", question="Quartz cache migration finished the load check.")
