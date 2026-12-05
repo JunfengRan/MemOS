@@ -39,7 +39,7 @@ from storage_fixtures import (
 from memos.project_dbs.exceptions import LeaseLostError
 from memos.project_dbs.item import JsonPart
 from memos.project_memory.add_queue.worker import Worker
-from memos.project_memory.judge import ModelError
+from memos.project_memory.judge import LLMBackend, ModelError
 
 
 pytestmark = LAB_ENABLED
@@ -339,11 +339,20 @@ def _fault(kind):
     )
 
 
-def _raise_in_worker(store, job, error):
-    def run(_job):
-        raise error
+def _fail_provider_call(kind):
+    fault = _fault(kind)
+    if kind == "vector":
+        raise fault
 
-    Worker(store, SimpleNamespace(stage=job.stage, run=run), threads=1, lease=LEASE).run_job(job)
+    def generate(_messages):
+        raise fault
+
+    LLMBackend(SimpleNamespace(generate=generate), retries=0).generate("fixture", "", None)
+
+
+def _run_in_worker(store, job, work):
+    step = SimpleNamespace(stage=job.stage, run=lambda _job: work())
+    Worker(store, step, threads=1, lease=LEASE).run_job(job)
 
 
 @pytest.mark.parametrize(("stage", "kind"), [(1, "timeout"), (2, "429"), (3, "503"), (4, "vector")])
@@ -354,7 +363,7 @@ def test_retryable_provider_failure_consumes_an_attempt_and_sets_backoff(
     _seed_job(connection, queue_scope, episode_id, stage)
     connection.commit()
     job = store.claim_job(stage, LEASE)
-    _raise_in_worker(store, job, _fault(kind))
+    _run_in_worker(store, job, lambda: _fail_provider_call(kind))
     [(stage_now, attempt, token, lease, backoff, error)] = rows(
         connection,
         """SELECT stage,attempt,lease_token,lease_until,next_retry_time > now(),error
@@ -374,7 +383,7 @@ def test_third_failure_moves_job_to_terminal_stage_6(connection, queue_scope, st
     for count in range(1, 4):
         job = store.claim_job(4, LEASE)
         assert job is not None and job.episode_id == episode_id
-        _raise_in_worker(store, job, _fault("503"))
+        _run_in_worker(store, job, lambda: _fail_provider_call("503"))
         [(stage, attempts, token, error)] = rows(
             connection,
             "SELECT stage,attempt,lease_token,error FROM project_memory.add_jobs WHERE episode_id=%s",
@@ -487,13 +496,16 @@ def test_task_status_is_derived_from_stage_and_prefers_running(stages, state):
 
 
 def test_s4_version_conflict_schedules_retry_in_seconds(connection, queue_scope, store):
-    from memos.project_dbs.exceptions import VersionConflictError
+    from memos.project_memory.add_merge import VersionConflictError
+
+    def conflict():
+        raise VersionConflictError("synthetic stale version")
 
     episode_id = seed_episode(connection, queue_scope, "entry-conflict", 1, 1)
     _seed_job(connection, queue_scope, episode_id, 4)
     connection.commit()
     job = store.claim_job(4, LEASE)
-    _raise_in_worker(store, job, VersionConflictError("synthetic stale version"))
+    _run_in_worker(store, job, conflict)
     [(stage, attempt, token, delay)] = rows(
         connection,
         """SELECT stage,attempt,lease_token,extract(epoch FROM next_retry_time-update_time)
