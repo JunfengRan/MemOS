@@ -585,3 +585,66 @@ def test_completed_receipt_resolves_published_topic_and_entries(judge, check):
     assert source_id in {source["message_id"] for source in entry["sources"]}
     hits = judge.search(space, "ReviewLedger export weekly snapshot")["messages"]
     assert any(hit["message_id"] == source_id and hit["content"] == decision for hit in hits)
+
+
+def test_timeline_appends_late_arrival_and_reads_in_chat_time_order(judge):
+    space = judge.space()
+    decision = "ReviewLedger export uses the verified weekly snapshot."
+    newer = "ReviewLedger export was published."
+    older = "ReviewLedger export was verified before publication."
+    rejected = "reviewbadquoteneedle should stay available as raw evidence."
+    newer_id, older_id, rejected_id = (identifier("timeline-source-") for _ in range(3))
+    newer_time = "2026-12-04T12:00:00Z"
+    older_time = "2026-12-04T11:00:00Z"
+
+    def submit(member_text, member_id, progress, progress_id, time):
+        messages = [
+            {"role": "user", "message_id": member_id, "content": member_text, "chat_time": time},
+            {
+                "role": "assistant",
+                "message_id": progress_id,
+                "content": progress,
+                "chat_time": time,
+            },
+        ]
+        task = judge.add(judge.add_payload(space, messages, session_id=None))
+        judge.flush(space)
+        assert judge.status(task, user_id=judge.user)["status"] == "completed"
+        return task
+
+    first_task = submit(decision, identifier("decision-source-"), newer, newer_id, newer_time)
+    [topic] = judge.topics(space)["topic_detail_list"]
+    topic_id = topic["id"]
+    [first] = topic["timeline"]
+    assert first["content"] == newer
+
+    late_task = submit(rejected, rejected_id, older, older_id, older_time)
+    detail = judge.data(f"get_memory/{topic_id}")
+    assert "topic_detail_list" in detail, detail
+    [updated] = detail["topic_detail_list"]
+    assert updated["id"] == topic_id
+    assert [
+        (entry["content"], datetime.fromisoformat(entry["time"])) for entry in updated["timeline"]
+    ] == [
+        (older, datetime.fromisoformat(older_time)),
+        (newer, datetime.fromisoformat(newer_time)),
+    ]
+    assert updated["timeline"][1]["id"] == first["id"]
+    assert [entry["content"] for entry in updated["decisions"]] == [decision]
+    assert not updated["experiences"]
+    entries = judge.data("get_memory", {"topic_id": topic_id, "type": "timeline"})[
+        "entry_detail_list"
+    ]
+    assert {entry["id"] for entry in entries} == {entry["id"] for entry in updated["timeline"]}
+    raw = judge.search(space, "ReviewLedger export")["messages"]
+    assert {(older_id, older), (newer_id, newer)} <= {
+        (row["message_id"], row["content"]) for row in raw
+    }
+    rejected_raw = judge.search(space, "reviewbadquoteneedle")["messages"]
+    assert any(
+        row["message_id"] == rejected_id and row["content"] == rejected for row in rejected_raw
+    )
+    for task in (first_task, late_task):
+        assert judge.status(task, user_id=judge.user)["memory_views"]["project"]["memory_ids"] == [
+            topic_id
+        ]

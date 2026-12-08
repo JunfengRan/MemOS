@@ -542,5 +542,13 @@
     "nodeids": [
       "test_review_http.py::test_completed_receipt_resolves_published_topic_and_entries[counters]"
     ]
+  },
+  {
+    "id": "B69",
+    "figure": "15",
+    "branch": "迟到的 Timeline 追加后按对话时间展示，同批无来源证明的草稿不发布",
+    "nodeids": [
+      "test_review_http.py::test_timeline_appends_late_arrival_and_reads_in_chat_time_order"
+    ]
   }
 ]
