@@ -52,3 +52,26 @@ test('switching away closes capture and switching back starts a new window witho
     assert.equal(service.store.rows('SELECT * FROM capture_windows WHERE scopeId=?', project.scopeId).length, 2);
     assert.equal(service.store.memory.resolve('qwen-code', '/fixture/project')?.id, project.scopeId);
 });
+
+test('OSS creates and rebinds Spaces without a domain registry', async t => {
+    const service = setup(t);
+    service.configure({ apiMode: 'oss', authMode: 'none' });
+    const calls: string[] = [];
+    service.cloud.call = async (endpoint, body) => {
+        calls.push(endpoint);
+        if (endpoint === 'get/memory') return { topic_detail_list: [] } as any;
+        if (endpoint === 'create/space') assert.deepEqual(body, { space_name: 'Local' });
+        assert.ok(endpoint === 'create/space' || endpoint === 'get/space');
+        return { space_id: 'local-space', space_name: 'Local' } as any;
+    };
+    const input = { name: 'Project', root: '/fixture/local-project', agentType: 'codex-cli' };
+    const created = await service.bindProject({ ...input, spaceName: 'Local' });
+    assert.equal(created.spaceId, 'local-space');
+    service.unbind(created.scopeId, created.spaceId);
+    await service.bind(created.scopeId, created.spaceId);
+    service.unbind(created.scopeId, created.spaceId);
+    const rebound = await service.bindProject({ ...input, spaceId: created.spaceId });
+    assert.equal(rebound.scopeId, created.scopeId);
+    assert.equal(calls.filter(endpoint => endpoint === 'get/space').length, 2);
+    assert.ok(!calls.includes('list/domains'));
+});

@@ -357,7 +357,7 @@ export function cloudDiagnosticDetail(record) {
   association.append(ids);
   const request = section(t("云服务调用"));
   request.append(el('div', (record.method ?? 'POST') + ' ' + (record.url ?? record.endpoint), 'cloud-error-endpoint mono'));
-  if (record.apiMode) request.append(el('p', record.apiMode === 'algorithm' ? t("算法接口") : t("工程接口"), 'hint'));
+  if (record.apiMode) request.append(el('p', record.apiMode === 'oss' ? 'MemOS OSS' : record.apiMode === 'algorithm' ? t("算法接口") : t("工程接口"), 'hint'));
   const dates = el('dl', '', 'cloud-error-ids');
   for (const [name, value] of [[t("首次发生"), record.createdAt], [t("最近发生"), record.lastOccurredAt]])
     dates.append(el('dt', name), el('dd', value ? dateText(value) : '—'));

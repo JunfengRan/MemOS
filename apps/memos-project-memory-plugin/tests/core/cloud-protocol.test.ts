@@ -64,3 +64,23 @@ test('algorithm project queries retain size, translate time filters and accept g
   assert.deepEqual(await f.client.call('search/memory', { user_id: 'u', query: 'q', space_ids: ['s'],
     include_memory_view: ['project'] }), { project_mem });
 });
+
+test('OSS Add accepts the single project-only receipt and refuses ambiguous or mixed receipts', async t => {
+  const f = await setup(t);
+  f.config.update({ apiMode: 'oss', authMode: 'none' });
+  const upload = { conversation_id: 'session', allow_memory_view: ['project'], async_mode: true };
+  const receipt = { success: true, task_id: 'oss-task', status: 'running' };
+  f.respond([receipt]);
+  assert.deepEqual(await f.client.call('add/message', upload), receipt);
+  assert.equal(f.calls[0]!.url, '/custom/product/add');
+  assert.equal(f.calls[0]!.body.session_id, 'session');
+  assert.equal(f.calls[0]!.headers.authorization, undefined);
+  await assert.rejects(f.client.call('add/message', { ...upload, allow_memory_view: ['project', 'text'] }), /唯一 project/);
+  f.respond([receipt, { ...receipt, task_id: 'another' }]);
+  await assert.rejects(f.client.call('add/message', upload), /唯一 project/);
+  f.respond([{ ...receipt, memory_view: 'text' }]);
+  await assert.rejects(f.client.call('add/message', upload), /唯一 project/);
+  f.config.update({ apiMode: 'algorithm', authMode: 'none' });
+  f.respond([receipt]);
+  await assert.rejects(f.client.call('add/message', upload), /唯一 project/);
+});

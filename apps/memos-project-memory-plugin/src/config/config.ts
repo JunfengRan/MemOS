@@ -7,7 +7,7 @@ export interface Config {
     installationId: string;
     baseUrl: string;
     apiKey: string;
-    apiMode: 'algorithm' | 'engineering';
+    apiMode: 'algorithm' | 'engineering' | 'oss';
     authMode: 'none' | 'token' | 'bearer';
     cloudProjectId: string;
     paused: boolean;
@@ -20,11 +20,11 @@ export const defaultUploadMaxBytes = 39000;
 export const defaultHistoryUploadConfirmCount = 100;
 export const defaultDataDir = () => process.env.MEMOS_PM_DATA_DIR ?? join(homedir(), '.memos-project-memory');
 export function connectionIdentity(config: Pick<Config, 'apiMode' | 'baseUrl' | 'cloudProjectId'>): string {
-    return JSON.stringify([config.apiMode, config.baseUrl.replace(/\/+$/, ''), config.apiMode === 'algorithm' ? config.cloudProjectId : '']);
+    return JSON.stringify([config.apiMode, config.baseUrl.replace(/\/+$/, ''), config.apiMode !== 'engineering' ? config.cloudProjectId : '']);
 }
 export function connectionError(config: Config): string | undefined {
     if (!config.baseUrl) return '请配置 MemOS API 基址';
-    if (config.apiMode === 'algorithm' && !config.cloudProjectId.trim()) return '请配置算法接口的云服务项目 ID';
+    if (config.apiMode !== 'engineering' && !config.cloudProjectId.trim()) return '请配置算法接口的云服务项目 ID';
     if (config.authMode !== 'none' && !config.apiKey.trim()) return '未配置 API Key，请先完成云连接配置';
     return undefined;
 }
@@ -68,10 +68,10 @@ export class Configuration {
             throw new Error('上传字节上限须为正整数');
         const next = { ...this.value };
         if (input.apiMode !== undefined) {
-            if (!['algorithm', 'engineering'].includes(input.apiMode)) throw new Error('未知接口类型');
-            next.authMode = input.authMode ?? 'token';
+            if (!['algorithm', 'engineering', 'oss'].includes(input.apiMode)) throw new Error('未知接口类型');
+            next.authMode = input.authMode ?? (input.apiMode === 'oss' ? 'none' : 'token');
             next.apiMode = input.apiMode;
-            if (input.apiMode === 'algorithm' && input.cloudProjectId === undefined && !next.cloudProjectId)
+            if (input.apiMode !== 'engineering' && input.cloudProjectId === undefined && !next.cloudProjectId)
                 next.cloudProjectId = defaultAlgorithmProjectId;
         }
         if (input.authMode !== undefined) {

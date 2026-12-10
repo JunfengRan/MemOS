@@ -44,7 +44,7 @@ async function harness() {
   runInNewContext(source + `
     let reloadCount = 0;
     reload = async () => { reloadCount++; };
-    globalThis.app = { setProjectSpaceMode, loadProjectOptions, setBindings(bindings) { state.bindings = bindings; }, get reloadCount() { return reloadCount; },
+    globalThis.app = { setProjectSpaceMode, loadProjectOptions, setBindings(bindings) { state.bindings = bindings; }, setConfig(settings) { config = settings; }, get reloadCount() { return reloadCount; },
       select() { window.location.hash='#projects'; adapters=[{agentId:'codex-cli',name:'Codex CLI',installed:true}]; projectOptions=[{name:'First',root:'/first'}]; }
     };`, context);
   context.app.select(); form.elements.agentType.value = 'codex-cli'; form.elements.root.value = '/first';
@@ -86,4 +86,20 @@ test('refresh displays the current Doubao name and keeps the selected directory 
   assert.deepEqual(h.form.elements.root.children.map(option => option.value), ['', '/first']);
   assert.match(h.form.elements.root.children[1]!.textContent, /Renamed/);
   assert.equal(h.form.elements.root.value, '/first');
+});
+
+test('OSS Space creation shows and submits no Domain', async () => {
+  const h = await harness();
+  h.app.setConfig({ apiMode: 'oss' });
+  h.app.setProjectSpaceMode('create');
+  h.form.elements.spaceName.value = 'Local Space';
+  h.form.elements.domain.value = '';
+  assert.equal(h.node('#space-domain-field').hidden, true);
+  assert.equal(h.form.elements.domain.required, false);
+  await h.submit();
+  assert.equal(h.node('#space-confirm-domain').hidden, true);
+  const confirming = h.click('#space-create-confirm');
+  assert.deepEqual(body(h.requests[0]!), { name: 'First', root: '/first', agentType: 'codex-cli', spaceName: 'Local Space' });
+  h.requests[0]!.finish({ id: 'project', scopeId: 'scope' });
+  await confirming;
 });

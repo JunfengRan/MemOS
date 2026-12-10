@@ -1,4 +1,4 @@
-import { connectionError, type Configuration } from '../config/config.ts';
+import { connectionError, type Config, type Configuration } from '../config/config.ts';
 import { prepareRequest, responseData, validateResponse } from './protocol.ts';
 
 export interface CloudContext {
@@ -16,7 +16,7 @@ export interface CloudFailure {
     endpoint: string;
     method: 'GET' | 'POST';
     url?: string;
-    apiMode?: 'algorithm' | 'engineering';
+    apiMode?: Config['apiMode'];
     reason?: string;
     kind: 'http' | 'business' | 'timeout' | 'network' | 'response' | 'processing';
     message: string;
@@ -67,7 +67,7 @@ export class CloudClient {
             const detail = typeof result?.message === 'string' ? ': ' + result.message : '';
             if (!response.ok) throw new CloudRequestError('MemOS ' + endpoint + ' HTTP ' + response.status + detail, 'http');
             if (!result || typeof result.code !== 'number') throw new CloudRequestError('MemOS ' + endpoint + ' 响应格式无效', 'response');
-            if (result.code !== (config.apiMode === 'algorithm' ? 200 : 0)) throw new CloudRequestError('MemOS ' + endpoint + ' 业务错误 ' + result.code + detail, 'business');
+            if (result.code !== (config.apiMode === 'engineering' ? 0 : 200)) throw new CloudRequestError('MemOS ' + endpoint + ' 业务错误 ' + result.code + detail, 'business');
             if (!Object.hasOwn(result, 'data')) throw new CloudRequestError('MemOS ' + endpoint + ' 响应缺少 data', 'response');
             let data: Record<string, any>;
             try { data = responseData(config, endpoint, body, result.data); validateResponse(endpoint, body, data); }

@@ -280,7 +280,8 @@ export class PluginService {
             || (input.name !== undefined && typeof input.name !== 'string'))
             throw new Error('请选择 Agent、项目并输入有效的 Space 名称或 ID');
         const domain = typeof input.domain === 'string' ? input.domain.trim() : '';
-        if (creating && (!domain || Array.from(domain).length > 24))
+        const hasDomainRegistry = this.config.value.apiMode !== 'oss';
+        if (creating && hasDomainRegistry && (!domain || Array.from(domain).length > 24))
             throw new Error('请选择 Domain；自定义领域名称须为 1–24 个字符');
         const baseUrl = this.config.value.baseUrl, connectionId = connectionIdentity(this.config.value), revision = this.config.revision;
         const known = this.store.memory.all().find(scope => scope.root === resolve(root) && scope.agentType === agentType);
@@ -295,15 +296,17 @@ export class PluginService {
         const context = this.cloudContext(undefined, { agentType, projectName: input.name?.trim() || basename(root), ...(known ? { scopeId: known.id, projectId: known.projectId } : {}) });
         try {
             const space = creating
-                ? await this.cloud.call<{ space_id?: string; space_name?: string }>('create/space', { space_name: value.trim(), domains: [{ domain }] }, context)
+                ? await this.cloud.call<{ space_id?: string; space_name?: string }>('create/space', { space_name: value.trim(), ...(hasDomainRegistry ? { domains: [{ domain }] } : {}) }, context)
                 : await this.cloud.call<{ space_id?: string; space_name?: string }>('get/space', { space_id: value.trim() }, { ...context, spaceId: value.trim() });
             spaceId = creating ? (typeof space?.space_id === 'string' ? space.space_id.trim() : '') : value.trim();
             if (!spaceId) throw new Error('创建响应缺少有效的 Space ID，请核对云端结果后再创建');
             if (this.config.revision !== revision)
                 throw new Error('云连接已变更，请重新绑定');
-            if (creating) this.store.setSpaceDomains(baseUrl, spaceId, [domain], connectionId);
-            else if (!this.store.spaceDomains(baseUrl, spaceId, connectionId)?.length)
-                await this.loadSpaceDomains(spaceId, { ...context, spaceId });
+            if (hasDomainRegistry) {
+                if (creating) this.store.setSpaceDomains(baseUrl, spaceId, [domain], connectionId);
+                else if (!this.store.spaceDomains(baseUrl, spaceId, connectionId)?.length)
+                    await this.loadSpaceDomains(spaceId, { ...context, spaceId });
+            }
             if (this.config.revision !== revision)
                 throw new Error('云连接已变更，请重新绑定');
             const spaceName = typeof space?.space_name === 'string' ? space.space_name : creating ? value.trim() : '';
@@ -592,7 +595,8 @@ export class PluginService {
         const space = existing?.spaceIds.includes(spaceId) ? undefined
             : await this.cloud.call<{ space_name?: string }>('get/space', { space_id: spaceId }, context);
         if (this.config.revision !== revision) throw new Error('云连接已变更，请重新绑定');
-        if (!this.store.spaceDomains(baseUrl, spaceId, connectionId)?.length) await this.loadSpaceDomains(spaceId, context);
+        if (this.config.value.apiMode !== 'oss' && !this.store.spaceDomains(baseUrl, spaceId, connectionId)?.length)
+            await this.loadSpaceDomains(spaceId, context);
         if (this.config.revision !== revision) throw new Error('云连接已变更，请重新绑定');
         const result = this.store.bind(objectId, spaceId, baseUrl, space?.space_name);
         if (this.store.memory.get(objectId)?.agentType === 'doubao-work') await this.doubao.configure();

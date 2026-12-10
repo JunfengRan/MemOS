@@ -30,11 +30,12 @@ function algorithmTimeFilter(condition: unknown): unknown {
 /** Canonical business input stays unchanged; only the selected transport is projected. */
 export function requestBody(config: CloudConnection, endpoint: string, body: unknown): Record<string, unknown> {
     const input = object(body);
-    if (config.apiMode !== 'algorithm') return { ...input };
+    if (config.apiMode === 'engineering') return { ...input };
     const result = { ...input };
     if (endpoint === 'create/space') {
         result.project_id = config.cloudProjectId;
-        if (Array.isArray(input.domains)) result.domains = input.domains.map(value => {
+        if (config.apiMode === 'oss') delete result.domains;
+        else if (Array.isArray(input.domains)) result.domains = input.domains.map(value => {
             const { domain, ...rest } = object(value); return { ...rest, name: domain };
         });
     }
@@ -49,6 +50,10 @@ export function requestBody(config: CloudConnection, endpoint: string, body: unk
             return id === undefined ? { ...rest } : { ...rest, message_id: id };
         });
     }
+    if (config.apiMode === 'oss' && endpoint === 'get/memory' && input.size !== undefined) {
+        result.page_size = input.size;
+        delete result.size;
+    }
     if (endpoint === 'get/memory' && (input.space_id || input.topic_id) && input.filter) result.filter = algorithmTimeFilter(input.filter);
     return result;
 }
@@ -60,12 +65,12 @@ export function requestBodyBytes(config: CloudConnection, canonicalBody: unknown
 
 export function prepareRequest(config: CloudConnection, endpoint: string, body: unknown): PreparedRequest {
     if (!Object.hasOwn(algorithmPaths, endpoint)) throw new Error('未知云服务操作：' + endpoint);
-    const path = config.apiMode === 'algorithm' ? algorithmPaths[endpoint]! : endpoint;
+    const path = config.apiMode === 'engineering' ? endpoint : algorithmPaths[endpoint]!;
     const url = new URL(config.baseUrl.replace(/\/+$/, '') + '/' + path);
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     const authMode = config.authMode ?? 'token';
     if (authMode !== 'none') headers.Authorization = (authMode === 'bearer' ? 'Bearer ' : 'Token ') + config.apiKey;
-    if (config.apiMode === 'algorithm' && endpoint === 'get/status') {
+    if (config.apiMode !== 'engineering' && endpoint === 'get/status') {
         const input = object(body);
         url.searchParams.set('user_id', String(input.user_id ?? config.userId));
         url.searchParams.set('task_id', String(input.task_id ?? ''));
@@ -76,15 +81,23 @@ export function prepareRequest(config: CloudConnection, endpoint: string, body: 
 
 /** Array response selection is by explicit identity, never array position. */
 export function responseData(config: CloudConnection, endpoint: string, body: unknown, data: unknown): Record<string, any> {
-    if (config.apiMode === 'algorithm' && (endpoint === 'add/message' || endpoint === 'get/status')) {
+    if (config.apiMode !== 'engineering' && (endpoint === 'add/message' || endpoint === 'get/status')) {
         if (!Array.isArray(data)) throw new Error('MemOS ' + endpoint + ' 响应缺少任务数组');
-        const matches = data.filter(value => endpoint === 'add/message' ? object(value).memory_view === 'project' : object(value).task_id === object(body).task_id);
+        const views = object(body).allow_memory_view;
+        // OSS returns one unlabeled receipt for a project-only Add.
+        const projectOnly = config.apiMode === 'oss' && data.length === 1
+            && Array.isArray(views) && views.length === 1 && views[0] === 'project';
+        const matches = data.filter(value => {
+            const receipt = object(value);
+            if (endpoint === 'get/status') return receipt.task_id === object(body).task_id;
+            return receipt.memory_view === 'project' || (projectOnly && !Object.hasOwn(receipt, 'memory_view'));
+        });
         if (matches.length !== 1) throw new Error(endpoint === 'add/message' ? 'MemOS 响应缺少唯一 project 接收结果' : 'MemOS 响应缺少唯一匹配任务');
         data = matches[0];
     }
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('MemOS ' + endpoint + ' data 格式无效');
     const result = { ...object(data) };
-    if (config.apiMode === 'algorithm') {
+    if (config.apiMode !== 'engineering') {
         if (endpoint === 'list/domains' && Array.isArray(result.domains)) result.domains = result.domains.map(value => {
             const { name, ...rest } = object(value); return { ...rest, domain: name };
         });
