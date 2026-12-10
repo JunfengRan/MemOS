@@ -37,7 +37,7 @@ type JsonResponse = (value: unknown, status?: number) => void;
 
 async function serveAsset(path: string, res: ServerResponse, json: JsonResponse) {
     const name = path === '/' ? 'index.html' : path.slice(1);
-    if (!['index.html', 'app.js', 'view.js', 'i18n.js', 'style.css'].includes(name))
+    if (!['index.html', 'app.js', 'memory.js', 'view.js', 'i18n.js', 'style.css'].includes(name))
         return json({ error: 'Not found' }, 404);
     const content = await readFile(fileURLToPath(new URL(`../../viewer/${name}`, import.meta.url)));
     res.writeHead(200, { 'Content-Type': name.endsWith('.css') ? 'text/css' : name.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'", 'Cache-Control': 'no-store' });

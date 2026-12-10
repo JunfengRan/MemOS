@@ -19,6 +19,7 @@ let selectedDiagnostic, diagnosticTrigger, settingsTrigger;
 const pageInfo = {
   overview: t("运行概览"),
   projects: t("项目与空间"),
+  memory: t("项目记忆"),
   sessions: t("会话轨迹"),
   agents: t("Agent 接入"),
 };
@@ -85,6 +86,11 @@ function showPage(name) {
 function renderPage() {
   if (pageName() === 'overview') return renderOverview();
   if (pageName() === 'projects') return renderProjects();
+  if (pageName() === 'memory') {
+    const request = reloadRequest;
+    const active = () => request === reloadRequest && pageName() === 'memory';
+    return import('./memory.js').then(({ renderProjectMemory }) => active() && renderProjectMemory(api, active));
+  }
   if (pageName() === 'sessions') {
     if (selectedSession && $('#session-detail').dataset.loading === 'true') void openSession(selectedSession, tracePage);
     else renderSessions();
@@ -108,7 +114,7 @@ async function reload() {
       throw new Error(serviceError);
     }
     const [nextState, nextConfig, nextAdapters] = await Promise.all([
-      name === 'projects' ? api('/api/bind').then(bindings => ({ ...state, bindings })) : api('/api/state'),
+      name === 'memory' ? Promise.resolve(state) : name === 'projects' ? api('/api/bind').then(bindings => ({ ...state, bindings })) : api('/api/state'),
       api('/api/config'), api('/api/adapters/installed'),
     ]);
     if (request !== reloadRequest || name !== pageName()) return;

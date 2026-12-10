@@ -1100,3 +1100,20 @@ html[lang="en"] .binding-table th { white-space:normal; }
   html[lang="en"] .nav { font-size:11px; }
   html[lang="en"] .trace-reading-toolbar { flex-wrap:wrap; gap:8px; }
 }
+
+.memory-scope { display:grid; gap:8px; margin-bottom:18px; }
+.memory-scope select { width:min(100%, 620px); }
+.memory-layout { display:grid; grid-template-columns:minmax(175px, 1fr) minmax(0, 2.5fr); align-items:start; gap:18px; }
+.memory-topics-panel, .memory-detail { min-width:0; }
+.memory-topics-panel h2, #memory-topic h2 { margin:0 0 8px; }
+.memory-types { display:flex; flex-wrap:wrap; gap:6px; margin:18px 0 8px; }
+.memory-types button[aria-pressed="true"] { background:#eeedff; color:#473fa6; border-color:#aaa5ff; }
+.memory-entry { border-top:1px solid var(--line); padding:14px 0; }
+.memory-entry:last-child { padding-bottom:0; }
+.memory-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.memory-description summary, .memory-evidence summary { color:var(--muted); cursor:pointer; }
+.memory-evidence blockquote { margin:8px 0; padding:4px 12px; border-inline-start:2px solid var(--line); }
+.memory-experience dd { margin-bottom:6px; }
+@media (max-width:760px) {
+  .memory-layout { grid-template-columns:minmax(0, 1fr); }
+}
