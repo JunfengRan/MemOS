@@ -446,6 +446,51 @@ export class PluginService {
             return fail('UNAVAILABLE', this.error(error));
         }
     }
+    projectMemorySpaces() {
+        const connection = connectionIdentity(this.config.value);
+        return this.store.memory.all().filter(scope => scope.enabledAt && scope.connectionId === connection)
+            .flatMap(scope => this.store.spaces(scope.id).map(space => ({
+                ...space, scopeId: scope.id, projectName: scope.name, agentType: scope.agentType, root: scope.root,
+            })));
+    }
+    async projectMemoryPage(input: { scopeId: string; spaceId: string; page: number; entry?: { topicId: string; type: string; topicPage: number } }) {
+        const { scopeId, spaceId, page, entry } = input;
+        const size = 20;
+        if (!Number.isSafeInteger(page) || page < 1 || (entry && (!Number.isSafeInteger(entry.topicPage) || entry.topicPage < 1)))
+            throw new Error('记忆列表页码无效');
+        if (entry && (!entry.topicId || !['decision', 'experience', 'timeline'].includes(entry.type)))
+            throw new Error('请选择有效的主题和条目类型');
+        const initial = this.store.memory.get(scopeId);
+        const revision = this.config.revision;
+        const checkScope = () => {
+            const current = this.store.memory.get(scopeId);
+            if (this.config.revision !== revision || !current?.enabledAt || current.enabledAt !== initial?.enabledAt
+                || current.connectionId !== connectionIdentity(this.config.value) || !current.spaceIds.includes(spaceId))
+                throw new Error('当前项目未绑定该 Space，或绑定已变更');
+        };
+        checkScope();
+        const context = this.cloudContext(undefined, { scopeId, spaceId });
+        const topics = await this.cloud.call<{ total: number; topic_detail_list: Record<string, unknown>[] }>(
+            'get/memory', { space_id: spaceId, page: entry?.topicPage ?? page, size }, context);
+        checkScope();
+        const items = topics.topic_detail_list.map(object).filter(topic =>
+            typeof topic.id === 'string' && topic.id.length > 0 && (topic.space_id === undefined || topic.space_id === spaceId));
+        if (entry) {
+            // The upstream entry list takes only a Topic ID. Verify it using the bound Space's list first.
+            if (!items.some(topic => topic.id === entry.topicId)) throw new Error('主题不在该 Space 的当前列表中，请刷新');
+            const result = await this.cloud.call<{ total: number; entry_detail_list: Record<string, unknown>[] }>(
+                'get/memory', { topic_id: entry.topicId, type: entry.type, page, size }, context);
+            checkScope();
+            return { total: result.total, page, size, items: result.entry_detail_list };
+        }
+        return { total: topics.total, page, size, items: items.map(topic => ({
+            id: topic.id,
+            name: typeof topic.topic_name === 'string' ? topic.topic_name : '',
+            summary: typeof topic.topic_summary === 'string' ? topic.topic_summary : '',
+            description: typeof topic.topic_description === 'string' ? topic.topic_description : '',
+            updatedAt: typeof topic.update_time === 'string' ? topic.update_time : null,
+        })) };
+    }
     async projectSpaces(objectId: string) {
         const revision = this.config.revision;
         if (!this.store.memory.get(objectId))

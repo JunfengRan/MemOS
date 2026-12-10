@@ -94,6 +94,18 @@ async function dispatchApi(service: PluginService, method: string | undefined, u
             return json({ error: 'Space ID 须为字符串' }, 400);
         return json(await service.cloud.probe(body.spaceId));
     }
+    if (method === 'GET' && path === '/api/project-memory/spaces')
+        return json(service.projectMemorySpaces());
+    if (method === 'GET' && (path === '/api/project-memory/topics' || path === '/api/project-memory/entries')) {
+        const query = url.searchParams;
+        const entry = path.endsWith('/entries') ? {
+            topicId: query.get('topicId') ?? '', type: query.get('type') ?? '', topicPage: Number(query.get('topicPage') ?? 1),
+        } : undefined;
+        return json(await service.projectMemoryPage({
+            scopeId: query.get('scopeId') ?? '', spaceId: query.get('spaceId') ?? '',
+            page: Number(query.get('page') ?? 1), entry,
+        }));
+    }
     if (path === '/api/projects' && method === 'GET')
         return json(url.searchParams.has('agentType') ? await service.projects(url.searchParams.get('agentType')!, url.searchParams.get('refresh') === '1') : service.store.state().projects);
     if (path === '/api/projects' && method === 'POST') {
