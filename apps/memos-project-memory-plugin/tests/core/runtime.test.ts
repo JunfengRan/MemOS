@@ -61,3 +61,17 @@ test('managed legacy service is replaced on the same port, preserving SQLite and
   const restored = new Store(join(directory, 'memory.sqlite'));
   assert.deepEqual(restored.binding(project.scopeId)?.spaceIds, ['saved-space']); restored.close();
 });
+
+test('a client with read-only filesystem permissions uses the healthy local service', async t => {
+  const directory = mkdtempSync(join(tmpdir(), 'pm-runtime-readonly-'));
+  t.after(async () => { await stop(directory); rmSync(directory, { recursive: true, force: true }); });
+  const endpoint = await legacy(directory, currentRuntimeRevision());
+  const script = `import {ensureService} from ${JSON.stringify(client)}; console.log(await ensureService());`;
+  const permissions = ['--permission', '--allow-fs-read=*'];
+  if (process.allowedNodeEnvironmentFlags.has('--allow-net')) permissions.push('--allow-net');
+  const result = await run(process.execPath, [...permissions, '--input-type=module', '-e', script], {
+    env: { ...process.env, MEMOS_PM_DATA_DIR: directory, MEMOS_PM_URL: '' }, timeout: 5000,
+  });
+  assert.equal(result.stdout.trim(), endpoint.url);
+  assert.equal(JSON.parse(readFileSync(join(directory, 'service.json'), 'utf8')).pid, endpoint.pid);
+});
